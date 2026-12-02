@@ -1,7 +1,7 @@
 """
 Writes the LaTeX source of the worked equations of Chapters 1 to 4 and 8 with every number taken from
 ring_altitude.py (and power_config.py for Chapter 8), and renders them to SVG when latex and dvisvgm are installed.
-Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.2, 3.6 to 3.10, 4.3 to 4.5, 4.7 to 4.9, 4.11, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
+Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.2, 3.7 to 3.11, 4.3 to 4.5, 4.7 to 4.9, 4.11, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
 Run: python tools/generate_equations_latex.py   (writes <output folder>/equations/<name>.tex, and .svg when LaTeX is present)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -91,18 +91,18 @@ EQS = {
  "eq04_05_t_gap": rf"""t &= \sqrt{{\frac{{2d}}{{a_{{\mathrm{{rel}}}}}}}}\\
 &= \sqrt{{\frac{{2 \times 0.1}}{{{a_rel:.2f}}}}}\\
 &\approx {t_gap:.3f}\ \mathrm{{s}}""",
- "eq03_06_dv_retro_eq": rf"""\Delta v_{{\mathrm{{load,retro}}}} &= v_{{\mathrm{{{V_MOM_SYM}}}}} + v_{{\mathrm{{geo}}}}\\
+ "eq03_07_dv_retro_eq": rf"""\Delta v_{{\mathrm{{mom,retro}}}} &= v_{{\mathrm{{{V_MOM_SYM}}}}} + v_{{\mathrm{{geo}}}}\\
 &= {c(R.V_MOM,1)} + {c(R.V_GROUND_SYNC,1)}\\
 &= {c(R.DELTA_V_LOAD,1)}\ \mathrm{{m/s}}""",
- "eq03_07_vcable_retro_eq": rf"""v_{{\mathrm{{cable,retro}}}} &= {c(R.V_MOM,1)} + \frac{{12{{,}}000 \times {c(R.DELTA_V_LOAD,1)}}}{{{c(R.M_CABLE_M)}}}\\
+ "eq03_08_vcable_retro_eq": rf"""v_{{\mathrm{{cable,retro}}}} &= {c(R.V_MOM,1)} + \frac{{12{{,}}000 \times {c(R.DELTA_V_LOAD,1)}}}{{{c(R.M_CABLE_M)}}}\\
 &= {c(R.V_CABLE,1)}\ \mathrm{{m/s}}""",
- "eq03_08_tension_retro_eq": rf"""T &= \sigma_{{\mathrm{{cable}}}} \times A\\
+ "eq03_09_tension_retro_eq": rf"""T &= \sigma_{{\mathrm{{cable}}}} \times A\\
 &= 12.5 \times 10^{{9}} \times {R.CABLE_AREA:.2f}\\
 &= {R.CABLE_TENSION/1e9:.1f}\ \mathrm{{GN}}""",
- "eq03_09_second_moment": rf"""I &= \frac{{a^4}}{{12}}\\
+ "eq03_10_second_moment": rf"""I &= \frac{{a^4}}{{12}}\\
 &= \frac{{({R.CABLE_SIDE:.2f})^4}}{{12}}\\
 &= {I_sec:.0f}\ \mathrm{{m}}^4""",
- "eq03_10_Lchar": rf"""L_{{\mathrm{{char}}}} &= \sqrt{{\frac{{EI}}{{T}}}}\\
+ "eq03_11_Lchar": rf"""L_{{\mathrm{{char}}}} &= \sqrt{{\frac{{EI}}{{T}}}}\\
 &= \sqrt{{\frac{{500 \times 10^{{9}} \times {I_sec:.0f}}}{{{R.CABLE_TENSION/1e9:.1f} \times 10^{{9}}}}}}\\
 &= {L_char:.1f}\ \mathrm{{m}}""",
  "eq02_08_lateral_KE": rf"""KE_{{\mathrm{{lat}}}} &= \frac{{1}}{{2}} m_{{\mathrm{{total}}}}\, v_{{\mathrm{{max}}}}^{{2}}\, \langle \cos^{{2}}(u) \rangle\\

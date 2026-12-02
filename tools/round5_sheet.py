@@ -65,12 +65,12 @@ def main():
     L.append("| Where | Book | Round 5 | Script |\n|---|---|---|---|")
     keys = [("Chapter 1 Table 1.1, Chapter 3 Table 3.1: structural cable", "Table 1.1, Table 3.1: structural cable"), ("cable with hardware", "Table 1.1, Table 3.1: cable with hardware"),
             ("ring (cable, hardware, casing)", "Table 3.1: ring mass per meter"), ("cable speed", "Table 1.1, Table 3.1: cable velocity"), ("speed past the casing", "Table 1.1, Table 3.1: relative velocity"),
-            ("tension", "Table 1.1, Table 3.1, Equation 3.8: tension"), ("cross-section", "Table 1.1, Table 3.1: cross-section"), ("side", "Table 1.1, Figure 1.1, Table 3.1: side"),
+            ("tension", "Table 1.1, Table 3.1, Equation 3.9: tension"), ("cross-section", "Table 1.1, Table 3.1: cross-section"), ("side", "Table 1.1, Figure 1.1, Table 3.1: side"),
             ("cable mass, structural, around the ring", "Chapter 3: structural cable around the ring"), ("cable mass with hardware, around the ring", "Chapter 3: cable with hardware around the ring"),
             ("ring mass", "Table 3.1: ring mass"), ("deployment energy (closed form)", "Chapters 3 and 9: deployment energy, closed form"),
             ("mass ratio, structural cable per kg of casing (Table 3.1)", "Table 3.1: mass ratio structural / casing"), ("mass ratio, cable with hardware per kg of casing (Ch 12, 16)", "Chapters 12 and 16: cable with hardware per kg of casing"),
             ("Chapter 3: hoop stress with no casing load, (m_c/A)(v_c^2 - v_orb^2)", "3.2: hoop stress with no casing load"), ("added load at which the hoop stress reaches zero", "3.2: added load at zero hoop stress"),
-            ("second moment of area, side^4/12 (Eq 3.9)", "Equation 3.9: second moment"), ("static bending length sqrt(EI/T) (Eq 3.10)", "Equation 3.10: bending length"),
+            ("second moment of area, side^4/12 (Eq 3.10)", "Equation 3.10: second moment"), ("static bending length sqrt(EI/T) (Eq 3.11)", "Equation 3.11: bending length"),
             ("cable centrifugal acceleration v_c^2/r (Eq 4.3)", "Equation 4.3: centrifugal acceleration"), ("net outward acceleration (Eq 4.4)", "Equation 4.4: net outward acceleration"),
             ("Chapter 12: cable claimed by the 1,200 kg/m array, at the with-hardware ratio", "Chapter 12: cable claimed by the array"), ("the same around the ring", "Chapter 12: the same around the ring"),
             ("Chapter 17: the Earth ring's tension quoted in the scaling", "Chapter 17: the Earth ring's tension"), ("the Earth ring's cable with hardware quoted in the scaling", "Chapter 17: the Earth ring's cable with hardware")]

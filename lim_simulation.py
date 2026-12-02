@@ -143,7 +143,7 @@ def make_month_ticks(data_list, total_time):
 
 def deployment_tension(v_cable, v_casing):
     """Cable tension, casing net weight, cable excess force and cable stress from the two speeds (launch frame, m/s):
-    radial force balance per meter with both bodies at the ring radius (Chapter 3, Equation 3.2 with the casing at its
+    radial force balance per meter with both bodies at the ring radius (Chapter 3, Equation 3.3 with the casing at its
     current speed): T = m_rotor (v_c^2 - v_o^2) - m_load (g r - v_L^2).  Returns N/m-of-ring-tension (N), N/m, N/m, Pa."""
     g, r, v_o = ring.G_LOCAL, ring.R_ORBIT, cfg.V_ORBIT
     T = cfg.M_CABLE_M * (v_cable**2 - v_o**2) - cfg.M_LOAD_M * (g * r - v_casing**2)

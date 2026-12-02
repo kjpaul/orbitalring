@@ -31,10 +31,10 @@ The logs: October in `Vol_III/runs_700km_hw10686_2026-10-12/` (and `runs/design_
 | Table 3.1, mass ratio structural / casing | 9.58 / 7.44 | 7.74 / 5.95 | new | arithmetic |
 | Table 3.1, wave speed sqrt(T/m), Mach of the cable past the casing | 2,594 / 2,563 m/s, 3.39 / 3.05 | 2,568 / 2,529 m/s, 3.45 / 3.53 | new | `tools/ch03_direction_numbers.py` |
 | Table 3.1, LIM supply frequency | 43.9 / 39.1 Hz | 44.2 / 39.5 Hz | new (44 / 40) | `tools/ch03_direction_numbers.py` |
-| Equations 3.6, 3.7 (the momentum constraint) | 8,020.4 m/s; 7,504.3 + 12,000 x 8,020.4 / 125,691 = 8,270.0 | 7,928.4 m/s; 7,412.2 + 12,000 x 7,928.4 / 103,569 = 8,330.8 (and Eq 3.5b, v_mom) | new images | `tools/generate_equations_latex.py` |
-| Equation 3.8, tension | 12.5e9 x 67.65 = 845.6 GN | 12.5e9 x 54.64 = 683.0 GN | new image | the same |
-| Equation 3.9, second moment; the bullet "I is ... 381 m^4" | 8.22^4 / 12 = 381 m^4 | 7.39^4 / 12 = 249 m^4 | image new; bullet October (381) | the same; arithmetic |
-| Equation 3.10 and its bullets, L_char; "T is the cable tension, 846 GN" | sqrt(500e9 x 381 / 845.6e9) = 15.0 m; 846 GN | sqrt(500e9 x 249 / 683.0e9) = 13.5 m; 683 GN | image and the text's 13.5 m new; the bullet October (846 GN) | the same; `sled_passage.py` prints the static L_char 13.5 m |
+| Equations 3.7, 3.8 (the momentum constraint) | 8,020.4 m/s; 7,504.3 + 12,000 x 8,020.4 / 125,691 = 8,270.0 | 7,928.4 m/s; 7,412.2 + 12,000 x 7,928.4 / 103,569 = 8,330.8 (and Eq 3.5b, v_mom) | new images | `tools/generate_equations_latex.py` |
+| Equation 3.9, tension | 12.5e9 x 67.65 = 845.6 GN | 12.5e9 x 54.64 = 683.0 GN | new image | the same |
+| Equation 3.10, second moment; the bullet "I is ... 381 m^4" | 8.22^4 / 12 = 381 m^4 | 7.39^4 / 12 = 249 m^4 | image new; bullet October (381) | the same; arithmetic |
+| Equation 3.11 and its bullets, L_char; "T is the cable tension, 846 GN" | sqrt(500e9 x 381 / 845.6e9) = 15.0 m; 846 GN | sqrt(500e9 x 249 / 683.0e9) = 13.5 m; 683 GN | image and the text's 13.5 m new; the bullet October (846 GN) | the same; `sled_passage.py` prints the static L_char 13.5 m |
 | 3.2, the hoop stress with no casing load, retro / pro | 22.4 / 25.2 GPa | 24.8 / 28.5 GPa | check | arithmetic, (m_c/A)(v_c^2 - v_orb^2) |
 | 3.2, the added load at which the hoop stress is zero, retro / pro | 15,000 / 12,000 kg/m (15,088 / 11,711) | 12,200 / 9,400 kg/m (12,185 / 9,365) | check (Chapter 16 L72 says "about 15,000 kg/m") | arithmetic |
 | 3.2 and 9, the deployment energy | 18.8 EJ (fixed radius) | 19.18 EJ (the rising closed form: kinetic 11.57, lift 7.24, elastic 0.37) | new | `ring_altitude.py` |

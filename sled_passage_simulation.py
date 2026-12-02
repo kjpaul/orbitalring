@@ -239,7 +239,7 @@ def hypersonic_cable(u, cab):
     force, so it does not stiffen the beam against the load.  Ahead of the
     load nothing moves (M > 1); behind it the term produces a trailing wake
     whose mean slope leaves each point moving at F/(mu v) * M^2/(M^2 - 1).
-    L_char = sqrt(EI / T_eff) is the wake length scale (Chapter 3, Eq. 3.10 form).
+    L_char = sqrt(EI / T_eff) is the wake length scale (Chapter 3, Eq. 3.11 form).
     """
     v = np.asarray(u, dtype=float) + V_REL
     M = v / cab["v_wave"]
@@ -886,7 +886,7 @@ def main():
     print(f"\n  Cable: side {CABLE_SIDE:.2f} m, I = {cab['I']:.1f} m^4, EI = {cab['EI']:.3e} N m^2 (E = {E_CNT/1e9:.0f} GPa)")
     print(f"  Transverse wave speed sqrt(T/mu): {cab['v_wave']:,.0f} m/s with hardware mass "
           f"({cab['v_wave_struct']:,.0f} m/s on structural mass only, the anchor_line_analysis.py form).")
-    print(f"  Static L_char = sqrt(EI/T) = {math.sqrt(cab['EI']/T_CABLE):.1f} m (Chapter 3, Eq. 3.10).")
+    print(f"  Static L_char = sqrt(EI/T) = {math.sqrt(cab['EI']/T_CABLE):.1f} m (Chapter 3, Eq. 3.11).")
     print(f"  Note: anchor_line_analysis.py computes L_char as (EI/T_eff)^(1/4), which is not dimensionally a")
     print(f"  length, and uses E = 25 GPa there; this script uses sqrt(EI/T_eff) with E = 500 GPa as Chapter 3 does.")
     print(f"\n  Frame moving with the load: EI W'''' + (mu v^2 - T) W'' = q.  The excess term mu v^2 - T = T (M^2 - 1)")

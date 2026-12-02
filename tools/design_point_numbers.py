@@ -54,9 +54,9 @@ for retro in (True, False):
     add0 = lambda d: d["m_cable"] * (d["v_cable"] ** 2 / d["r"] - d["g"]) / d["g_net"] - R.M_LOAD_M
     row("  added load at which the hoop stress reaches zero", add0(o), add0(n), "kg/m", "{:,.0f}")
     I = lambda d: d["side"] ** 4 / 12
-    row("  second moment of area, side^4/12 (Eq 3.9)", I(o), I(n), "m^4", "{:.0f}")
+    row("  second moment of area, side^4/12 (Eq 3.10)", I(o), I(n), "m^4", "{:.0f}")
     Lc = lambda d: math.sqrt(E_CNT * I(d) / d["tension"])
-    row("  static bending length sqrt(EI/T) (Eq 3.10)", Lc(o), Lc(n), "m", "{:.1f}")
+    row("  static bending length sqrt(EI/T) (Eq 3.11)", Lc(o), Lc(n), "m", "{:.1f}")
     row("  cable centrifugal acceleration v_c^2/r (Eq 4.3)", o["v_cable"] ** 2 / o["r"], n["v_cable"] ** 2 / n["r"], "m/s^2", "{:.3f}")
     row("  net outward acceleration (Eq 4.4)", o["v_cable"] ** 2 / o["r"] - o["g"], n["v_cable"] ** 2 / n["r"] - n["g"], "m/s^2", "{:.3f}")
     # Chapter 4, Table 4.2: reduced mass and collision energy per meter for three casing shares
