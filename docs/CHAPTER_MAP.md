@@ -16,7 +16,7 @@
 |---|---|---|
 | Equation 2.1, J2 precession at 700 km and 30 degrees | `j2_simulation.py --inclination=30` | `j2_retrograde_i30.txt` |
 | Table 2.1, lateral Earth-tracking forces by inclination | `anchor_line_analysis.py --inclination=5, 10, 20, 30`; hand check in `tools/numbers_700_hand.py` | `anchor_700_i5.txt` to `anchor_700_i30.txt` |
-| Equation 2.2, lateral kinetic energy of the ring | `tools/generate_equations_latex.py` | `equations/eq02_05_lateral_KE.tex` |
+| Equation 2.8, lateral kinetic energy of the ring | `tools/generate_equations_latex.py` | `equations/eq02_08_lateral_KE.tex` |
 | Figures 2.1 to 2.5 and 2.7 (great circle against latitude line, rotation radius, Earth spinning inside the ring, apex and node velocities, staged atmospheric braking) | drawn | `images/figures/fig02_01` to `fig02_07` in the book |
 | Figure 2.6, relative ground velocity around the ring at 30 degrees | no script in this repository found for this plot [UNVERIFIED] | |
 | Casing velocity at the apex and the nodes (447 m/s at 30 degrees) | `j2_simulation.py` | `j2_retrograde_i30.txt` |

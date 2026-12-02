@@ -64,29 +64,28 @@ VALUES = dict(P_AVG_M2=P_AVG_M2, N_SITES=N_SITES, P_DEPLOY_GW=P_DEPLOY/1e9, P_SI
 
 EQS = {
  # the momentum velocity of the rising quadratic (2026-11-06): the build orbit's angular momentum per unit mass at the design radius
- f"eq03_05b_vmom_{ALT}": rf"""v_{{\mathrm{{mom}}}} &= \frac{{\sqrt{{GM\, r_0}}}}{{r}}, \qquad r_0 = \frac{{r}}{{1 + \sigma / E}}\\
+ f"eq03_05b_vmom_{ALT}": rf"""v_{{\mathrm{{mom}}}} &= \frac{{\sqrt{{GM\, r_{{\mathrm{{build}}}}}}}}{{r_{{\mathrm{{orbit}}}}}}, \qquad r_{{\mathrm{{build}}}} = \frac{{r_{{\mathrm{{orbit}}}}}}{{1 + \sigma / E}}\\
 &= \frac{{\sqrt{{3.986 \times 10^{{14}} \times {c(R.R_BUILD)}}}}}{{{c(R.R_ORBIT)}}}\\
 &= {c(R.V_MOM,1)}\ \mathrm{{m/s}}""",
- f"eq01_02_vorbit_{ALT}": rf"""v_{{\mathrm{{orbit}}}} &= \sqrt{{\frac{{GM}}{{r}}}}\\
+ f"eq01_02_vorbit_{ALT}": rf"""v_{{\mathrm{{orbit}}}} &= \sqrt{{\frac{{GM}}{{r_{{\mathrm{{orbit}}}}}}}}\\
 &= \sqrt{{\frac{{3.986 \times 10^{{14}}}}{{{c(R.R_ORBIT)}}}}}\\
 &= {c(R.V_ORBIT,1)}\ \mathrm{{m/s}}""",
- f"eq01_03_g_{ALT}": rf"""g(r) &= \frac{{GM}}{{r^{{2}}}}\\
-&= \frac{{\mu}}{{r^{{2}}}}\\
-&= \frac{{3.986004418 \times 10^{{14}}}}{{({c(R.R_ORBIT)})^{{2}}}}\\
-&= {R.G_LOCAL:.4f}\ \mathrm{{m/s}}^{{2}}""",
- f"eq01_04_vgeo_{ALT}": rf"""v_{{\mathrm{{geo}}}} &= \omega_{{\mathrm{{sidereal}}}} \times r\\
+ f"eq01_03_g_{ALT}": rf"""g(r_{{\mathrm{{orbit}}}}) &= \frac{{GM}}{{r_{{\mathrm{{orbit}}}}^{{2}}}} = \frac{{\mu}}{{r_{{\mathrm{{orbit}}}}^{{2}}}}\\
+&= \frac{{3.986 \times 10^{{14}}}}{{({c(R.R_ORBIT)})^{{2}}}}\\
+&= {R.G_LOCAL:.3f}\ \mathrm{{m/s}}^{{2}}""",
+ f"eq01_04_vgeo_{ALT}": rf"""v_{{\mathrm{{geo}}}} &= \omega_{{\mathrm{{sidereal}}}} \times r_{{\mathrm{{orbit}}}}\\
 &= 7.2921 \times 10^{{-5}} \times {c(R.R_ORBIT)}\\
 &= {c(R.V_GROUND_SYNC,1)}\ \mathrm{{m/s}}""",
- f"eq01_05_gnet_{ALT}": rf"""g_{{\mathrm{{net}}}} &= g(r) - \omega_{{\mathrm{{sidereal}}}}^{{2}} \cdot r\\
+ f"eq01_05_gnet_{ALT}": rf"""g_{{\mathrm{{net}}}} &= g(r_{{\mathrm{{orbit}}}}) - \omega_{{\mathrm{{sidereal}}}}^{{2}} \cdot r_{{\mathrm{{orbit}}}}\\
 &= {R.G_LOCAL:.3f} - {R.V_GROUND_SYNC**2/R.R_ORBIT:.3f}\\
 &= {R.G_NET:.3f}\ \mathrm{{m/s}}^{{2}}""",
- f"eq08_circumference_{ALT}": rf"""C &= 2\pi r\\
+ f"eq08_circumference_{ALT}": rf"""C &= 2\pi r_{{\mathrm{{orbit}}}}\\
 &= 2\pi \times {c(R.R_ORBIT)}\\
 &= {c(R.L_RING/1e3)}\ \mathrm{{km}}""",
- "eq04_03_a_centrifugal": rf"""a_{{\mathrm{{centrifugal}}}} &= \frac{{v_{{\mathrm{{cable}}}}^{{2}}}}{{r}}\\
+ "eq04_03_a_centrifugal": rf"""a_{{\mathrm{{centrifugal}}}} &= \frac{{v_{{\mathrm{{cable}}}}^{{2}}}}{{r_{{\mathrm{{orbit}}}}}}\\
 &= \frac{{({c(R.V_CABLE)})^{{2}}}}{{{c(R.R_ORBIT)}}}\\
 &= {a_cent:.3f}\ \mathrm{{m/s}}^{{2}}""",
- "eq04_04_a_net_outward": rf"""a_{{\mathrm{{net}}}} &= a_{{\mathrm{{centrifugal}}}} - g(r)\\
+ "eq04_04_a_net_outward": rf"""a_{{\mathrm{{net}}}} &= a_{{\mathrm{{centrifugal}}}} - g(r_{{\mathrm{{orbit}}}})\\
 &= {a_cent:.3f} - {R.G_LOCAL:.3f}\\
 &= {round(a_cent,3) - round(R.G_LOCAL,3):.3f}\ \mathrm{{m/s}}^{{2}}""",
  "eq04_05_t_gap": rf"""t &= \sqrt{{\frac{{2d}}{{a_{{\mathrm{{rel}}}}}}}}\\
@@ -106,7 +105,7 @@ EQS = {
  "eq03_10_Lchar": rf"""L_{{\mathrm{{char}}}} &= \sqrt{{\frac{{EI}}{{T}}}}\\
 &= \sqrt{{\frac{{500 \times 10^{{9}} \times {I_sec:.0f}}}{{{R.CABLE_TENSION/1e9:.1f} \times 10^{{9}}}}}}\\
 &= {L_char:.1f}\ \mathrm{{m}}""",
- "eq02_05_lateral_KE": rf"""KE_{{\mathrm{{lat}}}} &= \frac{{1}}{{2}} m_{{\mathrm{{total}}}}\, v_{{\mathrm{{max}}}}^{{2}}\, \langle \cos^{{2}}(u) \rangle\\
+ "eq02_08_lateral_KE": rf"""KE_{{\mathrm{{lat}}}} &= \frac{{1}}{{2}} m_{{\mathrm{{total}}}}\, v_{{\mathrm{{max}}}}^{{2}}\, \langle \cos^{{2}}(u) \rangle\\
 &\approx \frac{{1}}{{2}} \times {sci(M_ring)} \times {v_lat:.0f}^{{2}} \times 0.5\\
 &\approx {sci(KE_lat)}\ \mathrm{{J}}""",
  f"eq04_11_dv_crit_{ALT}": rf"""\Delta v_{{\mathrm{{crit}}}}({c(R.ALTITUDE_KM)}\ \mathrm{{km}}) &= {c(R.V_ORBIT,1)} - {c(v_apo_500,1)}\\
