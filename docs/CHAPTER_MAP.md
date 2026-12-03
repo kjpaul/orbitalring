@@ -85,6 +85,7 @@ All scripts run from the `radiation/` folder and write there; see `radiation/REA
 | Table 6.1, layers of the Theva TPL4000 tape | from the manufacturer's data, no script | |
 | Table 6.2, critical current of a 12 mm Theva AP tape in a magnetic field | the 0 degree column of `data/THEVA_Pro-Line_Advanced_Pinning_2G_HTS_70K_Field_Dependence.csv` (the file `bearing_design.read_theva` reads), no script | |
 | Table 6.3, solenoid and Halbach geometries on the ring | no script found [UNVERIFIED]; the chapter is a technology survey | |
+| Equation 6.1 (Section 6.7), the field at the center of a thin flat coil: 6.3 T for 500 turns, 500 A and a radius of 0.025 m | an illustration typed in the book, no script behind it and no design value in it; the image entry is in `tools/generate_equations_latex.py` | `equations/eq06_01_coil_center_field.tex` |
 | Figures 6.1 to 6.4 | drawings and photographs | |
 
 ## Chapter 7, Sections 7.1 to 7.4: Electromagnetic Levitation, EML vs EDL
@@ -122,7 +123,7 @@ The adopted bearing: four tracks of air-core superconducting coils (two support 
 | Item | Script | Log or file |
 |---|---|---|
 | The table of where DC lives on the ring and the two current figures (their numbers in the merged Chapter 6 not checked [UNVERIFIED]) | survey and drawings, no script | |
-| Equation 6.1 (Section 6.12), the LIM's supply frequency: 44 Hz is 8,847 m/s over twice the 100 m pole pitch | no script beyond the two inputs: `ring_altitude.py` (`V_REL`, the cable past the casing, 8,847.0 m/s) and `lim_config.py` (`TAU_P` = 100.0 m); the image entry in `tools/generate_equations_latex.py` reads both (44.2 Hz, printed as 44) | `equations/eq06_01_lim_frequency.tex` |
+| Equation 6.2 (Section 6.12), the LIM's supply frequency: 44 Hz is 8,847 m/s over twice the 100 m pole pitch | no script beyond the two inputs: `ring_altitude.py` (`V_REL`, the cable past the casing, 8,847.0 m/s) and `lim_config.py` (`TAU_P` = 100.0 m); the image entry in `tools/generate_equations_latex.py` reads both (44.2 Hz, printed as 44) | `equations/eq06_02_lim_frequency.tex` |
 
 ## Chapter 8: Powering the System
 

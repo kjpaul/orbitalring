@@ -1,7 +1,7 @@
 """
 Writes the LaTeX source of the worked equations of Chapters 1 to 4 and 8 with every number taken from
 ring_altitude.py (and power_config.py for Chapter 8), and renders them to SVG when latex and dvisvgm are installed.
-Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.7 to 3.11, 4.4, 5.2, 6.1, 7.1, 7.3, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
+Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.7 to 3.11, 4.4, 5.2, 6.1, 6.2, 7.1, 7.3, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
 Run: python tools/generate_equations_latex.py   (writes <output folder>/equations/<name>.tex, and .svg when LaTeX is present)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -55,7 +55,7 @@ B_416_PRINTED = round(B_416, -2)
 TAU_416 = B_416_PRINTED * 45500 / (7.2e-11 * 6.63e6 * 7755)
 # Chapter 8: ring-mounted panels (at the ring's altitude, array offset 0), from power_config.py and power_physics.py
 import power_config as PC, power_physics as PP
-import lim_config as LC        # the LIM's pole pitch, for Equation 6.1
+import lim_config as LC        # the LIM's pole pitch, for Equation 6.2
 # Chapter 7, Equations 7.1 and 7.3
 MU0 = 4e-7 * math.pi
 EDL_RATIO = math.sqrt(4 * math.pi / (MU0 * 3.5e7 * 25.0 * R.V_REL))       # 0.0011366
@@ -137,9 +137,14 @@ EQS = {
  "eq05_02_proton_cutoff_energy": r"""E_{k} &= \sqrt{R_{c}^{2} + E_{0}^{2}} - E_{0}\\
 &= \sqrt{11.6^{2} + 0.938^{2}} - 0.938\\
 &= 10.7\ \mathrm{GeV}""",
- # Equation 6.1: the LIM's supply frequency, the wave speed (the cable past the casing, ring_altitude.V_REL) over twice the pole pitch
+ # Equation 6.1 (Section 6.7): the field at the center of a thin flat coil.  The numbers are an illustration typed in the book
+ # (500 turns, 500 A, 0.025 m), not design values; nothing in the model stands behind them.
+ "eq06_01_coil_center_field": r"""B &= \frac{\mu_{0}\, N\, I}{2\, R}\\[3pt]
+&= \frac{4\pi \times 10^{-7} \times 500 \times 500}{2 \times 0.025}\\[3pt]
+&= 6.3\ \mathrm{T}""",
+ # Equation 6.2: the LIM's supply frequency, the wave speed (the cable past the casing, ring_altitude.V_REL) over twice the pole pitch
  # (lim_config.TAU_P)
- "eq06_01_lim_frequency": rf"""f &= \frac{{v_{{\mathrm{{wave}}}}}}{{2\, \tau_{{p}}}}\\[3pt]
+ "eq06_02_lim_frequency": rf"""f &= \frac{{v_{{\mathrm{{wave}}}}}}{{2\, \tau_{{p}}}}\\[3pt]
 &= \frac{{{c(R.V_REL)}\ \mathrm{{m/s}}}}{{2 \times {LC.TAU_P:.0f}\ \mathrm{{m}}}}\\[3pt]
 &= {R.V_REL / (2 * LC.TAU_P):.0f}\ \mathrm{{Hz}}""",
  # Equation 7.1: the drag over the lift of the electrodynamic comparison at the cable's speed past the casing (ring_altitude.V_REL).
