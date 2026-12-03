@@ -240,7 +240,7 @@ def plot_ring_profile(results, show_graphs):
                      color='green', alpha=0.3, label='Surplus')
     ax1.fill_between(phi_deg, net_kw, 0, where=[n <= 0 for n in net_kw],
                      color='red', alpha=0.3, label='Deficit')
-    ax1.set_ylabel("Power per metre (kW/m)", fontsize=14)
+    ax1.set_ylabel("Power per meter (kW/m)", fontsize=14)
     ax1.set_title(f"Ring Power Profile  |  Panel width = {results['panel_width']:.0f} m  |  "
                   f"{results['demand_label']}", fontsize=14)
     ax1.legend(fontsize=11)

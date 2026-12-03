@@ -129,9 +129,10 @@ The adopted bearing: four tracks of air-core superconducting coils (two support 
 
 | Item | Script | Log or file |
 |---|---|---|
-| Table 8.1, power budget summary (ring-mounted panels for deployment, demand during operations) | `power_simulation.py` with `ORBITAL_RING_ARRAY_OFFSET_KM=0`, `--power=16` for the 16 MW case, `--width=` for the panel width (the chapter uses 55 m); `--demand=ops` for operations. The chapter's numbers come from `ORBITAL_RING_ARRAY_OFFSET_KM=0 python tools/ch08_numbers.py` (built on `power_config.py` and `power_physics.py`). | `power_deployment_ring_mounted_8MW.txt`, `power_deployment_ring_mounted_16MW.txt`, `power_ops.txt` |
-| Figure 8.1, power around the ring during deployment (`fig08_01_ring_power_profile_700`) | `power_simulation.py --save ring_profile` with `ORBITAL_RING_ARRAY_OFFSET_KM=0` | `graphs_power/01-ring_profile.png` |
+| Table 8.1, the HVDC conductors, and Table 8.2, the power budget summary (ring-mounted panels for deployment, demand during operations) | `power_simulation.py` with `ORBITAL_RING_ARRAY_OFFSET_KM=0`, `--power=12 --width=82.56` for the design (12 MW per site, 82.56 m of panel, which the book prints as 83 m; 257.3 GW of peak flow at 73.5 degrees), `--power=16` for the 16 MW case; `--demand=ops` for operations. The chapter's numbers come from `ORBITAL_RING_ARRAY_OFFSET_KM=0 python tools/ch08_numbers.py` (built on `power_config.py` and `power_physics.py`). | `power_deployment_ring_mounted_8MW.txt`, `power_deployment_ring_mounted_16MW.txt`, `power_ops.txt` |
+| Figure 8.1, power around the ring during deployment (`fig08_01_ring_power_profile_700`) | `power_simulation.py --power=12 --width=82.56 --save ring_profile` with `ORBITAL_RING_ARRAY_OFFSET_KM=0` | `graphs_power/01-ring_profile.png` |
 | Equations 8.1 and 8.2, deployment power and expanded power | `tools/generate_equations_latex.py` | `equations/eq08_01_deploy_power_700.tex`, `eq08_02_expanded_power_700.tex` |
+| A check of the solar model behind the 291 W/m2 of Chapter 8 and the 293 W/m2 of Chapter 12 (2026-12-03, report only, no default changed): the direct sunlight on the inward face between 90 degrees and the shadow, the reflected light by an integration over a Lambertian Earth in place of the phase law, and the Sun's declination over the year | `tools/ch08_solar_model_check.py` | printed to the console |
 
 ## Chapter 9: Linear Induction and Linear Synchronous Motors
 
