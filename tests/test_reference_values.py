@@ -145,6 +145,10 @@ def test_lsm_ruled_stator_is_the_default():
 SLOW = ["altitude_trade", "sled_passage", "sled_passage_limits", "sled_passage_pulsed", "sled_passage_spread",
         "compensation_fields", "compensation_tracks", "bearing_fem_check", "bearing_design", "bearing_mass",
         "final_bearing", "lim_simulation", "lim_simulation_16MW"]
+# lim_simulation and lim_simulation_16MW are the fixed-radius verification cases of run_all.py (lim_config.py's defaults:
+# 208 turns, 8 MW and 16 MW per site) on today's cable (103,570 kg/m).  Their references were re-pinned on 2026-12-03 from a
+# fresh run_all.py: 506.2 days at 8 MW and 419.4 days at 16 MW.  They are not the book's deployment.  The book's deployment is
+# the rising ring with 165 turns, which run_all.py writes into design_run/ (Table 9.3: 536.4 days at 8 MW, 368.0 at 12 MW).
 
 
 @pytest.mark.parametrize("name", SLOW)
