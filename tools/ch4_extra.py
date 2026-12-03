@@ -41,6 +41,18 @@ mneed=casing_mass_to_reach_perigee(h,500e3,-V); print(f"  casing the slow half m
 for m in (1200,3000):
     v=swept_cable_speed(h,m,-V); hp,ha,_,_=orbit_from_state(R_EARTH+h,v); hp2,ha2,_,_=orbit_from_state(R_EARTH+h,v,V)
     print(f"  slow half + {m} kg/m roof: v {v:.0f} m/s, orbit {hp/1e3:.0f} x {ha/1e3:.0f} km; with radial kick {hp2/1e3:.0f} x {ha2/1e3:.0f} km")
+print("--- Section 4.4: a long piece of released cable hanging along the local vertical (tension at its middle)")
+# A piece of length Lp, mass mc per meter (the rotor), aligned with the vertical.  At a distance x from the middle the stretching
+# acceleration is x (w_turn^2 + 2 GM / r^3): the gravity gradient 2 GM / r^3 plus the centrifugal term of the piece's own turning.
+# The tension at the middle is the integral over half the piece, mc (w_turn^2 + 2 GM / r^3) Lp^2 / 8.
+Lp = 1000e3                              # m, the piece length (the one typed value)
+w2 = GM / r**3                           # the square of the circular orbit's angular rate at the ring's radius
+T_A = 3.0 / 8.0 * mc * w2 * Lp**2        # case A: on a circular orbit at the ring's radius, turning once per orbit (w_turn^2 = GM / r^3)
+wp = R.V_CABLE / r                       # case B: at the perigee of the released cable's orbit, turning with the radius vector
+T_B = mc * (wp**2 + 2 * w2) * Lp**2 / 8.0
+print(f"  piece {Lp/1e3:,.0f} km, rotor {mc:,.0f} kg/m, r {r/1e3:,.0f} km, operating tension {R.CABLE_TENSION/1e9:.1f} GN")
+print(f"  case A, circular orbit at the ring's radius: {T_A/1e9:.1f} GN = {T_A/R.CABLE_TENSION*100:.1f}% of the operating tension")
+print(f"  case B, perigee of the released cable's orbit (v {R.V_CABLE:,.1f} m/s, no recoil): {T_B/1e9:.1f} GN = {T_B/R.CABLE_TENSION*100:.1f}% of the operating tension")
 print("--- Table 4.2 rows")
 for hk in (250,500,550,600,650,700,750,800,1000,1500):
     H=hk*1e3; n=released_cable(H); lo=released_cable(H,-V); hi=released_cable(H,V); w=released_cable(H,-V,V)
