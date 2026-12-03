@@ -1,6 +1,6 @@
 """
 Draws the Chapter 4 figures (released-cable orbits, perigee and lifetime against altitude, ring mass against altitude, the share of the ring free of trapped protons).
-Book: Orbital Ring Engineering, Volume I: Chapter 4 Figures 4.1 to 4.5 (the Kepler orbit is Figure 4.1; the design space, Figure 4.5, is still written as fig04_07_design_space) and the two figures held for Volume III (were Figures 4.5 and 4.6: fig04_05_proton_free_share, fig04_06_ring_mass_vs_altitude).
+Book: Orbital Ring Engineering, Volume I: Chapter 4 Figures 4.1 to 4.5 (the Kepler orbit is Figure 4.1; the design space is Figure 4.5, fig04_05_design_space) and the two figures held for Volume III, saved as vol3hold_proton_free_share (was Figure 4.5) and vol3hold_ring_mass_vs_altitude (was Figure 4.6) so that neither can be taken for a book figure.
 Run: python tools/ch4_figures.py (figures go to <output folder>/figures_ch04; IGRF_ALTSCAN names the AP-8 scan file, default radiation/igrf_altscan_clean.txt)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs); IGRF_ALTSCAN (the AP-8 scan file)
 """
@@ -93,7 +93,7 @@ ax.axvline(250,color="black",linewidth=1.5,linestyle="--"); ax.text(250,0.22,"25
 ax.set_xlim(0,1200); ax.set_ylim(0,1); ax.set_yticks([]); ax.set_xlabel("Ring Altitude (km)")
 ax.set_title("The Altitude Design Space"); ax.grid(axis="x",alpha=0.3)
 ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v,p: f"{v:,.0f}"))
-save(fig,"fig04_07_design_space")
+save(fig,"fig04_05_design_space")
 # Fig 4.5 ring mass across the altitude trade space
 alt=np.linspace(250,1500,101)
 D=[ring.design(x,True) for x in alt]
@@ -108,7 +108,7 @@ for ax,fmt8,fmt25 in [(axs[0],f"{d8['m_cable']/1e3:.0f} t/m",f"{d25['m_cable']/1
     ax.text(HD+20,ym,fmt8+f" at {HD:,.0f} km",fontsize=9); ax.text(265,yt,fmt25+" at 250 km",fontsize=9,color="gray")
 axs[2].set_xlabel("Ring Altitude (km)"); axs[0].set_title("Ring Mass Across the Altitude Trade Space (Retrograde Cable)")
 axs[2].xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v,p: f"{v:,.0f}")); axs[2].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v,p: f"{v:,.0f}"))
-save(fig,"fig04_06_ring_mass_vs_altitude")
+save(fig,"vol3hold_ring_mass_vs_altitude")
 # Fig 4.4 share of the ring free of trapped protons (AP-8 read with the IGRF 2026 field; radiation/igrf_altscan.py)
 import re, os
 scan=os.environ.get("IGRF_ALTSCAN", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "radiation", "igrf_altscan_clean.txt"))
@@ -126,7 +126,7 @@ ax.set_xlim(500,1000); ax.set_ylim(30,100); ax.grid(alpha=0.3); ax.legend(loc="l
 ax.set_xlabel("Ring Altitude (km)"); ax.set_ylabel("Share of the Ring With No Trapped Protons (%)")
 ax.set_title("The Radiation Ceiling (Magnetic Field of 2026)")
 ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v,p: f"{v:,.0f}"))
-save(fig,"fig04_05_proton_free_share")
+save(fig,"vol3hold_proton_free_share")
 # Kepler orbit diagram for Section 4.4: the released cable's ellipse, drawn to scale at the design altitude
 rp=R_EARTH+H_DESIGN; n0=released_cable(H_DESIGN); ra=R_EARTH+n0['h_a']; a_=0.5*(rp+ra); e_=(ra-rp)/(ra+rp); b_=a_*math.sqrt(1-e_**2)
 th=np.linspace(0,2*np.pi,400); k=1e-3

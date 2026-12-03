@@ -54,7 +54,7 @@
 | Apogee of the released cable (4,565 km; 2,131 and 8,113 km for the two halves) | `debris_orbits.py` | `debris_orbits.txt` |
 | Drag lifetimes by altitude (Section 4.6) | `altitude_trade.py` (needs pymsis) | `altitude_trade.txt` |
 | Minimum safe altitude and the ejecta populations | `debris_simulation.py` | `debris_simulation.txt` |
-| Figure 4.1 (orbit of the released cable, `fig04_01_kepler_orbit`), Figures 4.2 to 4.4 (`fig04_02_released_cable_orbits`, `fig04_03_fragment_lifetime`, `fig04_04_ejecta_soot_vs_altitude`) and Figure 4.5, the design space (was Figure 4.7; the script still writes it as `fig04_07_design_space`). Held for Volume III: the proton-free share (was Figure 4.5, `fig04_05_proton_free_share`) and the ring mass against altitude (was Figure 4.6, `fig04_06_ring_mass_vs_altitude`) | `tools/ch4_figures.py` (the proton-free share reads `radiation/igrf_altscan_clean.txt`) | `figures_ch04/*.svg` and `.png` |
+| Figure 4.1 (orbit of the released cable, `fig04_01_kepler_orbit`), Figures 4.2 to 4.4 (`fig04_02_released_cable_orbits`, `fig04_03_fragment_lifetime`, `fig04_04_ejecta_soot_vs_altitude`) and Figure 4.5, the design space (`fig04_05_design_space`; was Figure 4.7). Held for Volume III: the proton-free share (`vol3hold_proton_free_share`, was Figure 4.5) and the ring mass against altitude (`vol3hold_ring_mass_vs_altitude`, was Figure 4.6) | `tools/ch4_figures.py` (the proton-free share reads `radiation/igrf_altscan_clean.txt`) | `figures_ch04/*.svg` and `.png` |
 
 ## Chapter 5: The Radiation Environment at 700 km
 

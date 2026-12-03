@@ -106,7 +106,7 @@ The bearing has four tracks of air-core superconducting coils: two support track
 |---|---|---|
 | `tools/ch4_numbers.py` | the numbers of the Chapter 4 tables, written to `runs/ch4_numbers.json` (log `ch4_numbers.txt`) | 4 (Table 4.5, and the tables held for Volume III that were Tables 4.5, 4.6 and 4.10) |
 | `tools/ch4_extra.py` | Chapter 4 numbers the tables do not carry | 4 (Table 4.1) |
-| `tools/ch4_figures.py` | Figures 4.1 to 4.5 (the design space, Figure 4.5, is still written as `fig04_07_design_space`) and the two figures held for Volume III (were Figures 4.5 and 4.6), as SVG and PNG in `runs/figures_ch04/` | 4 |
+| `tools/ch4_figures.py` | Figures 4.1 to 4.5 (the design space is `fig04_05_design_space`) and the two figures held for Volume III, `vol3hold_proton_free_share` and `vol3hold_ring_mass_vs_altitude` (were Figures 4.5 and 4.6), as SVG and PNG in `runs/figures_ch04/` | 4 |
 | `tools/fig03_02_deployment_tension.py` | Figure 3.2, the cable tension and the bearing load through the deployment, from the time series `lim_simulation.py` writes | 3 (Figure 3.2) |
 | `tools/generate_equations_latex.py` | the worked equations with every number from `ring_altitude.py`, as LaTeX in `runs/equations/` (SVG when LaTeX is installed) | 1 to 4, 8 |
 | `tools/generate_fig_bearing_cross_section.py` | Figure 7.4, the bearing cross section, in `runs/figures_ch07/` | 7 |
