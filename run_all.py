@@ -8,8 +8,9 @@ Usage:
     python run_all.py --list          print the runs and stop
     python run_all.py --only=a,b      run only the named logs (names as in --list, without .txt)
     python run_all.py --skip=a,b      run everything except the named logs
-    python run_all.py --no-lim        skip the two LIM deployment runs (about 40 minutes)
-    python run_all.py --lim-only      run only the two LIM deployment runs
+    python run_all.py --no-lim        skip the three LIM deployment runs (the retrograde J2 runs then print "SKIPPED" for
+                                      Phase 2 unless <output folder>/design_run/ is already there)
+    python run_all.py --lim-only      run only the three LIM deployment runs
     python run_all.py --dry-run       print the commands and stop
 
 Logs go to <ORBITAL_RING_OUT>/<name>.txt (default runs/), figures and CSV files into subfolders of the same
@@ -39,7 +40,6 @@ RUNS = [
 for i in (0, 5, 10, 20, 30):
     RUNS.append((f"anchor_700_i{i}", ["anchor_line_analysis.py", f"--inclination={i}"], {}, True))
 for i in (5, 10, 20, 30):
-    RUNS.append((f"j2_retrograde_i{i}", ["j2_simulation.py", f"--inclination={i}"], {}, True))
     RUNS.append((f"j2_prograde_i{i}", ["j2_simulation.py", f"--inclination={i}", "--cable=prograde"], {}, True))
 RUNS += [
     ("power_deployment", ["power_simulation.py"], {}, True),
@@ -72,13 +72,27 @@ RUNS += [
     ("bearing_mass", ["bearing_mass.py"], {}, True),
     ("final_bearing", ["final_bearing.py"], {}, True),
 ]
-# The LIM deployment at 8 MW per site, and at 16 MW with the same command run_700_lim.sh uses.
+# The LIM deployment at 8 MW per site (lim_config.py's defaults, 208 turns, fixed radius), and at 16 MW with the same command
+# run_700_lim.sh uses.
 LIM_16MW = ("import lim_config; lim_config.MAX_SITE_POWER=16e6; import runpy,sys; sys.argv=['lim_simulation.py']; "
             "runpy.run_path('lim_simulation.py', run_name='__main__')")
+# The book's deployment, the design run: 165 turns, 12 MW per site, two LIMs per site, the rising radius, the slip rule
+# "optimal", 4.0 m of cold width and the bearing's cold load from data/bearing_cold_load_mallett.json (368 days).  It writes
+# rising_radius_daily.csv and the other rising_radius_* files into <output folder>/design_run/.  "{out}" in an argument or an
+# environment value is replaced by the output folder.
+LIM_DESIGN = ("import os, lim_config as c; c.configure(MAX_SITE_POWER=12e6, N_TURNS=165, LEV_COIL_WIDTH=4.0, Q_COLD_EXTRA_PER_SITE=0.0, "
+              "BEARING_COLD_LOAD=os.path.join(os.getcwd(), 'data', 'bearing_cold_load_mallett.json').replace(os.sep, '/')); "
+              "import runpy, sys; sys.argv=['lim_simulation.py', '--rising-radius']; runpy.run_path('lim_simulation.py', run_name='__main__')")
+DESIGN_RUN_DAILY = "{out}/design_run/rising_radius_daily.csv"
 LIM_RUNS = [
     ("lim_simulation", ["lim_simulation.py"], {}, True),
     ("lim_simulation_16MW", ["-c", LIM_16MW], {}, True),
+    ("lim_simulation_design", ["-c", LIM_DESIGN], {"ORBITAL_RING_OUT": "{out}/design_run", "ORBITAL_RING_SLIP_RULE": "optimal"}, True),
 ]
+# The retrograde J2 runs come after the LIM runs because Phase 2 reads the design run's daily states.  Without the design run
+# on disk (--no-lim on a fresh output folder) they print "SKIPPED" for Phase 2 and the rest of the output is the same.
+AFTER_LIM_RUNS = [(f"j2_retrograde_i{i}", ["j2_simulation.py", f"--inclination={i}", f"--deployment={DESIGN_RUN_DAILY}"], {}, True)
+                  for i in (5, 10, 20, 30)]
 
 
 def main():
@@ -88,7 +102,7 @@ def main():
         if arg in ("--help", "-h"):
             print(__doc__); return
         elif arg == "--list":
-            for name, args, env, _ in RUNS + LIM_RUNS:
+            for name, args, env, _ in RUNS + LIM_RUNS + AFTER_LIM_RUNS:
                 print(f"{name:36} {' '.join(f'{k}={v}' for k, v in env.items())} python {' '.join(args)}"[:160])
             return
         elif arg.startswith("--only="):
@@ -103,7 +117,7 @@ def main():
             dry = True
         else:
             print(f"Unknown option {arg}"); return
-    runs = ([] if lim_only else RUNS) + ([] if no_lim else LIM_RUNS)
+    runs = ([] if lim_only else RUNS) + ([] if no_lim else LIM_RUNS) + ([] if lim_only else AFTER_LIM_RUNS)
     if only is not None:
         runs = [r for r in runs if r[0] in only]
     if skip is not None:
@@ -111,6 +125,7 @@ def main():
 
     out = os.environ.get("ORBITAL_RING_OUT", "runs")
     os.makedirs(out, exist_ok=True)
+    out_abs = os.path.abspath(os.path.join(HERE, out)).replace(os.sep, "/")   # the scripts run with HERE as their folder
     base_env = dict(os.environ, MPLBACKEND="Agg", ORBITAL_RING_OUT=out)
     timing = os.path.join(out, "_timing.txt")
     if not dry:
@@ -120,7 +135,10 @@ def main():
     failed = []
     for name, args, env, merge in runs:
         log = os.path.join(out, name + ".txt")
-        cmd = [sys.executable] + args
+        cmd = [sys.executable] + [a.replace("{out}", out_abs) for a in args]
+        env = {k: v.replace("{out}", out_abs) for k, v in env.items()}
+        if "ORBITAL_RING_OUT" in env:
+            os.makedirs(env["ORBITAL_RING_OUT"], exist_ok=True)
         print(f"{name:36} -> {log}", flush=True)
         if dry:
             continue

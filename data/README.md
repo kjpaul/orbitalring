@@ -27,6 +27,10 @@ Read by `bearing_design.py` (`read_theva`), `bearing_mass.py`, `final_bearing.py
 
 `lsm_stator_ruled.json`: the ruled stator's tape current, coil inductance and loss table (hysteresis, soldered layers, and the mean square field for the eddy loss, per meter of track of one side and per cycle, at 24 speeds). Written by `python tools/round13_stator_table.py` from the tape-by-tape model of `tools/round12_stator_model.py`; read by `lsm_config.py` when the stator is the default (`ORBITAL_RING_LSM_STATOR=ruled`).
 
+## The bearing's cold load in the deployment
+
+`bearing_cold_load_mallett.json`: the table `bearing_cold_load.py` reads through `lim_config.BEARING_COLD_LOAD`, the bearing's cold load per site against the support track's pull, with the flux pump of Mallett et al. 2023. It is a copy of `runs/round9_logs/bearing_cold_load_mallett.json`, written by `python tools/round9_cold_load.py` on 2026-11-16. That tool reads the logs of the bearing rounds 7 and 8 under the output folder, which a fresh copy of the repository does not have, so the table is kept here. Read by the design's deployment run of `run_all.py` (`lim_simulation_design`: 165 turns, 12 MW per site, two LIMs per site, the rising radius).
+
 ## Solver caches
 
 Results of the two-dimensional magnetostatic solver (`magnetostatic_2d.py`) that several scripts read instead of solving again. Each one can be recomputed from scratch; the recompute overwrites the file here.

@@ -2,12 +2,14 @@
 """
 Figures of the rising-radius deployment (lim_simulation.py --rising-radius): the ring's altitude against time with the
 hang limits, the tension and stress against time beside the fixed-radius run, the cable and casing speeds, the anchor
-reaction of phase 2, and the energy budget as it accumulates.  Reads rising_radius_daily.csv, rising_radius_deployment_tension.csv
-and rising_radius_summary.json from the output folder, and lim_deployment_tension.csv (the fixed-radius run) when it is there.
+reaction of phase 2, and the energy budget as it accumulates.  Reads the rising_radius_daily.csv it is given, and
+rising_radius_deployment_tension.csv, rising_radius_summary.json and lim_deployment_tension.csv (the fixed-radius run, when it
+is there) from the same folder.  The run must be named; there is no default file.
 Book: Orbital Ring Engineering, Volume I: Chapter 3 (Section 3.2, Figure 3.2), Chapter 9, Chapter 11 (Section 11.1), Chapter 12 (Section 12.11).
-Run: python tools/fig_rising_radius.py [--out=FOLDER]     (default <output folder>/figures_rising_radius; then
+Run: python tools/fig_rising_radius.py --deployment=FILE [--out=FOLDER]     (FILE is the run's rising_radius_daily.csv, for the
+     book's design <output folder>/design_run/rising_radius_daily.csv; default --out is figures_rising_radius in the run's folder; then
      python tools/fig03_02_deployment_tension.py --rising --out=<the same folder>   for the Figure 3.2 rerun)
-Environment: ORBITAL_RING_OUT (output folder, default runs)
+Environment: ORBITAL_RING_DEPLOYMENT (the same file, when --deployment is not given)
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
@@ -42,10 +44,20 @@ def save(fig, out, name):
 
 
 def main():
-    src = ring.out_dir()
-    out = next((a[6:] for a in sys.argv[1:] if a.startswith("--out=")), ring.out_dir("figures_rising_radius"))
+    # The run is named, with --deployment=FILE or ORBITAL_RING_DEPLOYMENT (its rising_radius_daily.csv).  There is no default
+    # file, so that the figures cannot be drawn from a run of some other design that happens to lie in the output folder.
+    daily = next((a[13:] for a in sys.argv[1:] if a.startswith("--deployment=")), os.environ.get("ORBITAL_RING_DEPLOYMENT", "").strip())
+    if not daily or not os.path.isfile(daily):
+        print("No deployment run was given." if not daily else f"The deployment run was not found ({daily}).")
+        print("Pass --deployment=FILE (or set ORBITAL_RING_DEPLOYMENT) with the rising_radius_daily.csv of the run to draw,")
+        print("for the book's design <output folder>/design_run/rising_radius_daily.csv (run_all.py writes it). Nothing was drawn.")
+        return 1
+    src = os.path.dirname(os.path.abspath(daily))
+    out = next((a[6:] for a in sys.argv[1:] if a.startswith("--out=")), os.path.join(src, "figures_rising_radius"))
     os.makedirs(out, exist_ok=True)
-    D = read_csv(os.path.join(src, "rising_radius_daily.csv"))
+    D = read_csv(daily)
+    print(f"Deployment run read: {daily} ({len(D['day'])} daily rows, last day {D['day'][-1]:.1f}, final cable speed {D['v_cable_m_s'][-1]:,.1f} m/s);"
+          f" the other rising_radius_* files from the same folder. Figures go to {out}.")
     S = read_csv(os.path.join(src, "rising_radius_deployment_tension.csv"))
     J = json.load(open(os.path.join(src, "rising_radius_summary.json")))
     fixed_path = os.path.join(src, "lim_deployment_tension.csv")
@@ -134,4 +146,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

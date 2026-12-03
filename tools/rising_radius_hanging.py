@@ -2,11 +2,12 @@
 """
 What hangs from a ring that rises: the altitude of a point a fixed distance below the casing through the rising-radius
 deployment (the suspended array of Chapter 12 and the spreader arms), from the daily profile lim_simulation.py --rising-radius
-writes (rising_radius_daily.csv in the output folder).
+writes (rising_radius_daily.csv).  The run must be named; there is no default file.
 Book: Orbital Ring Engineering, Volume I: Chapter 11 (Section 11.1, 150 km as the lower limit for what hangs during the
 deployment), Chapter 12 (Section 12.11, the array's lowering and the arms held above the air).
-Run: python tools/rising_radius_hanging.py [rising_radius_daily.csv]     (writes rising_radius_hanging.csv next to it)
-Environment: ORBITAL_RING_OUT (output folder, default runs)
+Run: python tools/rising_radius_hanging.py FILE     (FILE is the run's rising_radius_daily.csv, for the book's design
+     <output folder>/design_run/rising_radius_daily.csv; also --deployment=FILE; writes rising_radius_hanging.csv next to it)
+Environment: ORBITAL_RING_DEPLOYMENT (the same file, when none is given on the command line)
 
 A point d below the casing is at altitude h(t) - d.  The depths are 20, 50 and 100 km (the array support lines are about
 100 km, Section 12.4) and the spreader arm as Section 12.11 hangs it during the deployment: vertical from the casing with its
@@ -35,8 +36,17 @@ def main():
     depths = next((x[9:] for x in sys.argv if x.startswith("--depths=")), None)
     if depths:
         DEPTHS_KM[:] = [float(x) for x in depths.split(",")]
-    src = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else os.path.join(ring.out_dir(), "rising_radius_daily.csv")
+    # The run is named: the first argument, --deployment=FILE or ORBITAL_RING_DEPLOYMENT.  There is no default file, so that
+    # the table cannot come from a run of some other design that happens to lie in the output folder.
+    src = (sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else
+           next((x[13:] for x in sys.argv if x.startswith("--deployment=")), os.environ.get("ORBITAL_RING_DEPLOYMENT", "").strip()))
+    if not src or not os.path.isfile(src):
+        print("No deployment run was given." if not src else f"The deployment run was not found ({src}).")
+        print("Name the rising_radius_daily.csv of the run as the first argument (or --deployment=FILE, or ORBITAL_RING_DEPLOYMENT),")
+        print("for the book's design <output folder>/design_run/rising_radius_daily.csv (run_all.py writes it). Nothing was written.")
+        return 1
     rows = list(csv.DictReader(open(src, newline="")))
+    print(f"Deployment run read: {src} ({len(rows)} daily rows, last day {float(rows[-1]['day']):.1f}, final cable speed {float(rows[-1]['v_cable_m_s']):,.1f} m/s)")
     day = np.array([float(r["day"]) for r in rows]); h = np.array([float(r["altitude_km"]) for r in rows]); phase = np.array([int(r["phase"]) for r in rows])
     t2 = day[phase >= 2][0] if (phase >= 2).any() else None
     print(f"Rising-radius deployment profile: {os.path.basename(src)}, {len(rows)} rows, day 0 at {h[0]:.2f} km to day {day[-1]:.1f} at {h[-1]:.2f} km"
@@ -81,4 +91,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
