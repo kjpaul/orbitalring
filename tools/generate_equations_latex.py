@@ -1,7 +1,7 @@
 """
 Writes the LaTeX source of the worked equations of Chapters 1 to 4 and 8 with every number taken from
 ring_altitude.py (and power_config.py for Chapter 8), and renders them to SVG when latex and dvisvgm are installed.
-Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.7 to 3.11, 4.4, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
+Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.7 to 3.11, 4.4, 5.2, 6.1, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
 Run: python tools/generate_equations_latex.py   (writes <output folder>/equations/<name>.tex, and .svg when LaTeX is present)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -55,6 +55,7 @@ B_416_PRINTED = round(B_416, -2)
 TAU_416 = B_416_PRINTED * 45500 / (7.2e-11 * 6.63e6 * 7755)
 # Chapter 8: ring-mounted panels (at the ring's altitude, array offset 0), from power_config.py and power_physics.py
 import power_config as PC, power_physics as PP
+import lim_config as LC        # the LIM's pole pitch, for Equation 6.1
 PC.R_ORBIT = PC.R_EARTH + R.ALTITUDE_KM * 1e3
 PC.ALBEDO_PEAK = PC.EARTH_ALBEDO * PC.SOLAR_CONSTANT * (PC.R_EARTH / PC.R_ORBIT) ** 2
 P_AVG_M2 = PP.compute_ring_power_profile(1.0)['p_avg_per_m2']   # W/m^2, 24 hour average
@@ -120,6 +121,16 @@ EQS = {
  "vol3hold_eq04_16_lifetime": rf"""\tau &\approx \frac{{B\,H}}{{\rho_{{\mathrm{{atm}}}}\, r\, v}}\\
 &= \frac{{{c(B_416_PRINTED)} \times 45{{,}}500}}{{7.2 \times 10^{{-11}} \times 6.63 \times 10^{{6}} \times 7{{,}}755}}\\
 &\approx {sci(TAU_416,1)}\ \mathrm{{s}} \approx {TAU_416/3.156e7:.1f}\ \mathrm{{years}}""",
+ # Equation 5.2: the kinetic energy of a proton at the vertical cutoff rigidity.  The 11.6 GV is the chapter's cutoff from overhead
+ # (Equation 5.1; radiation/spe_700.py prints the same 11.6 GV and 10.7 GeV) and 0.938 GeV is the proton's rest energy; both typed.
+ "eq05_02_proton_cutoff_energy": r"""E_{k} &= \sqrt{R_{c}^{2} + E_{0}^{2}} - E_{0}\\
+&= \sqrt{11.6^{2} + 0.938^{2}} - 0.938\\
+&= 10.7\ \mathrm{GeV}""",
+ # Equation 6.1: the LIM's supply frequency, the wave speed (the cable past the casing, ring_altitude.V_REL) over twice the pole pitch
+ # (lim_config.TAU_P)
+ "eq06_01_lim_frequency": rf"""f &= \frac{{v_{{\mathrm{{wave}}}}}}{{2\, \tau_{{p}}}}\\[3pt]
+&= \frac{{{c(R.V_REL)}\ \mathrm{{m/s}}}}{{2 \times {LC.TAU_P:.0f}\ \mathrm{{m}}}}\\[3pt]
+&= {R.V_REL / (2 * LC.TAU_P):.0f}\ \mathrm{{Hz}}""",
  "eq09_01_slip_frequency": r"""f_{\mathrm{slip}} &= \frac{v_{\mathrm{wave}} - v_{\mathrm{plate}}}{2\, \tau_{p}}""",
  "eq09_02_lsm_thrust": r"""F &= \frac{B_{\mathrm{stator}}\, B_{\mathrm{sled}}\, \sin\delta}{2\, \mu_{0}}\; A_{\mathrm{active}}""",
  "eq09_03_back_emf": r"""\mathrm{EMF}_{\mathrm{peak}} &= 2\, N\, v\, B_{\mathrm{sled}}\, w_{\mathrm{coil}}""",

@@ -71,6 +71,7 @@ All scripts run from the `radiation/` folder and write there; see `radiation/REA
 | Tables 5.8 and 5.9, dose under the cable (trapped protons, cosmic rays) | `radiation/sweetspot_trapped.py`, `radiation/sweetspot_run.py`, `radiation/sweetspot_scan.py` | `sweetspot_trapped.txt`, `sweetspot_gcr.txt` |
 | Table 5.10, dose limits and reference values | from the sources cited in the chapter, no script | |
 | Equation 5.1, the geomagnetic cutoff rigidity at 700 km | not in `tools/generate_equations_latex.py`; a hand-made image [UNVERIFIED] | |
+| Equation 5.2, the kinetic energy of a proton at the vertical cutoff (11.6 GV gives 10.7 GeV) | `tools/generate_equations_latex.py` (the 11.6 GV and the proton's 0.938 GeV are typed in the entry); `radiation/spe_700.py` prints the same 11.6 GV and 10.7 GeV | `equations/eq05_02_proton_cutoff_energy.tex` |
 | Low-energy protons and atomic oxygen checks (Section 5.10) | `radiation/ch5_checks.py`, `radiation/lowE_protons.py` | printed to the console |
 | Figure 5.2, the sky seen from the room under the cable (shares of the sky from the sweet-spot logs) | `radiation/fig05_04_sky_under_cable.py` (reads `sweetspot_gcr.txt`, `sweetspot_trapped.txt`) | `fig05_04_sky_under_the_cable.svg` |
 | Figure 5.3, dose against shield thickness, trapped protons and cosmic rays | `radiation/fig05_03_dose_vs_shield.py` (reads `tables_trapped_igrf2026.txt`, `sweetspot_gcr.txt`) | `fig05_03_dose_vs_shield.svg` |
@@ -119,6 +120,7 @@ The adopted bearing: four tracks of air-core superconducting coils (two support 
 | Item | Script | Log or file |
 |---|---|---|
 | The table of where DC lives on the ring and the two current figures (their numbers in the merged Chapter 6 not checked [UNVERIFIED]) | survey and drawings, no script | |
+| Equation 6.1 (Section 6.12), the LIM's supply frequency: 44 Hz is 8,847 m/s over twice the 100 m pole pitch | no script beyond the two inputs: `ring_altitude.py` (`V_REL`, the cable past the casing, 8,847.0 m/s) and `lim_config.py` (`TAU_P` = 100.0 m); the image entry in `tools/generate_equations_latex.py` reads both (44.2 Hz, printed as 44) | `equations/eq06_01_lim_frequency.tex` |
 
 ## Chapter 8: Powering the System
 
