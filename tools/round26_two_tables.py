@@ -7,9 +7,9 @@ Brief: Vol_III/Claude_Code_instructions_round26_2026-11-21.md.   Book: Orbital R
    no cable, 0.72 Sv/yr at 56 W).  Both are rerun from their scripts (radiation/tables_trapped.py igrf ; radiation/sweetspot_trapped.py)
    and set against the files the chapter was keyed from.  The difference is then taken apart: the same spectrum and depth-dose response
    (radiation/fold_trapped.py), the shield's shape, and the direction the protons come from.
-2. Chapter 4.  Table 4.11 with the side of the 250 km cable's structural section (ring_altitude.design(250)), by the method of the
+2. Chapter 4.  The table held for Volume III (was Table 4.11) with the side of the 250 km cable's structural section (ring_altitude.design(250)), by the method of the
    chapter's script (Vol_III/renumber_scripts_2026-10-12/ch04_numbers.py: a square that loses the depth from each side), and the masses
-   behind Table 4.8's 250 km row (tools/ch4_numbers.py).
+   behind Table 4.5's 250 km row (tools/ch4_numbers.py).
 
 Run from Python/orbitalring:  python tools/round26_two_tables.py        (needs aep8, ppigrf, astropy ; about 2 minutes)
 Log: runs/round26_logs/round26_two_tables.txt and .json ; the two reruns' own printing beside them.
@@ -136,7 +136,7 @@ P("  (%.0f s so far)" % (time.time() - T0))
 
 # =====================================================================================================================
 os.chdir(ROOT)
-P("\n" + "="*118 + "\n2. Chapter 4: Table 4.11 and the 250 km row of Table 4.8\n" + "="*118)
+P("\n" + "="*118 + "\n2. Chapter 4: The table held for Volume III (was Table 4.11) and the 250 km row of Table 4.5\n" + "="*118)
 import ring_altitude as R
 d2 = R.design(250, True); L = d2["L_ring"]; ms = d2["m_struct"]; mc = d2["m_cable"]; side = d2["side"]; side_hw = math.sqrt(mc/R.RHO_CNT)
 M_s = ms*L/1e9; M_c = mc*L/1e9
@@ -168,7 +168,7 @@ P("   over a century, residence 3.5 to 6 years: %.1f to %.1f Mt (on the rounded 
 P("   Of the 50 Mt threshold the loading rows are %.2f to %.2f (the chapter: 'about a fifth of the threshold to 1.2 times it')." % (load["century_300"][0]/50, load["thirty_300"][1]/50))
 P("\n   The structural cable is %.1f Mt here.  The book prints 4,019 Mt.  With the hardware it is %.1f Mt (the book: 4,466), and %.1f less the hardware's %.1f Mt is %.1f.  The 4,019 is not reproduced ; the present code gives %.0f."
   % (M_s, M_c, M_c, R.M_HARDWARE_M*L/1e9, M_c - R.M_HARDWARE_M*L/1e9, M_s))
-P("\n   Table 4.8's 250 km row.  tools/ch4_numbers.py (lines 59 to 62) takes the ejecta as 5 % of the cable with its hardware (m_cable_total) and the soot as 30 % of that:")
+P("\n   Table 4.5's 250 km row.  tools/ch4_numbers.py (lines 59 to 62) takes the ejecta as 5 % of the cable with its hardware (m_cable_total) and the soot as 30 % of that:")
 ej = 0.05*M_c
 P("   0.05 x %.1f Mt = %.1f Mt of ejecta, x 0.30 = %.1f Mt.  On the structural CNT alone it would be 0.05 x %.1f x 0.30 = %.1f Mt.  At the shock-layer 0.3 %%: %.2f Mt with the hardware, %.2f Mt structural." % (M_c, ej, 0.3*ej, M_s, 0.3*0.05*M_s, 0.3*0.003*M_c, 0.3*0.003*M_s))
 P("   So the two tables do stand on different masses, and it is what the two scripts do: the ejecta are a share of everything in the cable that is hit, the hardware with it ; the slow soot is counted on the carbon alone.")

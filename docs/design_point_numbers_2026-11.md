@@ -47,44 +47,44 @@ The logs: October in `Vol_III/runs_700km_hw10686_2026-10-12/` (and `runs/design_
 | Where | October | New | Book now | Script |
 |---|---|---|---|---|
 | 4.1, v_rel and the collision | 8,786 m/s | 8,847 m/s | new | `tools/ch4_extra.py` |
-| Table 4.2, reduced mass and energy, whole casing | 10,954 kg/m, 423 GJ/m, 35.2 MJ/kg | 10,754 kg/m, 421 GJ/m, 35.1 MJ/kg | check | arithmetic, `tools/ch4_extra.py` (Table 4.1 block) |
-| Table 4.2, half casing | 5,727 kg/m, 221 GJ/m, 36.8 MJ/kg (book: 1.68 MJ/kg of casing share) | 5,671, 222, 37.0 (2.03 MJ/kg) | October (5,727, 221, 1.68) | the same |
-| Table 4.2, a tenth | 1,189 kg/m, 46 GJ/m | 1,186, 46 | check | the same |
-| Table 4.2, ring total | 1.880e19 J = 4.49 Gt TNT | 1.872e19 J = 4.47 Gt | check | `tools/ch4_extra.py` |
+| Table 4.1, reduced mass and energy, whole casing | 10,954 kg/m, 423 GJ/m, 35.2 MJ/kg | 10,754 kg/m, 421 GJ/m, 35.1 MJ/kg | check | arithmetic, `tools/ch4_extra.py` (Table 4.1 block) |
+| Table 4.1, half casing | 5,727 kg/m, 221 GJ/m, 36.8 MJ/kg (book: 1.68 MJ/kg of casing share) | 5,671, 222, 37.0 (2.03 MJ/kg) | October (5,727, 221, 1.68) | the same |
+| Table 4.1, a tenth | 1,189 kg/m, 46 GJ/m | 1,186, 46 | check | the same |
+| Table 4.1, ring total | 1.880e19 J = 4.49 Gt TNT | 1.872e19 J = 4.47 Gt | check | `tools/ch4_extra.py` |
 | 4.2, the gap time and tangential run | 0.1439 s, 1,264 m, 1.39 m/s radial | 0.1428 s, 1,264 m, 1.40 m/s | check | `tools/ch4_extra.py` |
 | 4.2, the outward force on the roof | 214.5 kN/m = 95.0 + 119.5; 26.1 kPa | 191.5 kN/m = 95.0 + 96.5; 25.9 kPa | check | `tools/ch4_extra.py` |
 | 4.2, Mach wedge, fragment share of the side | 27.1 deg; 0.28 % | 26.9 deg; 0.31 % | check | `tools/ch4_extra.py` |
 | 4.2, ejecta: 0.3 % and 5 % of the cable | 377 and 6,285 kg/m; +1,200 = 7,485 (5.4 % of the ring); +3,000 = 9,285 (6.7 %) | 311 and 5,178 kg/m; 6,378 (5.5 %); 8,178 (7.1 %) | check | `tools/ch4_extra.py` |
 | 4.3, "N m/s faster than a free satellite" (v_cable - v_orbit) | 766 m/s | 827 m/s | check | `tools/ch4_extra.py` ("excess 826.5") |
-| Figure 4.1, Equation 4.11: apogee of the released cable | 4,565 km altitude (radius 10,943 km) at 8,270 m/s | 4,986 km (radius 11,364 km) at 8,331 m/s | new | `debris_orbits.py`, `tools/ch4_numbers.py` |
-| Table 4.4, no recoil | 8,270 m/s, 700 x 4,565 km | 8,331, 700 x 4,986 | October | `tools/ch4_extra.py` |
-| Table 4.4, fast half +429 | 8,699 m/s, 700 x 8,113 km | 8,760, 700 x 8,751 | October | the same |
-| Table 4.4, slow half -429 | 7,841 m/s, 700 x 2,131 km | 7,902, 700 x 2,429 | October | the same |
-| Table 4.4, slow half with the radial kick (the floor) | 7,841 m/s, 429 m/s, 587 x 2,301 km | 7,902, 429, 602 x 2,585 km | October | the same |
-| Table 4.4, slow half + 1,200 kg/m roof; with the kick | 7,762 m/s, 700 x 1,760; 560 x 1,960 | 7,806, 700 x 1,963; 576 x 2,142 | October | the same |
-| Table 4.4, slow half + 3,000 kg/m roof; with the kick | 7,646 m/s, 700 x 1,260; 492 x 1,520 | 7,665, 700 x 1,341; 506 x 1,585 | October | the same |
+| Figure 4.1, the equation held for Volume III (was Equation 4.11): apogee of the released cable | 4,565 km altitude (radius 10,943 km) at 8,270 m/s | 4,986 km (radius 11,364 km) at 8,331 m/s | new | `debris_orbits.py`, `tools/ch4_numbers.py` |
+| Table 4.3, no recoil | 8,270 m/s, 700 x 4,565 km | 8,331, 700 x 4,986 | October | `tools/ch4_extra.py` |
+| Table 4.3, fast half +429 | 8,699 m/s, 700 x 8,113 km | 8,760, 700 x 8,751 | October | the same |
+| Table 4.3, slow half -429 | 7,841 m/s, 700 x 2,131 km | 7,902, 700 x 2,429 | October | the same |
+| Table 4.3, slow half with the radial kick (the floor) | 7,841 m/s, 429 m/s, 587 x 2,301 km | 7,902, 429, 602 x 2,585 km | October | the same |
+| Table 4.3, slow half + 1,200 kg/m roof; with the kick | 7,762 m/s, 700 x 1,760; 560 x 1,960 | 7,806, 700 x 1,963; 576 x 2,142 | October | the same |
+| Table 4.3, slow half + 3,000 kg/m roof; with the kick | 7,646 m/s, 700 x 1,260; 492 x 1,520 | 7,665, 700 x 1,341; 506 x 1,585 | October | the same |
 | 4.4, "N m/s to lose" (slowdown to a 500 km perigee) | 820 m/s | 880 m/s | check | `tools/ch4_extra.py` |
 | 4.4, the casing the slow half must sweep up to reach 500 km | 6,170 kg/m, 51 % | 5,873 kg/m, 49 % | check | `tools/ch4_extra.py` |
 | 4.4, "between about 590 km and 8,300 km", "8,100 km" | 587 km to 8,113 km | 602 km to 8,751 km | October | `tools/ch4_extra.py` |
-| Table 4.5 (and Figure 4.2), the released cable against ring altitude: 700 km row | 8,270; 7,504; 766; 4,565; 2,131 to 8,113; 587; 820 | 8,331; 7,504; 827; 4,986; 2,429 to 8,751; 602; 880 | check | `tools/ch4_extra.py` (every altitude row in the log) |
-| Table 4.5, 250 km row | 8,506; 751; 3,631; 1,481 to 6,707; 144 | 8,571; 816; 4,023; 1,762 to 7,289; 159 | check | the same |
-| Table 4.6, the full-section ballistic coefficient | 6,400 kg/m^2 (6,356) with the 8.22 m section | 5,700 kg/m^2 (5,712) with 7.39 m | October | `tools/ch4_numbers.py` ("Brod") |
-| Table 4.6 (and Figure 4.3), full-section lifetimes: 150 / 200 / 250 / 300 / 400 / 500 / 600 / 700 / 800 km | 10 d / 133 d / 1.9 y / 6.9 y / 55 y / 330 y / 1,700 y / 7,400 y / 27,000 y | 9 d / 120 d / 1.7 y / 6.2 y / 49 y / 300 y / 1,500 y / 6,700 y / 24,000 y (0.0246, 0.328, 1.70, 6.21, 49.3, 296, 1,510, 6,685, 24,272 years) | October | `tools/ch4_numbers.py` ("circ_rod"; the 0.8 m and 8 cm columns do not change) |
-| Table 4.7, 700 km slow half + kick: orbit, lifetimes | 587 x 2,300 km; 39,400 y / 3,700 / 370 (log: 65,950 / 6,265 / 627 cycle-averaged by the tool's other rule) | 602 x 2,585 km; 88,194 / 9,306 / 931 (the tool's rule) | October; the book's 39,400 does not match either log, see the note | `tools/ch4_numbers.py` ("life_w_*") |
-| Table 4.7, + 1,200 kg/m roof; + 3,000 kg/m roof | 560 x 1,960; 492 x 1,520 km | 576 x 2,142; 506 x 1,585 km | October | `tools/ch4_extra.py`; lifetimes to be rerun with `debris_simulation.py` for those orbits (the tool prints the slow-half-plus-kick case only) |
-| Table 4.8 (Figure 4.4), prompt soot, 700 km row | 7.8 / 5.6 / 3.4 / 1.5 / 0.3 Mt | 7.1 / 5.1 / 3.1 / 1.3 / 0.25 Mt | October | `tools/ch4_numbers.py` (the ejecta scales with the cable) |
-| Table 4.8, 600 km row; 550 km | 15.4 / 12.6 / 9.3 / 5.6 / 2.1; (550 not in the log) | 14.0 / 11.5 / 8.5 / 5.1 / 1.9 | October | the same |
-| Table 4.8, 250 km (5 % ejecta) | 82 Mt | 67 Mt | October | `tools/ch4_numbers.py` |
-| 4.5, Figure 4.6, the ring mass against altitude | 5,978 Mt at 250, 6,124 at 700, 6,222 at 1,000 km; 5,590 Mt of cable at 700 | 4,965 at 250, 5,140 at 700, 5,220 at 1,000 (from `ring.design`); 4,606 Mt of cable | 4.5 October (6,124); Figure redrawn | `ring_altitude.design`, `tools/ch4_numbers.py` |
-| Table 4.10, 250 km orbits: no recoil / slow / fast / radial / slow+radial / fast+radial | 250 x 3,630 / 1,480 / 6,710; 202 x 3,740; 144 x 1,640; 220 x 6,830 km | 250 x 4,023 / 1,762 / 7,289; 205 x 4,135; 159 x 1,904; 221 x 7,413 km | October | `tools/ch4_numbers.py` |
-| Table 4.10, lifetimes, full section: nominal / slow / fast / radial / slow+radial / fast+radial | 470 / 136 / 920 / 143 / 5.6 / 438 years | 477 / 160 / 897 / 160 / 12.8 / 444 years | October | the same |
-| Table 4.11, the 250 km cable: section, mass | 8.43 m section, 5,033 Mt structural (131,549 kg/m with hardware, 5,478 Mt) | 7.94 m, 4,019 Mt structural (107,229 kg/m, 4,466 Mt); soot at 5 % 67 Mt (0.3 %: 4.0 Mt) | October | `tools/ch4_numbers.py` (`250 km:` line); the soot rows scale with the cable |
-| Table 4.12, 250 vs 700: perigee, lifetimes, soot, cable mass, ring mass | 144 to 250 / 587 to 700 km; 82 Mt / 0.3 to 7.8; 120,863 / 115,005 kg/m; 5,978 / 6,124 Mt | 159 to 250 / 602 to 700 km; 67 Mt / 0.25 to 7.1; 96,543 / 92,883 kg/m; 4,965 / 5,140 Mt | mixed (cable row new, the rest October) | `tools/ch4_numbers.py`, `ring_altitude.design(250)` |
+| Held for Volume III (was Table 4.5) (and Figure 4.2), the released cable against ring altitude: 700 km row | 8,270; 7,504; 766; 4,565; 2,131 to 8,113; 587; 820 | 8,331; 7,504; 827; 4,986; 2,429 to 8,751; 602; 880 | check | `tools/ch4_extra.py` (every altitude row in the log) |
+| Held for Volume III (was Table 4.5), 250 km row | 8,506; 751; 3,631; 1,481 to 6,707; 144 | 8,571; 816; 4,023; 1,762 to 7,289; 159 | check | the same |
+| Held for Volume III (was Table 4.6), the full-section ballistic coefficient | 6,400 kg/m^2 (6,356) with the 8.22 m section | 5,700 kg/m^2 (5,712) with 7.39 m | October | `tools/ch4_numbers.py` ("Brod") |
+| Held for Volume III (was Table 4.6) (and Figure 4.3), full-section lifetimes: 150 / 200 / 250 / 300 / 400 / 500 / 600 / 700 / 800 km | 10 d / 133 d / 1.9 y / 6.9 y / 55 y / 330 y / 1,700 y / 7,400 y / 27,000 y | 9 d / 120 d / 1.7 y / 6.2 y / 49 y / 300 y / 1,500 y / 6,700 y / 24,000 y (0.0246, 0.328, 1.70, 6.21, 49.3, 296, 1,510, 6,685, 24,272 years) | October | `tools/ch4_numbers.py` ("circ_rod"; the 0.8 m and 8 cm columns do not change) |
+| Table 4.4, 700 km slow half + kick: orbit, lifetimes | 587 x 2,300 km; 39,400 y / 3,700 / 370 (log: 65,950 / 6,265 / 627 cycle-averaged by the tool's other rule) | 602 x 2,585 km; 88,194 / 9,306 / 931 (the tool's rule) | October; the book's 39,400 does not match either log, see the note | `tools/ch4_numbers.py` ("life_w_*") |
+| Table 4.4, + 1,200 kg/m roof; + 3,000 kg/m roof | 560 x 1,960; 492 x 1,520 km | 576 x 2,142; 506 x 1,585 km | October | `tools/ch4_extra.py`; lifetimes to be rerun with `debris_simulation.py` for those orbits (the tool prints the slow-half-plus-kick case only) |
+| Table 4.5 (Figure 4.4), prompt soot, 700 km row | 7.8 / 5.6 / 3.4 / 1.5 / 0.3 Mt | 7.1 / 5.1 / 3.1 / 1.3 / 0.25 Mt | October | `tools/ch4_numbers.py` (the ejecta scales with the cable) |
+| Table 4.5, 600 km row; 550 km | 15.4 / 12.6 / 9.3 / 5.6 / 2.1; (550 not in the log) | 14.0 / 11.5 / 8.5 / 5.1 / 1.9 | October | the same |
+| Table 4.5, 250 km (5 % ejecta) | 82 Mt | 67 Mt | October | `tools/ch4_numbers.py` |
+| 4.5, the figure held for Volume III (was Figure 4.6), the ring mass against altitude | 5,978 Mt at 250, 6,124 at 700, 6,222 at 1,000 km; 5,590 Mt of cable at 700 | 4,965 at 250, 5,140 at 700, 5,220 at 1,000 (from `ring.design`); 4,606 Mt of cable | 4.5 October (6,124); Figure redrawn | `ring_altitude.design`, `tools/ch4_numbers.py` |
+| Held for Volume III (was Table 4.10), 250 km orbits: no recoil / slow / fast / radial / slow+radial / fast+radial | 250 x 3,630 / 1,480 / 6,710; 202 x 3,740; 144 x 1,640; 220 x 6,830 km | 250 x 4,023 / 1,762 / 7,289; 205 x 4,135; 159 x 1,904; 221 x 7,413 km | October | `tools/ch4_numbers.py` |
+| Held for Volume III (was Table 4.10), lifetimes, full section: nominal / slow / fast / radial / slow+radial / fast+radial | 470 / 136 / 920 / 143 / 5.6 / 438 years | 477 / 160 / 897 / 160 / 12.8 / 444 years | October | the same |
+| Held for Volume III (was Table 4.11), the 250 km cable: section, mass | 8.43 m section, 5,033 Mt structural (131,549 kg/m with hardware, 5,478 Mt) | 7.94 m, 4,019 Mt structural (107,229 kg/m, 4,466 Mt); soot at 5 % 67 Mt (0.3 %: 4.0 Mt) | October | `tools/ch4_numbers.py` (`250 km:` line); the soot rows scale with the cable |
+| Table 4.7, 250 vs 700: perigee, lifetimes, soot, cable mass, ring mass | 144 to 250 / 587 to 700 km; 82 Mt / 0.3 to 7.8; 120,863 / 115,005 kg/m; 5,978 / 6,124 Mt | 159 to 250 / 602 to 700 km; 67 Mt / 0.25 to 7.1; 96,543 / 92,883 kg/m; 4,965 / 5,140 Mt | mixed (cable row new, the rest October) | `tools/ch4_numbers.py`, `ring_altitude.design(250)` |
 | 4.6, "5,590 million tonnes of cable fragments" | 5,590 Mt | 4,606 Mt | check | `ring_altitude.py` |
 | 4.6, the 3 degree tilt (429 m/s across the cable's speed) | 429 / 8,270 = 2.97 deg | 429 / 8,331 = 2.95 deg | unchanged at "about 3 degrees" | arithmetic |
-| Figure 4.7, the design space | the floor at 600 km from the 587 km perigee | 602 km perigee (the floor stays at 600 km) | redrawn | `tools/ch4_figures.py` |
+| Figure 4.5, the design space | the floor at 600 km from the 587 km perigee | 602 km perigee (the floor stays at 600 km) | redrawn | `tools/ch4_figures.py` |
 
-Note on Table 4.7: the book's lifetimes (39,400 / 3,700 / 370 years for the slow half with the kick) are not the numbers the current `tools/ch4_numbers.py` prints for that orbit under the fixed quadratic (65,950 / 6,265 / 627, cycle-averaged in its `life_w_*` rule) nor the quick-circular ones; they were made with an earlier version of the lifetime rule or by hand from Figure 4.3, so this row needs a decision on which rule the book uses before it is re-keyed. The new orbit (602 x 2,585 km) is higher, so every lifetime in Tables 4.7 and 4.10 rises; the ratios new to October in the tool's rule are 1.34 (full section), 1.49 (0.8 m) and 1.48 (8 cm) at 700 km.
+Note on Table 4.4: the book's lifetimes (39,400 / 3,700 / 370 years for the slow half with the kick) are not the numbers the current `tools/ch4_numbers.py` prints for that orbit under the fixed quadratic (65,950 / 6,265 / 627, cycle-averaged in its `life_w_*` rule) nor the quick-circular ones; they were made with an earlier version of the lifetime rule or by hand from Figure 4.3, so this row needs a decision on which rule the book uses before it is re-keyed. The new orbit (602 x 2,585 km) is higher, so every lifetime in Tables 4.7 and 4.10 rises; the ratios new to October in the tool's rule are 1.34 (full section), 1.49 (0.8 m) and 1.48 (8 cm) at 700 km.
 
 ## Chapter 5
 
@@ -243,18 +243,18 @@ From Section 16 of `deployment_rising_radius_2026-11.md`. The design is unchange
 
 | Where | October (book) | New | Script |
 |---|---|---|---|
-| Table 4.8, prompt soot, 700 km row (beta 1.0 / 1.2 / 1.5 / 2.0 / 3.0) | 7.8 / 5.6 / 3.4 / 1.5 / 0.3 Mt | 6.5 / 4.6 / 2.8 / 1.2 / 0.2 Mt | `tools/ch4_extra.py` (5 % ejecta, 30 % soot, a tenth of the casing; `tools/ch4_numbers.py` now on the same share) |
-| Table 4.8, 550 / 600 / 650 / 800 / 1,000 km rows | 30.6 / 28.7 / 26.1 / 22.2 / 16.2; 15.4 / 12.6 / 9.3 / 5.6 / 2.1; 10.4 / 7.8 / 5.1 / 2.5 / 0.6; 5.3 / 3.5 / 1.9 / 0.7 / 0.1; 3.3 / 2.0 / 0.9 / 0.3 / 0.0 | 25.2 / 23.6 / 21.5 / 18.3 / 13.3; 12.7 / 10.4 / 7.7 / 4.6 / 1.7; 8.6 / 6.5 / 4.2 / 2.1 / 0.5; 4.4 / 2.9 / 1.6 / 0.6 / 0.1; 2.7 / 1.6 / 0.8 / 0.2 / 0.0 | the same |
-| Table 4.8, 250 km row | 82 Mt (the whole 5 % of the cable at 30 % soot, `ch4_numbers`) | 67 Mt on that basis; 33.9 Mt on the table's own rule (the retrograde half) | `tools/ch4_numbers.py`, `tools/ch4_extra.py` |
+| Table 4.5, prompt soot, 700 km row (beta 1.0 / 1.2 / 1.5 / 2.0 / 3.0) | 7.8 / 5.6 / 3.4 / 1.5 / 0.3 Mt | 6.5 / 4.6 / 2.8 / 1.2 / 0.2 Mt | `tools/ch4_extra.py` (5 % ejecta, 30 % soot, a tenth of the casing; `tools/ch4_numbers.py` now on the same share) |
+| Table 4.5, 550 / 600 / 650 / 800 / 1,000 km rows | 30.6 / 28.7 / 26.1 / 22.2 / 16.2; 15.4 / 12.6 / 9.3 / 5.6 / 2.1; 10.4 / 7.8 / 5.1 / 2.5 / 0.6; 5.3 / 3.5 / 1.9 / 0.7 / 0.1; 3.3 / 2.0 / 0.9 / 0.3 / 0.0 | 25.2 / 23.6 / 21.5 / 18.3 / 13.3; 12.7 / 10.4 / 7.7 / 4.6 / 1.7; 8.6 / 6.5 / 4.2 / 2.1 / 0.5; 4.4 / 2.9 / 1.6 / 0.6 / 0.1; 2.7 / 1.6 / 0.8 / 0.2 / 0.0 | the same |
+| Table 4.5, 250 km row | 82 Mt (the whole 5 % of the cable at 30 % soot, `ch4_numbers`) | 67 Mt on that basis; 33.9 Mt on the table's own rule (the retrograde half) | `tools/ch4_numbers.py`, `tools/ch4_extra.py` |
 | 4.7 text, "0.3 to 7.8 Mt" | 0.3 to 7.8 | 0.2 to 6.5 | `tools/ch4_extra.py` |
 | Figure 4.4 | the October curves | redrawn on 2026-11-07 with the 10 % share (it already used it) | `tools/ch4_figures.py` |
-| Table 4.7, 700 km slow half + kick: orbit; full section / 0.8 m / 8 cm | 587 x 2,300 km; 39,400 / 3,700 / 370 y | 602 x 2,585 km; rule A (mean atmosphere) 88,194 / 9,306 / 931; over the October factor 1.67: 52,700 / 5,560 / 556; over 1.5: 58,800 / 6,200 / 620; over 2: 44,100 / 4,650 / 465 | `tools/ch4_worst_orbits.py` (Paul rules on the rule) |
-| Table 4.7, + 1,200 kg/m roof | 560 x 1,960; 21,400 / 2,000 / 200 | 576 x 2,142; A 45,237 / 4,779 / 478; /1.67: 27,000 / 2,860 / 286; /1.5: 30,200 / 3,190 / 319; /2: 22,600 / 2,390 / 239 | the same |
-| Table 4.7, + 3,000 kg/m roof | 492 x 1,520; 5,800 / 550 / 54 | 506 x 1,585; A 10,026 / 1,053 / 105; /1.67: 5,990 / 629 / 63; /1.5: 6,680 / 702 / 70; /2: 5,010 / 527 / 53 | the same |
-| Table 4.7, 600 km slow half + kick | 489 x 2,150; 10,500 / 980 / 98 | 504 x 2,432; A 20,784 / 2,181 / 218; /1.44 (October's factor at 600): 14,500 / 1,520 / 152; /1.5: 13,900 / 1,450 / 145; /2: 10,400 / 1,090 / 109 | the same |
-| Table 4.7, 550 km slow half + kick; the floor sentence "fails on the 8 cm pieces, at 48 years" | 439 x 2,080; 5,100 / 480 / 48 | 455 x 2,356; A 9,424 / 990 / 99; /1.32 (October's factor at 550): 7,140 / 750 / 75; /1.5: 6,280 / 660 / 66; /2: 4,710 / 495 / 49.5. The 550 km ring passes the 50-year test on the 8 cm pieces by every rule but the factor 2; the floor by the lifetime test moves below 550 km unless that is the rule, and the soot keeps it at 600 | the same |
-| Table 4.12, lifetime of the released cable, full section (250 km / 700 km) | 6 to 900 years / 39,000 years or more | 250 km worst orbit 159 x 1,904 km: 12.8 y (A), 7.7 (/1.67); 700 km: 88,194 (A), 52,700 (/1.67) | the same |
-| Table 4.12, 8 cm pieces on the worst orbit (250 / 700 km) | 3 weeks / 370 years | 0.14 y, seven weeks (A) / 931 (A), 556 (/1.67) | the same |
+| Table 4.4, 700 km slow half + kick: orbit; full section / 0.8 m / 8 cm | 587 x 2,300 km; 39,400 / 3,700 / 370 y | 602 x 2,585 km; rule A (mean atmosphere) 88,194 / 9,306 / 931; over the October factor 1.67: 52,700 / 5,560 / 556; over 1.5: 58,800 / 6,200 / 620; over 2: 44,100 / 4,650 / 465 | `tools/ch4_worst_orbits.py` (Paul rules on the rule) |
+| Table 4.4, + 1,200 kg/m roof | 560 x 1,960; 21,400 / 2,000 / 200 | 576 x 2,142; A 45,237 / 4,779 / 478; /1.67: 27,000 / 2,860 / 286; /1.5: 30,200 / 3,190 / 319; /2: 22,600 / 2,390 / 239 | the same |
+| Table 4.4, + 3,000 kg/m roof | 492 x 1,520; 5,800 / 550 / 54 | 506 x 1,585; A 10,026 / 1,053 / 105; /1.67: 5,990 / 629 / 63; /1.5: 6,680 / 702 / 70; /2: 5,010 / 527 / 53 | the same |
+| Table 4.4, 600 km slow half + kick | 489 x 2,150; 10,500 / 980 / 98 | 504 x 2,432; A 20,784 / 2,181 / 218; /1.44 (October's factor at 600): 14,500 / 1,520 / 152; /1.5: 13,900 / 1,450 / 145; /2: 10,400 / 1,090 / 109 | the same |
+| Table 4.4, 550 km slow half + kick; the floor sentence "fails on the 8 cm pieces, at 48 years" | 439 x 2,080; 5,100 / 480 / 48 | 455 x 2,356; A 9,424 / 990 / 99; /1.32 (October's factor at 550): 7,140 / 750 / 75; /1.5: 6,280 / 660 / 66; /2: 4,710 / 495 / 49.5. The 550 km ring passes the 50-year test on the 8 cm pieces by every rule but the factor 2; the floor by the lifetime test moves below 550 km unless that is the rule, and the soot keeps it at 600 | the same |
+| Table 4.7, lifetime of the released cable, full section (250 km / 700 km) | 6 to 900 years / 39,000 years or more | 250 km worst orbit 159 x 1,904 km: 12.8 y (A), 7.7 (/1.67); 700 km: 88,194 (A), 52,700 (/1.67) | the same |
+| Table 4.7, 8 cm pieces on the worst orbit (250 / 700 km) | 3 weeks / 370 years | 0.14 y, seven weeks (A) / 931 (A), 556 (/1.67) | the same |
 | Table 16.2, deployment: days (design; a; b; b with the 200 mm LIM plate; c kept; c halved) | 647 (then 381 at the design); 250.6; 278.1; 252.2; 250.8; 251.4 (8 MW, 208 turns, the fixed radius) | 381.1; 192.5; 198.7; 193.3; 192.6; 192.9 (12 MW, 150 turns, the rising radius) | `lim_simulation.py --m_load=6000 --rising-radius` with `configure(D_LEV, T_PLATE, N_TURNS=150, MAX_SITE_POWER=12e6)` |
 | Table 16.2, LIM peak thrust; first-day heating; cable temperature | 1,669 N; 157 kW; 382 K (the 100 mm LIM plate: 1,900 N; 286 kW; 437 K) | 1,012 N; 77.5 kW; 331 K in every case but the 100 mm LIM plate: 1,013 N; 142 kW; 374 K | the same |
 | Table 16.2, LIM work | 9.34 to 9.40 EJ (design 18.8) | 9.51 to 9.59 EJ (design 19.18) | the same |

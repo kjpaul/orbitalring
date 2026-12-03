@@ -57,12 +57,12 @@ for retro in (True, False):
     row("  second moment of area, side^4/12 (Eq 3.10)", I(o), I(n), "m^4", "{:.0f}")
     Lc = lambda d: math.sqrt(E_CNT * I(d) / d["tension"])
     row("  static bending length sqrt(EI/T) (Eq 3.11)", Lc(o), Lc(n), "m", "{:.1f}")
-    row("  cable centrifugal acceleration v_c^2/r (Eq 4.3)", o["v_cable"] ** 2 / o["r"], n["v_cable"] ** 2 / n["r"], "m/s^2", "{:.3f}")
-    row("  net outward acceleration (Eq 4.4)", o["v_cable"] ** 2 / o["r"] - o["g"], n["v_cable"] ** 2 / n["r"] - n["g"], "m/s^2", "{:.3f}")
-    # Chapter 4, Table 4.2: reduced mass and collision energy per meter for three casing shares
+    row("  cable centrifugal acceleration v_c^2/r (held for Volume III, was Eq 4.3)", o["v_cable"] ** 2 / o["r"], n["v_cable"] ** 2 / n["r"], "m/s^2", "{:.3f}")
+    row("  net outward acceleration (held for Volume III, was Eq 4.4)", o["v_cable"] ** 2 / o["r"] - o["g"], n["v_cable"] ** 2 / n["r"] - n["g"], "m/s^2", "{:.3f}")
+    # Chapter 4, Table 4.1: reduced mass and collision energy per meter for three casing shares
     for share, lab in ((0.1, "a tenth of the casing"), (0.5, "half the casing"), (1.0, "the whole casing")):
         mu = lambda d: d["m_cable"] * share * R.M_LOAD_M / (d["m_cable"] + share * R.M_LOAD_M)
-        row(f"Chapter 4 Table 4.2, {lab}: reduced mass", mu(o), mu(n), "kg/m", "{:,.0f}")
+        row(f"Chapter 4 Table 4.1, {lab}: reduced mass", mu(o), mu(n), "kg/m", "{:,.0f}")
         row(f"  collision energy 1/2 mu v_rel^2", 0.5 * mu(o) * o["v_rel"] ** 2 / 1e9, 0.5 * mu(n) * n["v_rel"] ** 2 / 1e9, "GJ/m", "{:.0f}")
         row(f"  energy per kg of the casing share", 0.5 * mu(o) * o["v_rel"] ** 2 / (share * R.M_LOAD_M) / 1e6, 0.5 * mu(n) * n["v_rel"] ** 2 / (share * R.M_LOAD_M) / 1e6, "MJ/kg", "{:.2f}")
     row("Chapter 4: the cable's excess over circular speed at the break, v_c - v_orb", o["v_cable"] - o["v_orbit"], n["v_cable"] - n["v_orbit"], "m/s", "{:,.0f}")

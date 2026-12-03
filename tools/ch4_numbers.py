@@ -1,6 +1,6 @@
 """
 The numbers behind the Chapter 4 tables: released-cable orbits, recoil, drag lifetimes and the casing fall at each altitude; writes ch4_numbers.json.
-Book: Orbital Ring Engineering, Volume I: Chapter 4 Tables 4.1 to 4.5.
+Book: Orbital Ring Engineering, Volume I: Chapter 4 Tables 4.1 and 4.5, and the tables held for Volume III that were Tables 4.5, 4.6 and 4.10.
 Run: python tools/ch4_numbers.py
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -15,7 +15,7 @@ V=V_RECOIL
 import ring_altitude as ring
 H_DESIGN=ring.ALTITUDE
 out={}
-# Table 4.2 rows
+# The released cable's orbit by ring altitude, held for Volume III (was Table 4.5): rows
 rows=[]
 for h_km in [250,500,600,800,1000,1500,2000,2500,3000]:
     h=h_km*1e3; n=released_cable(h); lo=released_cable(h,-V); hi=released_cable(h,V); w=released_cable(h,-V,V)

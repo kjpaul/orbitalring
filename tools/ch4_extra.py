@@ -6,7 +6,7 @@ Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the r
 
 Chapter 4 numbers that the chapter text needs and ch4_numbers.py does not print:
 collision energy and Table 4.1, gap crossing, contact numbers, force balance, the worked
-radial-kick orbit of Section 4.4, roof-sweep cases, a 550/700 km row for Tables 4.2 and 4.5,
+radial-kick orbit of Section 4.4, roof-sweep cases, a 550/700 km row for Table 4.5 and for the orbit-by-altitude table held for Volume III (was Table 4.5),
 and the casing fall. Altitude from ring_altitude.py (ORBITAL_RING_ALT_KM)."""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))   # the repository root, for the imports below
@@ -53,7 +53,7 @@ T_B = mc * (wp**2 + 2 * w2) * Lp**2 / 8.0
 print(f"  piece {Lp/1e3:,.0f} km, rotor {mc:,.0f} kg/m, r {r/1e3:,.0f} km, operating tension {R.CABLE_TENSION/1e9:.1f} GN")
 print(f"  case A, circular orbit at the ring's radius: {T_A/1e9:.1f} GN = {T_A/R.CABLE_TENSION*100:.1f}% of the operating tension")
 print(f"  case B, perigee of the released cable's orbit (v {R.V_CABLE:,.1f} m/s, no recoil): {T_B/1e9:.1f} GN = {T_B/R.CABLE_TENSION*100:.1f}% of the operating tension")
-print("--- Table 4.2 rows")
+print("--- Released cable's orbit by ring altitude, held for Volume III (was Table 4.5), rows")
 for hk in (250,500,550,600,650,700,750,800,1000,1500):
     H=hk*1e3; n=released_cable(H); lo=released_cable(H,-V); hi=released_cable(H,V); w=released_cable(H,-V,V)
     print(f"  {hk:5d} | {n['v_cable']:,.0f} | {n['v_circ']:,.0f} | {n['excess']:.0f} | {n['h_a']/1e3:,.0f} | {lo['h_a']/1e3:,.0f} to {hi['h_a']/1e3:,.0f} | {w['h_p']/1e3:.0f} | {slowdown_to_perigee(H,500e3):.0f} | v_esc {n['v_esc']:,.0f}")

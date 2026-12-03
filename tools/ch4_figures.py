@@ -1,6 +1,6 @@
 """
 Draws the Chapter 4 figures (released-cable orbits, perigee and lifetime against altitude, ring mass against altitude, the share of the ring free of trapped protons).
-Book: Orbital Ring Engineering, Volume I: Chapter 4 Figures 4.1 to 4.7 (the Kepler orbit is Figure 4.1; the rest follow).
+Book: Orbital Ring Engineering, Volume I: Chapter 4 Figures 4.1 to 4.5 (the Kepler orbit is Figure 4.1; the design space, Figure 4.5, is still written as fig04_07_design_space) and the two figures held for Volume III (were Figures 4.5 and 4.6: fig04_05_proton_free_share, fig04_06_ring_mass_vs_altitude).
 Run: python tools/ch4_figures.py (figures go to <output folder>/figures_ch04; IGRF_ALTSCAN names the AP-8 scan file, default radiation/igrf_altscan_clean.txt)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs); IGRF_ALTSCAN (the AP-8 scan file)
 """

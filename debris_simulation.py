@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Minimum safe altitude: where the released cable and the falling casing go after a catastrophic break, and the drag lifetimes.
-Book: Orbital Ring Engineering, Volume I: Chapter 4 (Tables 4.2 to 4.5, Figures 4.2 to 4.6), Chapter 15.
+Book: Orbital Ring Engineering, Volume I: Chapter 4 (Table 4.5 and the tables held for Volume III that were Tables 4.5, 4.6 and 4.10; Figures 4.2 to 4.4 and the figures held for Volume III that were Figures 4.5 and 4.6), Chapter 15.
 Run: python debris_simulation.py [see --help]
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 
