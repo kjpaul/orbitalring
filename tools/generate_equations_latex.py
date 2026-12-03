@@ -1,7 +1,7 @@
 """
 Writes the LaTeX source of the worked equations of Chapters 1 to 4 and 8 with every number taken from
 ring_altitude.py (and power_config.py for Chapter 8), and renders them to SVG when latex and dvisvgm are installed.
-Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.7 to 3.11, 4.4, 5.2, 6.1, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
+Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.7 to 3.11, 4.4, 5.2, 6.1, 7.1, 7.3, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
 Run: python tools/generate_equations_latex.py   (writes <output folder>/equations/<name>.tex, and .svg when LaTeX is present)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -56,6 +56,16 @@ TAU_416 = B_416_PRINTED * 45500 / (7.2e-11 * 6.63e6 * 7755)
 # Chapter 8: ring-mounted panels (at the ring's altitude, array offset 0), from power_config.py and power_physics.py
 import power_config as PC, power_physics as PP
 import lim_config as LC        # the LIM's pole pitch, for Equation 6.1
+# Chapter 7, Equations 7.1 and 7.3
+MU0 = 4e-7 * math.pi
+EDL_RATIO = math.sqrt(4 * math.pi / (MU0 * 3.5e7 * 25.0 * R.V_REL))       # 0.0011366
+W_CASING = R.M_LOAD_M * R.G_NET                                            # N per meter, the casing's weight: 95,021
+W_CASING_PRINTED = round(W_CASING, -3)                                     # 95,000
+B_PLATE = math.sqrt(2 * MU0 * W_CASING_PRINTED / 2.4)                      # 0.315 T
+# The drag of the electrodynamic comparison (Chapter 7's text): on each meter, the power on each meter, and around the ring
+EDL_DRAG_N_M = EDL_RATIO * W_CASING
+EDL_POWER_MW_M = EDL_DRAG_N_M * R.V_REL / 1e6
+EDL_POWER_GW = EDL_DRAG_N_M * R.V_REL * R.L_RING / 1e9
 PC.R_ORBIT = PC.R_EARTH + R.ALTITUDE_KM * 1e3
 PC.ALBEDO_PEAK = PC.EARTH_ALBEDO * PC.SOLAR_CONSTANT * (PC.R_EARTH / PC.R_ORBIT) ** 2
 P_AVG_M2 = PP.compute_ring_power_profile(1.0)['p_avg_per_m2']   # W/m^2, 24 hour average
@@ -65,7 +75,8 @@ P_DEPLOY = N_SITES * P_SITE_DESIGN
 P_SITE_400 = P_AVG_M2 * 400.0 * 500.0
 P_EXPANDED = N_SITES * P_SITE_400
 VALUES = dict(P_AVG_M2=P_AVG_M2, N_SITES=N_SITES, P_DEPLOY_GW=P_DEPLOY/1e9, P_SITE_400_MW=P_SITE_400/1e6, P_EXPANDED_TW=P_EXPANDED/1e12, a_cent=a_cent, a_net=a_net, a_rel=a_rel, t_gap=t_gap, v_radial=a_rel*t_gap, I_sec=I_sec, L_char=L_char,
-              M_ring=M_ring, v_lat=v_lat, KE_lat=KE_lat, r_apo_km=r_apo/1e3, h_apo_km=(r_apo-R.R_EARTH_EQ)/1e3)
+              M_ring=M_ring, v_lat=v_lat, KE_lat=KE_lat, r_apo_km=r_apo/1e3, h_apo_km=(r_apo-R.R_EARTH_EQ)/1e3,
+              EDL_RATIO=EDL_RATIO, W_CASING=W_CASING, EDL_DRAG_N_M=EDL_DRAG_N_M, EDL_POWER_MW_M=EDL_POWER_MW_M, EDL_POWER_GW=EDL_POWER_GW, B_PLATE=B_PLATE)
 
 EQS = {
  # the momentum velocity of the rising quadratic (2026-11-06): the build orbit's angular momentum per unit mass at the design radius
@@ -131,6 +142,16 @@ EQS = {
  "eq06_01_lim_frequency": rf"""f &= \frac{{v_{{\mathrm{{wave}}}}}}{{2\, \tau_{{p}}}}\\[3pt]
 &= \frac{{{c(R.V_REL)}\ \mathrm{{m/s}}}}{{2 \times {LC.TAU_P:.0f}\ \mathrm{{m}}}}\\[3pt]
 &= {R.V_REL / (2 * LC.TAU_P):.0f}\ \mathrm{{Hz}}""",
+ # Equation 7.1: the drag over the lift of the electrodynamic comparison at the cable's speed past the casing (ring_altitude.V_REL).
+ # The conductivity 3.5e7 S/m and the wavelength 25 m are the chapter's, typed here.
+ f"eq07_01_edl_drag_lift_{ALT}": rf"""\frac{{F_{{\mathrm{{drag}}}}}}{{F_{{\mathrm{{lift}}}}}} &= \sqrt{{\frac{{4\pi}}{{\mu_{{0}}\, \sigma\, \lambda\, v_{{\mathrm{{rel}}}}}}}}\\
+&= \sqrt{{\frac{{4\pi}}{{4\pi \times 10^{{-7}} \times 3.5 \times 10^{{7}} \times 25 \times {c(R.V_REL)}}}}}\\
+&= {EDL_RATIO:.4f}""",
+ # Equation 7.3: the field that carries the casing's weight on each meter of track (ring_altitude: M_LOAD_M x G_NET, printed to the
+ # thousand) over a pole face 2.4 m wide (the chapter's width, typed here)
+ "eq07_03_plate_field": rf"""B &= \sqrt{{\frac{{2 \mu_{{0}} f}}{{w}}}}\\
+&= \sqrt{{\frac{{2 \times 4\pi \times 10^{{-7}} \times {c(W_CASING_PRINTED)}}}{{2.4}}}}\\
+&= {B_PLATE:.2f}\ \mathrm{{T}}""",
  "eq09_01_slip_frequency": r"""f_{\mathrm{slip}} &= \frac{v_{\mathrm{wave}} - v_{\mathrm{plate}}}{2\, \tau_{p}}""",
  "eq09_02_lsm_thrust": r"""F &= \frac{B_{\mathrm{stator}}\, B_{\mathrm{sled}}\, \sin\delta}{2\, \mu_{0}}\; A_{\mathrm{active}}""",
  "eq09_03_back_emf": r"""\mathrm{EMF}_{\mathrm{peak}} &= 2\, N\, v\, B_{\mathrm{sled}}\, w_{\mathrm{coil}}""",

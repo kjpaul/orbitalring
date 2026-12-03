@@ -92,6 +92,8 @@ All scripts run from the `radiation/` folder and write there; see `radiation/REA
 | Item | Script | Log or file |
 |---|---|---|
 | Table 7.1, the three families of magnetic levitation | survey, no script | |
+| Equation 7.1, the drag over the lift of the electrodynamic comparison (0.0011 at 8,847 m/s), and the drag that follows in the text (108 N on each meter, 0.96 MW per meter, about 42,000 GW around the ring) | `tools/generate_equations_latex.py` (the ratio from `ring_altitude.V_REL` with the chapter's 3.5e7 S/m and 25 m; the drag is the ratio times the casing's weight, `M_LOAD_M` x `G_NET`; printed in its value list as `EDL_RATIO`, `EDL_DRAG_N_M`, `EDL_POWER_MW_M`, `EDL_POWER_GW`) | `equations/eq07_01_edl_drag_lift_700.tex` |
+| Equation 7.3, the field that carries 95,000 N on each meter over a 2.4 m pole face (0.32 T) | `tools/generate_equations_latex.py` (the weight from `ring_altitude.py`, the width typed) | `equations/eq07_03_plate_field.tex` |
 | Figures 7.1 and 7.2 (`fig07_01_eml_vs_edl_mechanism`, `fig07_02_edl_lift_drag`) | no script in this repository found for these two figures [UNVERIFIED]; `levitation_simulation.py` (design history) draws the related `fig_levitation_*` figures | `graphs_levitation/` |
 
 ## Chapter 7: The Levitation System
