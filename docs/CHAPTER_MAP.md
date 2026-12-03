@@ -14,7 +14,8 @@
 
 | Item | Script | Log or file |
 |---|---|---|
-| Equation 2.1, J2 precession at 700 km and 30 degrees | `j2_simulation.py --inclination=30` | `j2_retrograde_i30.txt` |
+| Equation 2.1, the peak J2 lateral acceleration at 700 km and 30 degrees (9.0856e-3 m/s2) | `j2_simulation.py --inclination=30` | `j2_retrograde_i30.txt` |
+| Equation 2.2, the J2 rate of the deployed retrograde ring at 700 km and 30 degrees (6.0679 degrees per day, eastward: the satellite rate, 5.9935, times v_orbit / v_mom) | `j2_simulation.py --inclination=30 --deployment=runs/round9_design/ch14/rising_radius_daily.csv` (the end of Phase 1 and Phase 3; Phase 2 prints the rate at the states of the design's deployment run, 165 turns, 12 MW, two LIMs per site, 368.0 days, and is skipped when no file is named) | `j2_retrograde_i30.txt` |
 | Table 2.1, lateral Earth-tracking forces by inclination | `anchor_line_analysis.py --inclination=5, 10, 20, 30`; hand check in `tools/numbers_700_hand.py` | `anchor_700_i5.txt` to `anchor_700_i30.txt` |
 | Equation 2.9, lateral kinetic energy of the ring | `tools/generate_equations_latex.py` | `equations/eq02_09_lateral_KE.tex` |
 | Figures 2.1 to 2.5 and 2.7 (great circle against latitude line, rotation radius, Earth spinning inside the ring, apex and node velocities, staged atmospheric braking) | drawn | `images/figures/fig02_01` to `fig02_07` in the book |

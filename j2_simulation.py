@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 J2 precession of an inclined ring and the torque the anchor lines must hold.
-Book: Orbital Ring Engineering, Volume I: Chapter 2 (6.89 degrees per day).
+Book: Orbital Ring Engineering, Volume I: Chapter 2 (Equation 2.1, the J2 lateral acceleration; Equation 2.2, the J2 rate of the deployed ring).
 Run: python j2_simulation.py --inclination=DEG [--cable=prograde] [see --help]
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 
@@ -13,8 +13,12 @@ of a fast-spinning internal cable held in place by a ground-synchronous
 casing through magnetic levitation.
 
 Four phases are modelled:
-  Phase 1 — Free-flying cable loop (pre-deployment)
-  Phase 2 — Deployment (LIM spin-up of cable, casing deceleration)
+  Phase 1 — The free-flying ring before deployment. Retrograde cable: the assembled ring on its
+            build orbit (r_build, v_build of ring_altitude.py), cable and casing together.
+            Prograde cable: a free-flying cable loop at the design altitude (the older model).
+  Phase 2 — Deployment. Retrograde cable: the J2 rate at the states of the rising-radius
+            deployment run (rising_radius_daily.csv), angular momentum conserved.
+            Prograde cable: a straight line between two velocities at a fixed radius (the older model).
   Phase 3 — Stabilization before anchor drop (LIMs resist precession)
   Phase 4 — Anchor lines deployed (forces transmitted to ground)
 
@@ -25,6 +29,9 @@ Options:
     --inclination=N   Ring inclination in degrees (default 5.0)
     --cable=DIR       Cable direction: prograde or retrograde (default: the design direction in ring_altitude.py, retrograde)
     --anchors=N       Number of anchor stations (default 800)
+    --deployment=FILE The daily states of the rising-radius deployment run for Phase 2 of the retrograde
+                      ring: the rising_radius_daily.csv of the design's run (also ORBITAL_RING_DEPLOYMENT).
+                      There is no default file; without one Phase 2 is skipped.
     --plots           Generate all plots
     --all             Show all output and generate all plots
 
@@ -282,7 +289,8 @@ def run_phase1(i_deg):
 # =============================================================================
 
 def run_phase2(i_deg, cable_dir="prograde"):
-    """Phase 2: Cable accelerated to super-orbital, casing to ground-sync."""
+    """Phase 2 of the prograde ring (the older model): cable accelerated to super-orbital, casing to ground-sync, at a fixed
+    radius and along a straight line between the two velocities.  The retrograde ring uses run_phase2_rising()."""
     i_rad = math.radians(i_deg)
 
     v_cable_final = V_CABLE_PROGRADE if cable_dir == "prograde" else -V_CABLE_RETROGRADE
@@ -322,15 +330,6 @@ def run_phase2(i_deg, cable_dir="prograde"):
         print(f"\n  LIMs are internal forces → angular momentum conserved (Δ ≈ 0).")
         print(f"  Cable gains +{M_CABLE_PER_M * (V_CABLE_PROGRADE - V_ORBIT)/1e6:.1f} MN·s/m,")
         print(f"  casing loses {M_CASING_PER_M * (V_ORBIT - V_CASING)/1e6:.1f} MN·s/m. These balance.")
-    else:
-        delta_cable = M_CABLE_PER_M * (-V_CABLE_RETROGRADE - V_ORBIT)
-        delta_casing = M_CASING_PER_M * (V_CASING - V_ORBIT)
-        print(f"\n  RETROGRADE CABLE: angular momentum is NOT conserved.")
-        print(f"  Cable Δp/m: {delta_cable/1e6:+,.0f} MN·s/m (cable reverses direction)")
-        print(f"  Casing Δp/m: {delta_casing/1e6:+,.0f} MN·s/m")
-        print(f"  Net Δp/m:    {(delta_cable + delta_casing)/1e6:+,.0f} MN·s/m")
-        print(f"  External angular momentum source required (anchor lines to Earth,")
-        print(f"  or phased deployment with early anchor drops).")
 
     # Sweep deployment progress
     print(f"\n  --- PRECESSION RATE DURING DEPLOYMENT ---")
@@ -371,13 +370,140 @@ def run_phase2(i_deg, cable_dir="prograde"):
               f"{j2_precession_rate(i_rad) * 180/PI * 86400:.2f} °/day.")
         print(f"  Motor parameters (N, v_cable, etc.) do NOT affect the precession rate")
         print(f"  because the total angular momentum doesn't change.")
-    else:
-        print(f"\n  For retrograde cable: L passes through zero at ~50% deployment!")
-        print(f"  At the zero-crossing, precession rate diverges (τ/L → ∞).")
-        print(f"  After crossing, L becomes retrograde and precession reverses")
-        print(f"  (prograde advance instead of regression).")
-        print(f"  This zero-crossing is a critical stability point requiring careful")
-        print(f"  management during retrograde deployment.")
+
+
+# =============================================================================
+# PHASES 1 AND 2 OF THE RETROGRADE RING: THE BUILD ORBIT AND THE RISING-RADIUS DEPLOYMENT
+# =============================================================================
+# The retrograde ring is assembled in a retrograde orbit on the build orbit (r_build, v_build of ring_altitude.py), the cable
+# and the casing together.  The motors are internal forces, so the ring's angular momentum stays what it was on the build
+# orbit, M r_build v_build = M r_orbit v_mom, and the J2 rate changes through the deployment only because the radius changes.
+# Sign convention, as in Phase 3: eastward positive.  The retrograde ring's angular momentum is negative and its node moves
+# eastward (a positive rate).
+
+def ring_j2_rate(i_rad, L_east, r, M_ring=None):
+    """J2 rate of the node of a ring of total mass M_ring, radius r and angular momentum L_east (eastward positive), rad/s.
+    The torque over the angular momentum, -tau / (L sin i), with the sin i cancelled so that it holds at any inclination."""
+    M = M_RING_TOTAL if M_ring is None else M_ring
+    return -3 * GM * J2 * R_E**2 * M * math.cos(i_rad) / (2 * r**3 * L_east)
+
+
+def run_phase1_build(i_deg):
+    """Phase 1 of the retrograde ring: the assembled ring, cable and casing together, free-flying on its build orbit."""
+    i_rad = math.radians(i_deg)
+    r0, v0 = ring.R_BUILD, ring.V_BUILD
+    n0 = math.sqrt(GM / r0**3)
+    L0 = -M_RING_TOTAL * r0 * v0                       # retrograde: westward, so negative
+    tau0 = j2_torque_on_ring(i_rad, M_RING_TOTAL, r0)
+    rate0 = ring_j2_rate(i_rad, L0, r0)
+    rate0_dd = rate0 * 180 / PI * 86400
+    rate_formula = 1.5 * n0 * J2 * (R_E / r0)**2 * math.cos(i_rad)
+    a_lat0 = abs(j2_out_of_plane_accel(i_rad, PI / 2, r0))
+
+    print("\n" + "=" * 78)
+    print("PHASE 1: THE ASSEMBLED RING ON ITS BUILD ORBIT (RETROGRADE, CABLE AND CASING TOGETHER)")
+    print("=" * 78)
+    print(f"\n  Inclination:          {i_deg:.1f}°")
+    print(f"  Build altitude:       {(r0 - R_E) / 1000:.2f} km")
+    print(f"  Build radius:         {r0 / 1e6:.4f} Mm ({r0:,.0f} m)")
+    print(f"  Build velocity:       {v0:,.1f} m/s, retrograde (westward)")
+    print(f"  Mean motion there:    {n0:.6e} rad/s")
+    print(f"  Ring mass/m:          {M_TOTAL_PER_M:,.0f} kg/m (cable with hardware {M_CABLE_PER_M:,.0f}, casing {M_CASING_PER_M:,.0f})")
+    print(f"  Total ring mass:      {M_RING_TOTAL:.3e} kg ({M_RING_TOTAL / 1e12:.2f} Tt)")
+    print(f"  Angular momentum:     L = -M r_build v_build = {L0:.4e} kg·m²/s (eastward positive)")
+    print(f"\n  J2 rate of the node, eastward positive:")
+    print(f"    τ_J2 = {tau0:.4e} N·m")
+    print(f"    Ω̇ = -τ / (L sin i) = {rate0:+.6e} rad/s = {rate0_dd:+.4f} °/day (eastward)")
+    print(f"    The satellite formula for a retrograde orbit there, +(3/2) n J₂ (R_E/r)² cos(i), gives {rate_formula:+.6e} rad/s.")
+    print(f"    Peak lateral acceleration:  {a_lat0:.4e} m/s²")
+    print(f"    Full turn of the node: {360 / abs(rate0_dd):.1f} days")
+    omega_ground = rate0 - OMEGA_EARTH
+    print(f"\n  In the Earth-fixed frame the node moves at Ω̇ - ω_Earth = {omega_ground:.4e} rad/s = {omega_ground * 180 / PI * 86400:.2f} °/day.")
+    return {'omega_prec': rate0, 'omega_prec_deg_day': rate0_dd, 'tau_j2': tau0, 'L': L0, 'r': r0}
+
+
+def read_deployment(path):
+    """The daily states of the rising-radius deployment run (rising_radius_daily.csv, written by lim_simulation.py --rising-radius)."""
+    import csv
+    with open(path, newline="") as fh:
+        return [{k: float(v) for k, v in row.items()} for row in csv.DictReader(fh)]
+
+
+def print_end_states(i_deg):
+    """The two end states of the retrograde ring's deployment, the build orbit and the design point, from ring_altitude.py.
+    Printed at the end of Phase 1; no deployment run is needed for them."""
+    i_rad = math.radians(i_deg)
+    r0, v0 = ring.R_BUILD, ring.V_BUILD
+    L0 = -M_RING_TOTAL * r0 * v0
+    dd = lambda w: w * 180 / PI * 86400
+
+    print(f"\n  --- THE SAME RING AT THE DESIGN POINT (ANGULAR MOMENTUM CONSERVED) ---")
+    print(f"\n  The motors act between the cable and the casing. They are internal forces, so the ring's")
+    print(f"  angular momentum stays what it was on the build orbit: M r_build v_build = M r_orbit v_mom.")
+    print(f"    Build orbit:   r {r0:,.0f} m, v_build {v0:,.1f} m/s, L = {L0:.4e} kg·m²/s")
+    L_end = ring_angular_momentum(M_CABLE_PER_M, -V_CABLE_RETROGRADE, M_CASING_PER_M, V_CASING)
+    print(f"    Design point:  r {R_ORBIT:,.0f} m, cable {-V_CABLE_RETROGRADE:+,.1f} m/s, casing {V_CASING:+,.1f} m/s, L = {L_end:.4e} kg·m²/s ({(L_end / L0 - 1) * 100:+.4f} %)")
+    print(f"    v_mom = sqrt(GM r_build) / r_orbit = {ring.V_MOM:,.1f} m/s; circular velocity at r_orbit {V_ORBIT:,.1f} m/s; v_orbit / v_mom = {V_ORBIT / ring.V_MOM:.6f}")
+    rate_end = ring_j2_rate(i_rad, L_end, R_ORBIT)
+    sat_end = abs(j2_precession_rate(i_rad))
+    print(f"\n  J2 rate, eastward positive (the torque goes as 1/r³ and L is fixed, so the rate changes only with the radius):")
+    print(f"    Build orbit:   {ring_j2_rate(i_rad, L0, r0):+.6e} rad/s = {dd(ring_j2_rate(i_rad, L0, r0)):+.4f} °/day")
+    print(f"    Design point:  {rate_end:+.6e} rad/s = {dd(rate_end):+.4f} °/day")
+    print(f"    Satellite rate at r_orbit, (3/2) n J₂ (R_E/r)² cos(i): {sat_end:.6e} rad/s = {dd(sat_end):.4f} °/day; ratio of the ring's rate to it {rate_end / sat_end:.6f}")
+    print(f"    Peak J2 lateral acceleration at r_orbit: {abs(j2_out_of_plane_accel(i_rad, PI / 2)):.4e} m/s²")
+    return {'omega_end': rate_end, 'L_end': L_end}
+
+
+def run_phase2_rising(i_deg, deployment_file=None):
+    """Phase 2 of the retrograde ring: the J2 rate through the rising-radius deployment, from the daily states of the design's
+    deployment run.  The file is named with --deployment=FILE or ORBITAL_RING_DEPLOYMENT; there is no default file, so that
+    the script cannot take a run of some other design that happens to lie in the output folder.  Without a file the phase is
+    skipped."""
+    i_rad = math.radians(i_deg)
+    r0, v0 = ring.R_BUILD, ring.V_BUILD
+    L0 = -M_RING_TOTAL * r0 * v0
+    path = deployment_file or os.environ.get("ORBITAL_RING_DEPLOYMENT", "").strip() or None
+    dd = lambda w: w * 180 / PI * 86400
+
+    print("\n" + "=" * 78)
+    print("PHASE 2: DEPLOYMENT (RETROGRADE CABLE, THE RADIUS RISING WITH THE CABLE'S STRAIN)")
+    print("=" * 78)
+    if path is None:
+        print(f"\n  SKIPPED: no deployment run was given. Pass --deployment=FILE (or set ORBITAL_RING_DEPLOYMENT) with the")
+        print(f"  rising_radius_daily.csv of the design's deployment run. The two end states are at the end of Phase 1.")
+        return {'states': 0}
+    if not os.path.isfile(path):
+        print(f"\n  SKIPPED: the deployment run was not found ({path}). The two end states are at the end of Phase 1.")
+        return {'states': 0}
+    rows = read_deployment(path)
+    last = rows[-1]
+    print(f"\n  Deployment run read: {path}")
+    print(f"    {len(rows)} daily rows; last day {last['day']:.1f}; final cable speed {last['v_cable_m_s']:,.1f} m/s"
+          f" (the design's {V_CABLE_RETROGRADE:,.1f}); final altitude {last['altitude_km']:.2f} km (the design's {H_ORBIT / 1000:.2f}).")
+    if abs(last['v_cable_m_s'] - V_CABLE_RETROGRADE) > 0.5 or abs(last['altitude_km'] - H_ORBIT / 1000) > 0.5:
+        print(f"    WARNING: this run does not end at the design point of ring_altitude.py. It is a run of another design.")
+    for a, b in zip(rows, rows[1:]):
+        if a['altitude_km'] < 600.0 <= b['altitude_km']:
+            print(f"    The ring passes 600 km between day {a['day']:.0f} ({a['altitude_km']:.2f} km) and day {b['day']:.0f} ({b['altitude_km']:.2f} km).")
+    print(f"\n  The J2 rate at states of the run. Velocities and L eastward positive; L is the cable's plus the casing's.")
+    n = len(rows) - 1
+    pick = sorted(set([round(k * n / 10) for k in range(11)] + [next((k for k, r_ in enumerate(rows) if r_['phase'] >= 2), n)]))
+    print(f"\n  {'Day':>7}  {'Altitude':>9}  {'v_cable':>10}  {'v_casing':>10}  {'Ph':>2}  {'L_total':>12}  {'L vs build':>10}  {'Ω̇':>10}")
+    print(f"  {'':>7}  {'(km)':>9}  {'(m/s)':>10}  {'(m/s)':>10}  {'':>2}  {'(kg·m²/s)':>12}  {'(%)':>10}  {'(°/day)':>10}")
+    print(f"  " + "-" * 82)
+    L_first = None
+    for k in pick:
+        r_ = rows[k]
+        L = -(r_['L_cable'] + r_['L_casing'])
+        L_first = L if L_first is None else L_first
+        print(f"  {r_['day']:7.1f}  {r_['altitude_km']:9.2f}  {-r_['v_cable_m_s']:10.1f}  {-r_['v_casing_m_s']:10.1f}  {int(r_['phase']):2d}  {L:12.4e}  "
+              f"{(L / L_first - 1) * 100:+10.4f}  {dd(ring_j2_rate(i_rad, L, r_['r_m'])):+10.4f}")
+    last = rows[-1]
+    L_last = -(last['L_cable'] + last['L_casing'])
+    print(f"\n  The run's first state has L = {L_first:.4e} kg·m²/s against the build orbit's {L0:.4e} ({(L_first / L0 - 1) * 100:+.4f} %).")
+    print(f"  Its last state has L {(L_last / L_first - 1) * 100:+.4f} % from its first; the Earth's share through the anchor lines in the")
+    print(f"  final tensioning (phase 2 of the run) is {last['L_earth']:.4e} kg·m²/s, {abs(last['L_earth'] / L_first) * 100:.1e} % of the ring's.")
+    return {'states': len(rows)}
 
 
 # =============================================================================
@@ -755,8 +881,9 @@ def generate_all_plots(i_deg, cable_dir, n_anchors):
     fracs = [f / 200 for f in range(201)]
 
     for direction, ls, color, label in [
+        # the prograde cable only (the older fixed-radius model); the retrograde ring keeps the angular momentum of its
+        # build orbit, and its J2 rate at the states of the rising-radius run is printed by run_phase2_rising()
         ("prograde", '-', 'blue', 'Prograde cable'),
-        ("retrograde", '--', 'red', 'Retrograde cable')
     ]:
         v_final = V_CABLE_PROGRADE if direction == "prograde" else -V_CABLE_RETROGRADE
         rates = []
@@ -780,8 +907,7 @@ def generate_all_plots(i_deg, cable_dir, n_anchors):
 
     ax.set_xlabel('Deployment Progress (%)', fontsize=12)
     ax.set_ylabel('Precession rate (°/day)', fontsize=12)
-    ax.set_title(f'J2 Precession During Deployment (i = {i_deg}°)\n'
-                 f'Retrograde: diverges at L → 0 (~50% deployment)',
+    ax.set_title(f'J2 Precession During Deployment, Prograde Cable (i = {i_deg}°)',
                  fontsize=13)
     ax.legend(fontsize=11)
     ax.grid(True, alpha=0.3)
@@ -927,6 +1053,7 @@ def main():
     cable_dir = "retrograde" if ring.RETROGRADE else "prograde"
     n_anchors = N_ANCHORS_DEFAULT
     make_plots = False
+    deployment_file = None
 
     for arg in sys.argv[1:]:
         if arg.startswith("--inclination="):
@@ -935,6 +1062,8 @@ def main():
             cable_dir = arg.split("=")[1].lower()
         elif arg.startswith("--anchors="):
             n_anchors = int(arg.split("=")[1])
+        elif arg.startswith("--deployment="):
+            deployment_file = arg.split("=", 1)[1]
         elif arg == "--plots":
             make_plots = True
         elif arg == "--all":
@@ -969,8 +1098,15 @@ def main():
           f"({OMEGA_EARTH * 180/PI * 86400:.2f} °/day)")
 
     # Run all four phases
-    run_phase1(i_deg)
-    run_phase2(i_deg, cable_dir)
+    if cable_dir == "retrograde":
+        run_phase1_build(i_deg)
+        print_end_states(i_deg)
+        run_phase2_rising(i_deg, deployment_file)
+    else:
+        print("\n  NOTE: Phases 1 and 2 of the prograde cable use the older fixed-radius model (a cable loop at the design altitude,")
+        print("  then a straight line between two velocities). The book does not use it; the book's ring is retrograde.")
+        run_phase1(i_deg)
+        run_phase2(i_deg, cable_dir)
     run_phase3(i_deg, cable_dir)
     run_phase4(i_deg, cable_dir, n_anchors)
 
@@ -997,21 +1133,36 @@ def main():
     F_vert_bearing_pm = M_CASING_PER_M * (G_ALT - V_CASING**2 / R_ORBIT)
     lat_vert_ratio = F_lat_max_per_m / F_vert_bearing_pm
 
-    print(f"""
-  At inclination i = {i_deg} deg:
+    if cable_dir == "retrograde":
+        to_dd = 180 / PI * 86400
+        rate_build = ring_j2_rate(i_rad, -M_RING_TOTAL * ring.R_BUILD * ring.V_BUILD, ring.R_BUILD)
+        rate_ring = ring_j2_rate(i_rad, L_system, R_ORBIT)
+        j2_cancel = abs(rate_ring * to_dd)
+        items_1_2 = f"""  1. PRECESSION: The deployed ring's node moves at {rate_ring * to_dd:+.2f} deg/day (eastward).
+     That is the rate of a satellite at the same altitude times v_orbit / v_mom
+     ({V_ORBIT / ring.V_MOM:.4f}), because the ring keeps the angular momentum of its build orbit.
 
-  1. PRECESSION: The ring precesses at {abs(omega_prec * 180/PI * 86400):.2f} deg/day (westward).
+  2. DEPLOYMENT: The ring is assembled in a retrograde orbit on its build orbit.
+     The LIMs are internal forces, so the angular momentum is the same before and
+     after. The J2 rate goes from {rate_build * to_dd:+.2f} deg/day on the build orbit to
+     {rate_ring * to_dd:+.2f} deg/day at the design point, and changes only because the radius changes."""
+    else:
+        j2_cancel = abs(omega_prec * 180/PI * 86400)
+        items_1_2 = f"""  1. PRECESSION: The ring precesses at {abs(omega_prec * 180/PI * 86400):.2f} deg/day (westward).
      This is IDENTICAL to a point-mass satellite at the same altitude.
      Ring integration confirms: the result is exact, not approximate.
 
   2. DEPLOYMENT: For prograde cable, angular momentum is conserved by the
-     LIMs. The precession rate stays constant throughout deployment.
-     For retrograde cable, L passes through zero at ~50% deployment,
-     causing a precession singularity requiring external stabilization.
+     LIMs. The precession rate stays constant throughout deployment."""
+
+    print(f"""
+  At inclination i = {i_deg} deg:
+
+{items_1_2}
 
   3. EARTH TRACKING: To hold the ground track fixed, the correction torque is
      {tau_correction:.3e} N*m, dominated by Earth-tracking ({OMEGA_EARTH * 180/PI * 86400:.0f} deg/day)
-     rather than J2 cancellation ({abs(omega_prec * 180/PI * 86400):.1f} deg/day).
+     rather than J2 cancellation ({j2_cancel:.1f} deg/day).
      Peak lateral acceleration: {a_lat_max:.4f} m/s^2 ({a_lat_max/9.81:.4f} g)
      Peak lateral force: {F_lat_max_per_m/1000:.1f} kN/m
      Mechanical power: ZERO (Coriolis force perpendicular to velocity).
