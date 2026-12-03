@@ -1,7 +1,7 @@
 """
 Writes the LaTeX source of the worked equations of Chapters 1 to 4 and 8 with every number taken from
 ring_altitude.py (and power_config.py for Chapter 8), and renders them to SVG when latex and dvisvgm are installed.
-Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.2, 3.7 to 3.11, 4.3 to 4.5, 4.10, 4.11, 4.16, 4.18, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
+Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.7 to 3.11, 4.3 to 4.5, 4.10, 4.11, 4.16, 4.18, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
 Run: python tools/generate_equations_latex.py   (writes <output folder>/equations/<name>.tex, and .svg when LaTeX is present)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -109,9 +109,9 @@ EQS = {
  "eq03_11_Lchar": rf"""L_{{\mathrm{{char}}}} &= \sqrt{{\frac{{EI}}{{T}}}}\\
 &= \sqrt{{\frac{{500 \times 10^{{9}} \times {I_sec:.0f}}}{{{R.CABLE_TENSION/1e9:.1f} \times 10^{{9}}}}}}\\
 &= {L_char:.1f}\ \mathrm{{m}}""",
- "eq02_08_lateral_KE": rf"""KE_{{\mathrm{{lat}}}} &= \frac{{1}}{{2}} m_{{\mathrm{{total}}}}\, v_{{\mathrm{{max}}}}^{{2}}\, \langle \cos^{{2}}(u) \rangle\\
-&\approx \frac{{1}}{{2}} \times {sci(M_ring)} \times {v_lat:.0f}^{{2}} \times 0.5\\
-&\approx {sci(KE_lat)}\ \mathrm{{J}}""",
+ "eq02_09_lateral_KE": rf"""KE_{{\mathrm{{lat}}}} &= \frac{{1}}{{2}}\, M_{{\mathrm{{ring}}}}\, v_{{\mathrm{{drift,max}}}}^{{2}}\, \langle \cos^{{2}}(u) \rangle\\
+&\approx \frac{{1}}{{2}} \times {sci(M_ring)} \times {v_lat:.1f}^{{2}} \times 0.5\\
+&\approx {sci(KE_lat, 1)}\ \mathrm{{J}}""",
  f"eq04_18_dv_crit_{ALT}": rf"""\Delta v_{{\mathrm{{crit}}}}({c(R.ALTITUDE_KM)}\ \mathrm{{km}}) &= {c(R.V_ORBIT,1)} - {c(v_apo_500,1)}\\
 &= {R.V_ORBIT - v_apo_500:.1f}\ \mathrm{{m/s}}""",
  "eq04_10_apogee": r"""r_{\mathrm{apogee}} &= \frac{r_{\mathrm{perigee}}}{\dfrac{2GM}{r_{\mathrm{perigee}}\, v_{\mathrm{cable}}^{2}} - 1}""",
