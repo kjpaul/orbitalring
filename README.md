@@ -49,6 +49,8 @@ python run_all.py
 
 This runs the 48 cases behind Chapters 1 to 7 and writes one log per case into `runs/` (`runs/ring_altitude_700.txt`, `runs/final_bearing.txt` and so on), with the figures and CSV files in subfolders. It took 3 hours 18 minutes on a laptop, with the solver caches in `data/` in place; the LIM deployment and the levitation bearing dynamics take most of it. `python run_all.py --list` prints the cases, `--only=name,name` runs a few, `--no-lim` skips the two deployment runs (about 20 minutes). The same list is in `run_700.sh` and `run_700_lim.sh` for bash.
 
+The book's deployment is the design run, which `run_all.py` writes into `runs/design_run/` as the case `lim_simulation_design`: 165 turns, 12 MW per site, two LIMs per site, the rising radius, 368 days. The defaults of `lim_config.py` (208 turns, 8 MW per site) are the 8 MW verification case, not the book's design. The tools that read a deployment run (`j2_simulation.py`, `tools/fig03_02_deployment_tension.py`, `tools/fig_rising_radius.py`, `tools/rising_radius_hanging.py`) take a named file and have no default, so name the design run's files when the book's numbers are wanted.
+
 ## Subjects
 
 Run each script from the repository root. Chapters are chapters of Volume I (*Orbital Ring Engineering*, the design review); "log" is the file `run_all.py` writes.

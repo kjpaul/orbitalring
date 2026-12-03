@@ -3,8 +3,10 @@
 Draws Figure 3.2: the cable tension and stress, the casing's net weight and the cable's excess centrifugal force through
 the deployment, from the time series lim_simulation.py writes (lim_deployment_tension.csv in the output folder).
 Book: Orbital Ring Engineering, Volume I: Chapter 3, Figure 3.2 (and the deployment tension table of Section 3.2).
-Run: python tools/fig03_02_deployment_tension.py [retrograde.csv] [prograde.csv] [--out=FOLDER]
-     (defaults: <output folder>/lim_deployment_tension.csv, no prograde curve, figures to <output folder>/figures_ch03)
+Run: python tools/fig03_02_deployment_tension.py retrograde.csv [prograde.csv] [--rising] [--out=FOLDER]
+     (the series must be named, there is no default file; for the book's design, --rising with
+     <output folder>/design_run/rising_radius_deployment_tension.csv; no prograde curve unless named; figures to
+     <output folder>/figures_ch03)
 Environment: ORBITAL_RING_OUT (output folder, default runs)
 
 Top panel: tension against the casing's delta-v from orbital speed (0 to 8,020 m/s), the same curve read as stress on the
@@ -45,10 +47,21 @@ def main():
     if "--help" in sys.argv or "-h" in sys.argv:
         print(__doc__); return
     rising = "--rising" in sys.argv
-    retro_path = args[0] if args else os.path.join(ring.out_dir(), "rising_radius_deployment_tension.csv" if rising else "lim_deployment_tension.csv")
+    # The series is named, as the first argument.  There is no default file, so that the figure cannot be drawn from a run of
+    # some other design that happens to lie in the output folder.
+    retro_path = args[0] if args else None
+    if not retro_path or not os.path.isfile(retro_path):
+        print("No deployment series was given." if not retro_path else f"The deployment series was not found ({retro_path}).")
+        print("Name the series as the first argument: the run's rising_radius_deployment_tension.csv with --rising (for the book's")
+        print("design <output folder>/design_run/rising_radius_deployment_tension.csv, which run_all.py writes), or the")
+        print("lim_deployment_tension.csv of a fixed-radius run. Nothing was drawn.")
+        return 1
     pro_path = args[1] if len(args) > 1 else None
     os.makedirs(out, exist_ok=True)
     R = read_series(retro_path)
+    print(f"Deployment series read: {retro_path} ({len(R['time_days'])} rows, last day {R['time_days'][-1]:.1f}, final cable speed {R['v_cable_m_s'][-1]:,.1f} m/s)")
+    if pro_path:
+        print(f"Prograde series read: {pro_path}")
     P = read_series(pro_path) if pro_path else None
     v_o = ring.V_ORBIT; v_g = ring.V_GROUND_SYNC; r_orb = ring.R_ORBIT
     if rising:                                                 # the build orbit's speed and the final radius from the series itself
@@ -151,4 +164,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
