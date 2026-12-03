@@ -56,7 +56,7 @@ The logs: October in `Vol_III/runs_700km_hw10686_2026-10-12/` (and `runs/design_
 | 4.2, Mach wedge, fragment share of the side | 27.1 deg; 0.28 % | 26.9 deg; 0.31 % | check | `tools/ch4_extra.py` |
 | 4.2, ejecta: 0.3 % and 5 % of the cable | 377 and 6,285 kg/m; +1,200 = 7,485 (5.4 % of the ring); +3,000 = 9,285 (6.7 %) | 311 and 5,178 kg/m; 6,378 (5.5 %); 8,178 (7.1 %) | check | `tools/ch4_extra.py` |
 | 4.3, "N m/s faster than a free satellite" (v_cable - v_orbit) | 766 m/s | 827 m/s | check | `tools/ch4_extra.py` ("excess 826.5") |
-| Figure 4.1, Equation 4.8: apogee of the released cable | 4,565 km altitude (radius 10,943 km) at 8,270 m/s | 4,986 km (radius 11,364 km) at 8,331 m/s | new | `debris_orbits.py`, `tools/ch4_numbers.py` |
+| Figure 4.1, Equation 4.11: apogee of the released cable | 4,565 km altitude (radius 10,943 km) at 8,270 m/s | 4,986 km (radius 11,364 km) at 8,331 m/s | new | `debris_orbits.py`, `tools/ch4_numbers.py` |
 | Table 4.4, no recoil | 8,270 m/s, 700 x 4,565 km | 8,331, 700 x 4,986 | October | `tools/ch4_extra.py` |
 | Table 4.4, fast half +429 | 8,699 m/s, 700 x 8,113 km | 8,760, 700 x 8,751 | October | the same |
 | Table 4.4, slow half -429 | 7,841 m/s, 700 x 2,131 km | 7,902, 700 x 2,429 | October | the same |

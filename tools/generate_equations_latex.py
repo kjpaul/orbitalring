@@ -1,7 +1,7 @@
 """
 Writes the LaTeX source of the worked equations of Chapters 1 to 4 and 8 with every number taken from
 ring_altitude.py (and power_config.py for Chapter 8), and renders them to SVG when latex and dvisvgm are installed.
-Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.2, 3.7 to 3.11, 4.3 to 4.5, 4.7 to 4.9, 4.11, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
+Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.2, 3.7 to 3.11, 4.3 to 4.5, 4.10, 4.11, 4.16, 4.18, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
 Run: python tools/generate_equations_latex.py   (writes <output folder>/equations/<name>.tex, and .svg when LaTeX is present)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -48,7 +48,11 @@ KE_lat = 0.5 * M_ring * v_lat**2 * 0.5
 r_apo = R.R_ORBIT / (2 * R.GM / (R.R_ORBIT * R.V_CABLE**2) - 1)
 r_drag = R.R_EARTH_EQ + 500e3
 v_apo_500 = math.sqrt(R.GM * (2 / R.R_ORBIT - 2 / (R.R_ORBIT + r_drag)))  # apogee speed of an ellipse from the ring down to 500 km
-TAU_49 = 6400 * 45500 / (7.2e-11 * 6.63e6 * 7755)  # Equation 4.9: full-section fragment, circular orbit at 250 km
+# Equation 4.16: full-section fragment, circular orbit at 250 km.  The ballistic coefficient is the CNT density times the cable
+# side over the drag coefficient 2.2 (debris_orbits.ballistic_coefficient); the worked line prints it rounded to the hundred.
+B_416 = R.RHO_CNT * R.CABLE_SIDE / 2.2
+B_416_PRINTED = round(B_416, -2)
+TAU_416 = B_416_PRINTED * 45500 / (7.2e-11 * 6.63e6 * 7755)
 # Chapter 8: ring-mounted panels (at the ring's altitude, array offset 0), from power_config.py and power_physics.py
 import power_config as PC, power_physics as PP
 PC.R_ORBIT = PC.R_EARTH + R.ALTITUDE_KM * 1e3
@@ -89,7 +93,7 @@ EQS = {
 &= {a_cent:.3f} - {R.G_LOCAL:.3f}\\
 &= {round(a_cent,3) - round(R.G_LOCAL,3):.3f}\ \mathrm{{m/s}}^{{2}}""",
  "eq04_05_t_gap": rf"""t &= \sqrt{{\frac{{2d}}{{a_{{\mathrm{{rel}}}}}}}}\\
-&= \sqrt{{\frac{{2 \times 0.1}}{{{a_rel:.2f}}}}}\\
+&= \sqrt{{\frac{{2 \times 0.1}}{{{a_rel:.3f}}}}}\\
 &\approx {t_gap:.3f}\ \mathrm{{s}}""",
  "eq03_07_dv_retro_eq": rf"""\Delta v_{{\mathrm{{mom,retro}}}} &= v_{{\mathrm{{{V_MOM_SYM}}}}} + v_{{\mathrm{{geo}}}}\\
 &= {c(R.V_MOM,1)} + {c(R.V_GROUND_SYNC,1)}\\
@@ -108,14 +112,14 @@ EQS = {
  "eq02_08_lateral_KE": rf"""KE_{{\mathrm{{lat}}}} &= \frac{{1}}{{2}} m_{{\mathrm{{total}}}}\, v_{{\mathrm{{max}}}}^{{2}}\, \langle \cos^{{2}}(u) \rangle\\
 &\approx \frac{{1}}{{2}} \times {sci(M_ring)} \times {v_lat:.0f}^{{2}} \times 0.5\\
 &\approx {sci(KE_lat)}\ \mathrm{{J}}""",
- f"eq04_11_dv_crit_{ALT}": rf"""\Delta v_{{\mathrm{{crit}}}}({c(R.ALTITUDE_KM)}\ \mathrm{{km}}) &= {c(R.V_ORBIT,1)} - {c(v_apo_500,1)}\\
+ f"eq04_18_dv_crit_{ALT}": rf"""\Delta v_{{\mathrm{{crit}}}}({c(R.ALTITUDE_KM)}\ \mathrm{{km}}) &= {c(R.V_ORBIT,1)} - {c(v_apo_500,1)}\\
 &= {R.V_ORBIT - v_apo_500:.1f}\ \mathrm{{m/s}}""",
- "eq04_07_apogee": r"""r_{\mathrm{apogee}} &= \frac{r_{\mathrm{perigee}}}{\dfrac{2GM}{r_{\mathrm{perigee}}\, v_{\mathrm{cable}}^{2}} - 1}""",
- f"eq04_08_apogee_{ALT}": rf"""r_{{\mathrm{{apogee}}}} &= \frac{{{c(R.R_ORBIT)}}}{{\dfrac{{2 \times 3.986 \times 10^{{14}}}}{{{c(R.R_ORBIT)} \times ({c(R.V_CABLE)})^{{2}}}} - 1}}\\
+ "eq04_10_apogee": r"""r_{\mathrm{apogee}} &= \frac{r_{\mathrm{perigee}}}{\dfrac{2GM}{r_{\mathrm{perigee}}\, v_{\mathrm{cable}}^{2}} - 1}""",
+ f"eq04_11_apogee_{ALT}": rf"""r_{{\mathrm{{apogee}}}} &= \frac{{{c(R.R_ORBIT)}}}{{\dfrac{{2 \times 3.986 \times 10^{{14}}}}{{{c(R.R_ORBIT)} \times ({c(R.V_CABLE)})^{{2}}}} - 1}}\\
 &= {c(r_apo/1e3)}\ \mathrm{{km}}\quad ({c((r_apo-R.R_EARTH_EQ)/1e3)}\ \mathrm{{km\ altitude}})""",
- "eq04_09_lifetime": rf"""\tau &\approx \frac{{B\, H}}{{\rho\, r\, v}}\\
-&= \frac{{6{{,}}400 \times 45{{,}}500}}{{7.2 \times 10^{{-11}} \times 6.63 \times 10^{{6}} \times 7{{,}}755}}\\
-&\approx {sci(TAU_49,1)}\ \mathrm{{s}} \approx {TAU_49/3.156e7:.1f}\ \mathrm{{years}}""",
+ "eq04_16_lifetime": rf"""\tau &\approx \frac{{B\,H}}{{\rho_{{\mathrm{{atm}}}}\, r\, v}}\\
+&= \frac{{{c(B_416_PRINTED)} \times 45{{,}}500}}{{7.2 \times 10^{{-11}} \times 6.63 \times 10^{{6}} \times 7{{,}}755}}\\
+&\approx {sci(TAU_416,1)}\ \mathrm{{s}} \approx {TAU_416/3.156e7:.1f}\ \mathrm{{years}}""",
  "eq09_01_slip_frequency": r"""f_{\mathrm{slip}} &= \frac{v_{\mathrm{wave}} - v_{\mathrm{plate}}}{2\, \tau_{p}}""",
  "eq09_02_lsm_thrust": r"""F &= \frac{B_{\mathrm{stator}}\, B_{\mathrm{sled}}\, \sin\delta}{2\, \mu_{0}}\; A_{\mathrm{active}}""",
  "eq09_03_back_emf": r"""\mathrm{EMF}_{\mathrm{peak}} &= 2\, N\, v\, B_{\mathrm{sled}}\, w_{\mathrm{coil}}""",

@@ -45,7 +45,7 @@
 | Item | Script | Log or file |
 |---|---|---|
 | Table 4.1, collision energy against casing mass participation | `tools/ch4_extra.py` | printed to the console |
-| Equations 4.3 to 4.5, 4.8, 4.9, 4.11 (centrifugal and net acceleration, gap crossing time, apogee at 700 km, lifetime estimate, critical delta-v at 700 km) | `tools/generate_equations_latex.py` | `equations/eq04_03_a_centrifugal.tex` to `eq04_05_t_gap.tex`, `eq04_08_apogee_700.tex`, `eq04_09_lifetime.tex`, `eq04_11_dv_crit_700.tex` |
+| Equations 4.3 to 4.5, 4.11, 4.16, 4.18 (centrifugal and net acceleration, gap crossing time, apogee at 700 km, lifetime estimate, critical delta-v at 700 km) | `tools/generate_equations_latex.py` | `equations/eq04_03_a_centrifugal.tex` to `eq04_05_t_gap.tex`, `eq04_11_apogee_700.tex`, `eq04_16_lifetime.tex`, `eq04_18_dv_crit_700.tex` |
 | Tables 4.2 to 4.5 (released cable's orbit by altitude, fragment lifetimes, the 250 km cases, prompt soot by altitude and beta) | `tools/ch4_numbers.py`, built on `debris_orbits.py` and `debris_simulation.py` | `ch4_numbers.txt`, `ch4_numbers.json` |
 | Table 4.6, 250 km against 700 km | `ring_altitude.py` at both altitudes, `debris_simulation.py`, `tools/ch4_numbers.py` | `ring_altitude_250.txt`, `ring_altitude_700.txt`, `debris_simulation.txt`, `ch4_numbers.txt` |
 | Apogee of the released cable (4,565 km; 2,131 and 8,113 km for the two halves) | `debris_orbits.py` | `debris_orbits.txt` |
