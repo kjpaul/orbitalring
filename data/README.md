@@ -50,3 +50,12 @@ Logs of earlier runs that two scripts quote. They are kept so that the scripts p
 | `levitation_8620_2026-10-04.txt` | `levitation_simulation.py` log of 2026-10-04 with the cable speed relative to the casing hard coded at 8,620 m/s (the 250 km value) | `compensation_tracks.py` Part E, the comparison of the two logs |
 | `levitation_2026-10-11.txt` | the same script after the fix (speed from `ring_altitude.py`), run on 2026-10-11 with the cable hardware at 4,076 kg/m; the output folder in its five path lines was shortened | `compensation_tracks.py` Part E |
 | `compensation_tracks_2026-10-11.txt` | `compensation_tracks.py` log of 2026-10-11 (cable hardware 4,076 kg/m) | `bearing_design.py` Part F reads the Part A pull at each speed from it |
+
+## The Earth's gravity field
+
+EGM2008 (Pavlis, Holmes, Kenyon and Factor, J. Geophys. Res. 117, B04406, 2012), from ICGEM (https://icgem.gfz.de/tom_longtime, entry 104, file EGM2008.gfc). Each file is the head of the model file and its first coefficients, copied unchanged, with four comment lines in front.
+
+| File | What it is | Read by |
+|---|---|---|
+| `egm2008_to_degree_12.gfc` | degrees 2 to 12, fetched 2026-11-19 | `tools/round24_layout_f.py` |
+| `egm2008_to_degree_360.gfc.gz` | degrees 2 to 360, gzip, fetched 2026-12-07; its first lines are the same as the degree 12 file | `tools/ch11_sideways_hold.py` |
