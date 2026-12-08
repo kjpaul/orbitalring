@@ -71,7 +71,7 @@ E-fold time of each shape's growth, minutes [LIN, casing free along the ring]:
 
 Why the closed loop grows before there is any tension or relative speed. It is not round 27's short-shape cause; that test is 0 against 0 on day 0. It is gravity alone. Each stretch of the ring lies along its orbit, the attitude of D1, and the ring's stiffness along its length ties neighboring stretches together, so a ripple cannot drift apart as free satellites would. The short shapes approach the stiff rod's rate, 8.7 minutes. From about day 20 round 27's cause takes over for the shortest shapes and they grow faster.
 
-[SIM against LIN] A 1 m shift with 49 masses, after 50 minutes: day 0, SIM and LIN agree to three decimals; day 120, 7.496 m both. Shapes 2, 4 and 8 on day 0 with 99 masses, after 25 minutes: SIM differs from LIN by 0.12 %, 0.32 % and 0.71 %.
+[SIM against LIN] A 1 m shift with 49 masses, after 50 minutes: day 0, SIM 12.30 m and LIN 12.29 m; day 120, 7.496 m both. Shapes 2, 4 and 8 on day 0 with 99 masses, after 25 minutes: SIM differs from LIN by 0.12 %, 0.32 % and 0.71 %.
 
 ## Part E
 
