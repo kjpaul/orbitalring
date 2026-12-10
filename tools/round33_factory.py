@@ -1716,6 +1716,53 @@ def part_f(quick=False):
     log.close()
 
 
+def part_e2(quick=False):
+    """Part E item 2: is the limit on how fast a load may come on set by the coarse ring?
+    The 1-hour case of Part E again on a ring of 1,440 masses, with the same smoothing and
+    with half of it."""
+    log = Log('partE2_one_hour_finer_ring.txt')
+    T, hold = 3600.0, 3 * 3600.0
+    ld = [dict(ang=90.0, kg=5.0e6, t_on=3600.0, ramp=T, t_off=3600.0 + T + hold)]
+    t_end = 3600.0 + 2 * T + 2 * hold
+    cases = [
+        ('on over 1 hour, 1,440 masses, smoothing 200 km', held33(loads=ld, t_end=t_end, rec=120.0, fast=4.0, n=1440)),
+        ('on over 1 hour, 1,440 masses, smoothing 100 km', held33(loads=ld, t_end=t_end, rec=120.0, fast=4.0, n=1440, law=dict(lf=1e5))),
+    ]
+    log('Part E, item 2 (SIM): one 5,000 t spacecraft put on over 1 hour, stands 3 h, taken off over 1 hour, on a ring of 1,440 masses.')
+    log('The same case with 720 masses and 200 km of smoothing is in partE_load_on_and_off.txt.')
+    res = run_cases(log, cases, 'partE2_results.pkl')
+    log('Summary: largest gap error (mm) more than 2 masses from the load, while the load comes on and for an hour after, and while it goes off and after:')
+    for (name, p), r in zip(cases, res):
+        l0 = p['loads'][0]
+        t, g = r['t'], r['gap_far']
+        on = (t > l0['t_on']) & (t <= l0['t_on'] + l0['ramp'] + 3600.0)
+        off = t > l0['t_off']
+        log('   %-52s on %8.2f   off %8.2f   line station pull, largest %7.3f MN' % (name, 1e3 * g[on].max(), 1e3 * g[off].max(), r['f_lines'].max() / 1e6))
+    log.close()
+
+
+def part_c5(quick=False):
+    """Part C: the assumed figures of the lines swept with a load on the ring. One spacecraft
+    put on over 12 h, 2 days, as in Part C item 1."""
+    log = Log('partC5_lines_figures_swept.txt')
+    days = 0.5 if quick else 2.0
+    ramp = 3 * 3600.0 if quick else 43200.0
+    one = [day_load(90.0, ramp=ramp)]
+    kw = dict(t_end=days * 86400.0)
+    cases = [
+        ('24 stations, lines 40.8 s late, shape shifted', held33(loads=one, lines=dict(stations=24, delay=40.8), **kw)),
+        ('lines\' spring 0.5 N/m2 (1 in the arrangement)', held33(loads=one, lines=dict(k=0.5), **kw)),
+        ('lines\' spring 2 N/m2', held33(loads=one, lines=dict(k=2.0), **kw)),
+        ('lines\' brake 50 N s/m2 (100 in the arrangement)', held33(loads=one, lines=dict(c_ride=50.0), **kw)),
+        ('lines\' brake 200 N s/m2', held33(loads=one, lines=dict(c_ride=200.0), **kw)),
+        ('lines\' reference follows over 3 h (12 h in the arrangement)', held33(loads=one, lines=dict(tl=3 * 3600.0), **kw)),
+    ]
+    log('Part C (SIM): the assumed figures of the lines swept, one 5,000 t spacecraft put on over %.0f h, %.1f days.' % (ramp / 3600, days))
+    log('The same run with the arrangement itself is the first case of partC1_lines_reference_follows.txt.')
+    run_cases(log, cases, 'partC5_results.pkl')
+    log.close()
+
+
 def part_g(quick=False):
     """Part G: thirty days."""
     log = Log('partG_thirty_days.txt')
@@ -1739,7 +1786,7 @@ def part_cal2(quick=False):
 
 
 PARTS = {'A1': part_a1, 'A1b': part_a1b, 'A1c': part_a1c, 'A3': part_a3, 'A5': part_a5, 'D': part_d, 'D5': part_d5, 'R0': part_r0, 'B1': part_b1, 'B2s': part_b2s, 'B4a': part_b4a, 'B4b': part_b4b, 'B4c': part_b4c,
-         'CAL': part_cal, 'CAL2': part_cal2, 'C1': part_c1, 'C3': part_c3, 'C4': part_c4, 'E': part_e, 'E3': part_e3, 'F': part_f, 'G': part_g}
+         'CAL': part_cal, 'CAL2': part_cal2, 'C1': part_c1, 'C3': part_c3, 'C4': part_c4, 'C5': part_c5, 'E': part_e, 'E2': part_e2, 'E3': part_e3, 'F': part_f, 'G': part_g}
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else ''

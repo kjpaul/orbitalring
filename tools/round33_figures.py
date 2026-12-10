@@ -126,6 +126,9 @@ def fig_d():
 
 
 def ring_fig(pkl, name, title, pick=None, days=False, labels=None):
+    """Left: gap error more than 2 masses away from every load (the whole ring where there
+    is no load). Middle: gap error anywhere, which includes the loaded mass of the coarse
+    ring. Right: the largest change of pull at a line station. Legend below."""
     res = load(pkl)
     if res is None:
         return
@@ -133,30 +136,46 @@ def ring_fig(pkl, name, title, pick=None, days=False, labels=None):
     res = [(x[0], x[-1]) for x in res]
     if pick is not None:
         res = [res[i] for i in pick]
-    fig, ax = plt.subplots(1, 2, figsize=(18, 6.5))
+    fig, ax = plt.subplots(1, 3, figsize=(22, 7.5))
     cols = ('tab:blue', 'tab:red', 'tab:green', 'tab:orange', 'tab:purple', 'tab:brown', 'tab:olive', 'tab:cyan', 'k')
+    hs = []
     for i, (nm, r) in enumerate(res):
         t = r['t'] / (86400.0 if days else 3600.0)
         lab = labels[i] if labels else nm
-        ax[0].semilogy(t, np.maximum(1e3 * r['gap'], 1e-3), color=cols[i % 9], label=lab, lw=1.6)
-        ax[1].plot(t, r['f_lines'] / 1e6, color=cols[i % 9], label=lab, lw=1.6)
-    ax[0].axhline(15, color='k', lw=1, ls=':')
-    ax[0].set_ylabel('largest gap error on the ring, mm (dotted: 15 mm)')
-    ax[1].set_ylabel('largest change of pull at a line station, MN')
+        far = r.get('gap_far')
+        if far is None or not np.any(np.asarray(far) > 0):
+            far = r['gap']
+        ax[0].semilogy(t, np.maximum(1e3 * np.asarray(far), 1e-2), color=cols[i % 9], lw=1.4)
+        ax[1].semilogy(t, np.maximum(1e3 * r['gap'], 1e-2), color=cols[i % 9], lw=1.4)
+        h, = ax[2].semilogy(t, np.maximum(r['f_lines'] / 1e6, 1e-4), color=cols[i % 9], label=lab, lw=1.4)
+        hs.append(h)
+    for a in ax[:2]:
+        a.axhline(15, color='k', lw=1, ls=':')
+    ax[0].set_title('gap error away from the loads, mm')
+    ax[1].set_title('gap error anywhere (with the coarse ring\'s loaded mass), mm')
+    ax[2].set_title('largest change of pull at a line station, MN')
+    ax[2].axhline(11.3, color='k', lw=1, ls=':')
     for a in ax:
         a.set_xlabel('days' if days else 'hours')
         a.grid(alpha=0.3, which='both')
-    ax[0].legend(loc='upper right', fontsize=11)
-    fig.suptitle(title, fontsize=16)
-    done(fig, name)
+    fig.legend(handles=hs, loc='lower center', ncol=2 if len(hs) > 3 else len(hs), fontsize=12, frameon=False)
+    fig.suptitle(title + ' (dotted: 15 mm; 11.3 MN)', fontsize=16)
+    fig.tight_layout(rect=(0, 0.03 + 0.04 * ((len(hs) + 1) // 2 if len(hs) > 3 else 1), 1, 0.95))
+    fig.savefig(os.path.join(FIGS, name))
+    print('wrote', name)
 
 
 def fig_c1():
-    ring_fig('partC1_results.pkl', 'figC1_ring_with_loads.png', 'Parts A.4 and C.1: the ring with one and six spacecraft, references following the standing shape')
+    ring_fig('partC1_results.pkl', 'figC1_ring_with_loads.png', 'Parts A.4 and C.1: the ring with one and six spacecraft',
+             pick=(0, 1, 2, 3, 4, 7),
+             labels=('one spacecraft, the arrangement of round 33', 'six spacecraft, the same', 'one spacecraft, standing shape not worked out ahead',
+                     'one spacecraft, lines hold the old circle (round 32)', 'quiet ring, every shape started at 10 mm',
+                     'one spacecraft, brake on the whole shape'))
 
 
 def fig_e():
-    ring_fig('partE_results.pkl', 'figE_load_on_and_off.png', 'Part E: one spacecraft put on and taken off', pick=range(5))
+    ring_fig('partE_results.pkl', 'figE_load_on_and_off.png', 'Part E: one spacecraft put on and taken off', pick=range(5),
+             labels=('on and off over 1 minute (gap lost)', 'over 10 minutes', 'over 1 hour', 'over 6 hours', 'over a day'))
 
 
 def fig_g():
