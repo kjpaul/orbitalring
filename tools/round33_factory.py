@@ -1763,6 +1763,72 @@ def part_c5(quick=False):
     log.close()
 
 
+def lines_formula_rates(k=1.0, c=100.0, tl=43200.0, delay=40.8, modes=range(1, 21)):
+    """FORMULA R1 for the arrangement of round 33 with the lines' figures changed: for each
+    shape the largest growth rate (1/s) and its frequency (rad/s). The cable's own wave at
+    n x 1.0733e-3 rad/s, which nothing in the arrangement brakes or feeds (its rate stays
+    under 3e-7 1/s either way), is left out."""
+    from round33_modes import RingModes, standing_table
+    law = dict(kind='follow', k=3e4, gam=1.5, tau=3.0, lf=2e5, n_low=13, gam_low=1.0, tau_low=0.0, h_low=True)
+    lim = dict(k=0.1, c=69.0)
+    kappa = 1.0 / standing_table(40, lim=lim).real
+    out = {}
+    for m in modes:
+        gain = float(np.clip(1.0 + k / kappa[m], -1.0, 1.0))
+        ln = dict(k=k, modes=20, c_ride=c, u_ride=7928.0, ref='follow', tl=tl, gain=gain, ride_ref=True)
+        if delay:
+            ln.update(delay=delay, adv=7928.0)
+        ev = RingModes(bearing=law, lim=lim, lines=ln).rates(m)
+        ev = ev[~((np.abs(ev.imag - m * 1.0733e-3) < 2e-5 * m) & (np.abs(ev.real) < 3e-7))]
+        j = int(np.argmax(ev.real))
+        out[m] = (float(ev[j].real), float(ev[j].imag))
+    return out
+
+
+def part_c6(quick=False):
+    """Part C: the lines' assumed figures swept with the lines 40.8 s late (spools on the
+    ground), where formula R1 says the room is narrower than with lines that act at once.
+    The quiet ring, every shape started at 0.1 mm, 2 days, set beside the formula."""
+    log = Log('partC6_lines_figures_with_delay.txt')
+    days = 0.25 if quick else 2.0
+    modes = (1, 2, 3, 4, 8, 12, 16, 20)
+    base = dict(disturb=True, amp=1e-4, mode=40, t_end=days * 86400.0, rec=300.0, fast=20.0, dt=0.10)
+    sets = [
+        ('the arrangement (spring 1, brake 100, 12 h)', dict()),
+        ('brake 50 N s/m2', dict(c_ride=50.0)),
+        ('brake 200 N s/m2', dict(c_ride=200.0)),
+        ('spring 2 N/m2', dict(k=2.0)),
+        ('spring 0.85 N/m2', dict(k=0.85)),
+        ('reference follows over 3 h', dict(tl=3 * 3600.0)),
+    ]
+    cases = [(name, held33(lines=dict(delay=40.8, **d), **base)) for name, d in sets]
+    t0 = time.time()
+    res = pmap(ring33_case, [p for _, p in cases])
+    log('Part C (SIM beside FORMULA R1): the lines\' figures with the lines 40.8 s late and the shape shifted. The quiet ring,')
+    log('every shape started at 0.1 mm, %.1f days, step 0.10 s. Growth of each shape, 1/1000 s (negative: dies), fitted over the last 65%% of the run.' % days)
+    log('(%.0f min of computing)' % ((time.time() - t0) / 60))
+    log('')
+    log('%-46s' % '' + ''.join('%8d' % m for m in modes) + '   gap max mm   casing shape 1 at the end, mm')
+    for (name, p), r, (_, d) in zip(cases, res, sets):
+        log('%-46s' % ('SIM  ' + name) + ''.join('%8.3f' % (1e3 * x) for x in growth_table(r, modes))
+            + '   %.3f%s   %.4f' % (1e3 * r['gap'].max(), '' if r['ok'] else ' (stopped at %.0f s)' % r['t'][-1], 1e3 * r['casing'][-1, 1]))
+        fr = lines_formula_rates(k=d.get('k', 1.0), c=d.get('c_ride', 100.0), tl=d.get('tl', 43200.0))
+        log('%-46s' % 'FORMULA' + ''.join('%8.3f' % (1e3 * fr[m][0]) for m in modes))
+    log('')
+    log('FORMULA R1, the fastest-growing shape for each setting (lines 40.8 s late, shape shifted; then lines that act at once):')
+    for delay in (40.8, 0.0):
+        log('  delay %.1f s' % delay)
+        grid = [(k, 100.0, 12.0) for k in (0.8, 0.85, 0.9, 1.0, 1.2, 1.5, 2.0, 4.0)] + [(1.0, c, 12.0) for c in (25.0, 50.0, 75.0, 150.0, 200.0, 400.0)] + [(1.0, 100.0, h) for h in (1.0, 3.0, 6.0, 24.0, 48.0)]
+        for k, c, h in grid:
+            fr = lines_formula_rates(k=k, c=c, tl=h * 3600.0, delay=delay)
+            m = max(fr, key=lambda q: fr[q][0])
+            g, w = fr[m]
+            log('    spring %.2f N/m2, brake %3.0f N s/m2, reference over %2.0f h: shape %2d, %+.2e 1/s (%s, time constant %.0f h; period %.0f s)'
+                % (k, c, h, m, g, 'GROWS' if g > 0 else 'dies', 1.0 / abs(g) / 3600.0, 2 * math.pi / abs(w) if w else 0.0))
+    save('partC6_results.pkl', [(n, r) for (n, _), r in zip(cases, res)])
+    log.close()
+
+
 def part_g(quick=False):
     """Part G: thirty days."""
     log = Log('partG_thirty_days.txt')
@@ -1786,7 +1852,7 @@ def part_cal2(quick=False):
 
 
 PARTS = {'A1': part_a1, 'A1b': part_a1b, 'A1c': part_a1c, 'A3': part_a3, 'A5': part_a5, 'D': part_d, 'D5': part_d5, 'R0': part_r0, 'B1': part_b1, 'B2s': part_b2s, 'B4a': part_b4a, 'B4b': part_b4b, 'B4c': part_b4c,
-         'CAL': part_cal, 'CAL2': part_cal2, 'C1': part_c1, 'C3': part_c3, 'C4': part_c4, 'C5': part_c5, 'E': part_e, 'E2': part_e2, 'E3': part_e3, 'F': part_f, 'G': part_g}
+         'CAL': part_cal, 'CAL2': part_cal2, 'C1': part_c1, 'C3': part_c3, 'C4': part_c4, 'C5': part_c5, 'C6': part_c6, 'E': part_e, 'E2': part_e2, 'E3': part_e3, 'F': part_f, 'G': part_g}
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else ''
