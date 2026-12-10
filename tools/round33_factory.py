@@ -673,7 +673,7 @@ def held33(**kw):
     act on the shapes of up to 20 waves and their reference follows the standing shape. The
     LIMs hold the casing along the ring as in round 32."""
     par = dict(law=dict(k=3e4, gam=1.5, tau=3.0, lf=2e5, n_low=13, gam_low=1.0, tau_low=0.0, h_low=True, ti=5e3, t2=600.0, ref='feed'),
-               lines=dict(k=1.0, modes=20, c_ride=100.0, u_ride=7928.0, stations=48, tl=12 * 3600.0, follow=True,
+               lines=dict(k=1.0, modes=20, c_ride=100.0, u_ride=7928.0, stations=48, tl=12 * 3600.0, follow=True, ride_ref=True,
                           delay=0.0, adv=7928.0),
                lim=dict(k=0.1, c=69.0, cap=1.605), feed=True, n=720, dt=0.08, nmax=40, gap_stop=1.0, rec=300.0, fast=10.0)
     for key in ('law', 'lines', 'lim'):
@@ -719,7 +719,7 @@ class LinesHold:
     measurements). Without it a rate taken from two samples of a travelling shape is wrong."""
 
     def __init__(self, rg, kappa, k=1.0, modes=20, c_ride=100.0, u_ride=7928.0, stations=48, tl=12 * 3600.0, follow=True,
-                 delay=0.0, adv=7928.0, fmax=None, meas_every=None, meas_res=None, meas_pts=None, c=0.0, dt=0.08, skip0=False, meas_ride=False):
+                 delay=0.0, adv=7928.0, fmax=None, meas_every=None, meas_res=None, meas_pts=None, c=0.0, dt=0.08, skip0=False, meas_ride=False, ride_ref=False):
         nk = rg.nk
         self.nk, self.k, self.modes, self.c_ride, self.u_ride, self.tl = nk, k, modes, c_ride, u_ride, tl
         self.c = c
@@ -746,6 +746,7 @@ class LinesHold:
         self.nd = int(round(delay / dt))
         self.buf = []
         self.meas_ride = meas_ride
+        self.ride_ref = ride_ref
         self.a_m = None
         self.adot = np.zeros(nk // 2 + 1, dtype=complex)
         self.shift = np.exp(1j * self.nn * adv * (delay + (1.5 * meas_every if (meas_every and not meas_ride) else 0.0)) / rg.r0) if (delay or meas_every) else None
@@ -798,7 +799,12 @@ class LinesHold:
         if dt > 0:
             self.trim += dt * self.gain * (uh - ref) / self.tl
         # the cable travels toward falling angle: d/ds along its travel = -(1/r) d/dtheta
-        cmd = -self.k * (uh - ref) - self.c * vh - self.c_ride * (vh + self.u_ride * (-(1j * self.nn) * uh / self.r0))
+        if self.ride_ref:
+            # the brake rides on the departure from the reference: a shape that stands at its reference is not braked
+            dref = self.gain * (uh - ref) / self.tl
+            cmd = -self.k * (uh - ref) - self.c * vh - self.c_ride * (vh - dref + self.u_ride * (-(1j * self.nn) * (uh - ref) / self.r0))
+        else:
+            cmd = -self.k * (uh - ref) - self.c * vh - self.c_ride * (vh + self.u_ride * (-(1j * self.nn) * uh / self.r0))
         cmd = np.where(self.sel, cmd, 0.0)
         if self.shift is not None:
             cmd = cmd * self.shift
@@ -889,7 +895,7 @@ def ring33_case(par):
     # (or, with par['influence'], from the shape this same model settled into under one load: see part_cal)
     shapes = []
     infl = None
-    infl_name = par.get('influence', 'auto')
+    infl_name = par.get('influence')
     if infl_name == 'auto':
         infl_name = None
         if all(k not in par for k in ('radius', 'v_cable', 'mc', 'ea')) and os.path.exists(os.path.join(LOGS, 'influence_present_%d.npy' % nk)):
@@ -916,7 +922,13 @@ def ring33_case(par):
     e0, l0 = rg.energy(), rg.ang_momentum()
     nmax = par.get('nmax', 40)
     ts, mk_, gp, gr, tn, en, fl, fl_rate, lm, sl, vst = [], [], [], [], [], [], [], [], [], [], []
-    run_max = dict(gap=0.0, fl=0.0, lim=0.0, rate=0.0, vst=0.0)
+    run_max = dict(gap=0.0, gapf=0.0, fl=0.0, lim=0.0, rate=0.0, vst=0.0)
+    # the casing masses more than 2 masses away from every load: the coarse ring cannot resolve the corner at the load itself
+    far = np.ones(nk, dtype=bool)
+    for w_ in wts:
+        for j_ in np.nonzero(w_)[0]:
+            far[(j_ + np.arange(-2, 3)) % nk] = False
+    gpf = []
     prev_f = [None, None]
     info = dict(t_15mm=None, t_stop=None)
     t_end, rec_dt, fast = par['t_end'], par.get('rec', 300.0), par.get('fast', 10.0)
@@ -943,6 +955,7 @@ def ring33_case(par):
     def fast_rec(r):
         g = float(np.abs(r.gap).max())
         run_max['gap'] = max(run_max['gap'], g)
+        run_max['gapf'] = max(run_max['gapf'], float(np.abs(r.gap[far]).max()))
         if info['t_15mm'] is None and g > 0.015:
             info['t_15mm'] = r.t
         if lines is not None:
@@ -979,6 +992,7 @@ def ring33_case(par):
         ts.append(rg.t)
         mk_.append(rg.shape_modes('casing', nmax))
         gp.append(run_max['gap'])
+        gpf.append(run_max['gapf'])
         gr.append(float(np.sqrt(np.mean(rg.gap**2))))
         fl.append(run_max['fl'])
         fl_rate.append(run_max['rate'])
@@ -1002,7 +1016,7 @@ def ring33_case(par):
     final = dict(u_casing=rk - rg.r0, gap=rg.gap.copy(), fb=rg.fb / rg.dlk,
                  f_lines=(rg.f_lines[lines.idx] if lines is not None else None),
                  ref=(rg.rref - rg.r0), slide=getattr(rg, 'lim_ds', None))
-    return dict(par=par, ok=ok, t=np.array(ts), casing=np.array(mk_), gap=np.array(gp), gap_rms=np.array(gr), ten=np.array(tn),
+    return dict(par=par, ok=ok, t=np.array(ts), casing=np.array(mk_), gap=np.array(gp), gap_far=np.array(gpf), gap_rms=np.array(gr), ten=np.array(tn),
                 e_resid=np.array(en), e0=e0, l_change=rg.ang_momentum() - l0, l0=l0, tension0=rg.tension0,
                 f_lines=np.array(fl), f_rate=np.array(fl_rate), v_station=np.array(vst), lim=np.array(lm), slide=np.array(sl),
                 t_15mm=info['t_15mm'], t_stop=info['t_stop'], final=final, kappa=kappa[:41], topup=np.array(extra_series),
@@ -1026,17 +1040,20 @@ def report33(log, name, r, tail_h=6.0):
     last = t > t[-1] - tail_h * 3600.0
     c = r['casing']
     log('  %s' % name)
+    gf = r.get('gap_far')
     log('     ran %.2f days%s. Gap error: largest ever %.1f mm%s, largest in the last %g h %.2f mm.'
         % (t[-1] / 86400.0, '' if r['ok'] else ' (STOPPED: gap error over %.1f m)' % r['par'].get('gap_stop', 1.0), 1e3 * g.max(),
            '' if r['t_15mm'] is None else ' (first over 15 mm at %.2f h)' % (r['t_15mm'] / 3600.0), tail_h, 1e3 * g[last].max()))
+    if gf is not None and r['par'].get('loads'):
+        log('     more than 2 masses (124 km at 720 masses) away from every load: largest ever %.2f mm, largest in the last %g h %.3f mm.' % (1e3 * gf.max(), tail_h, 1e3 * gf[last].max()))
     log('     casing shapes at the end (m): mean radius %+.3f, off-center %.3f, oval %.3f, 3: %.3f, 4: %.3f, 6: %.3f, 12: %.3f, 24: %.4f'
         % (c[-1, 0], c[-1, 1], c[-1, 2], c[-1, 3], c[-1, 4], c[-1, 6], c[-1, 12], c[-1, 24]))
     u = r['final']['u_casing']
     log('     the casing stands between %.2f m inside and %.2f m outside the design circle; tension change %+.2f MN'
         % (-u.min(), u.max(), (r['ten'][-1] - r['tension0']) / 1e6))
     if r['f_lines'].size and r['f_lines'].max() > 0:
-        log('     line stations: largest pull change ever %.3f MN, in the last %g h %.4f MN; fastest change %.2f kN/s; casing speed at a station up to %.2f mm/s'
-            % (r['f_lines'].max() / 1e6, tail_h, r['f_lines'][last].max() / 1e6, r['f_rate'].max() / 1e3, 1e3 * r['v_station'].max()))
+        log('     line stations: largest pull change ever %.3f MN, in the last %g h %.4f MN, at the end %.4f MN; fastest change %.2f kN/s; casing speed at a station up to %.2f mm/s'
+            % (r['f_lines'].max() / 1e6, tail_h, r['f_lines'][last].max() / 1e6, r['f_lines'][-1] / 1e6, r['f_rate'].max() / 1e3, 1e3 * r['v_station'].max()))
     log('     LIMs: largest %.3f N/m (last %g h %.3f); casing slide: largest %.2f m' % (r['lim'].max(), tail_h, r['lim'][last].max(), r['slide'].max()))
     log('     energy left over after the work of the bearing, the lines, the LIMs and the loads: %.2e J of %.2e J; angular momentum change %.1e of the whole'
         % (r['e_resid'][-1], abs(r['e0']), r['l_change'] / abs(r['l0'])))
@@ -1507,6 +1524,7 @@ def part_c1(quick=False):
         ('the quiet ring, every shape started at 10 mm', held33(disturb=True, amp=1e-2, mode=40, **kw)),
         ('one spacecraft, the load known 5% too small', held33(loads=one, know=0.95, **kw)),
         ('one spacecraft, lines 40.8 s late (spools on the ground), shape shifted', held33(loads=one, lines=dict(delay=40.8), **kw)),
+        ('one spacecraft, the brake rides on the whole shape and not on its departure from the reference', held33(loads=one, lines=dict(ride_ref=False), **kw)),
         ('six spacecraft, lines 40.8 s late, shape shifted', held33(loads=six, lines=dict(delay=40.8), **kw)),
     ]
     log('Parts A.4 and C.1: the ring with the arrangement of round 33 (SIM). 720 masses in each body, step 0.08 s, %.1f days;' % days)

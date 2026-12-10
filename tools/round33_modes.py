@@ -112,12 +112,18 @@ class RingModes:
         if ln:
             lref = var(ix['lref']) if 'lref' in ix else 0 * Xc
             cmd = -ln.get('k', 0.0) * (Xk - lref) - ln.get('c', 0.0) * dXk
-            if ln.get('c_ride', 0.0):
-                cmd = cmd - ln['c_ride'] * (dXk + ln.get('u_ride', 7928.0) * i_n / R * Xk)
+            dlref = 0 * Xc
             if 'lref' in ix:
                 gain = ln.get('gain', 1.0)
                 gain = gain(n) if callable(gain) else gain
-                A[ix['lref']] = gain * (Xk - lref) / ln['tl']
+                dlref = gain * (Xk - lref) / ln['tl']
+                A[ix['lref']] = dlref
+            if ln.get('c_ride', 0.0):
+                if ln.get('ride_ref'):
+                    # the brake rides on the departure from the reference, so a shape that stands at its reference is not braked
+                    cmd = cmd - ln['c_ride'] * (dXk - dlref + ln.get('u_ride', 7928.0) * i_n / R * (Xk - lref))
+                else:
+                    cmd = cmd - ln['c_ride'] * (dXk + ln.get('u_ride', 7928.0) * i_n / R * Xk)
             if npade:
                 # the delay of the line, as a chain of all-pass sections (1 - sT) / (1 + sT), T = delay / (2 npade);
                 # good while |rate| * delay / npade is below about 1
