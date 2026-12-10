@@ -124,6 +124,8 @@ class Stretch:
         self.work_guide = 0.0
         self.eta = 0.0              # 1/s, a drag on the cable's sideways speed as seen from the ground,
                                     # used only to let a slow string come to rest (0 = none)
+        self.cable_force = None     # round 33: function (stretch, x of each cable mass) -> N on each cable mass
+        self.moving = []            # round 33: functions (stretch, t) -> (load N/m down, commanded support N/m)
         if casing:
             dk = dk or self.d
             a = 0.0 if casing_from is None else casing_from
@@ -221,6 +223,10 @@ class Stretch:
                 fl = -func(self.t) * w / sw
                 fy += fl
                 self._flc = fl
+        if self.cable_force is not None:                 # round 33: any given sideways force on the cable masses (N, up positive)
+            fcf = self.cable_force(self, xm)
+            fy += fcf
+            self._flc = fcf if self._flc is None else self._flc + fcf
         if self.casing:
             # cable masses in order of x, with one more on each side for the seam
             i0 = int(np.argmin(xm))
@@ -251,6 +257,10 @@ class Stretch:
                 fload -= f * w / self.dk
                 if shape is not None:
                     ff += f * shape
+            for mv in self.moving:                           # round 33: loads that travel along the casing
+                q, c = mv(self, self.t)                      # N/m downward on each casing mass, N/m commanded support
+                fload -= q
+                ff += c
             self.ff = ff
             fb = self._bearing(gap, gapdot, self.t)          # N/m on the casing, upward
             self.fb_last = fb
@@ -830,13 +840,21 @@ class FollowRing:
     """
 
     def __init__(self, ring, k=3e4, gam=1.0, tau=0.0, zeta=0.3, lf=2e5, u=None,
-                 n_low=0, gam_low=None, tau_low=None, ti=None, t2=300.0, c_abs=0.0):
+                 n_low=0, gam_low=None, tau_low=None, ti=None, t2=300.0, c_abs=0.0, ref='gap', h_low=False):
         nk = ring.nk
+        # round 33: ref='casing' makes the reference the known standing shape (self.ff_ref, set by
+        # the caller, m from the design radius) plus a trim that moves slowly (time ti) to where
+        # the casing stands. ref='gap' is round 32's return, driven by the gap.
+        self.ref_mode = ref
+        self.ff_ref = np.zeros(nk)
+        self.trim = np.zeros(nk)
         self.nk = nk
         nn = np.arange(nk // 2 + 1)
         self.nn = nn
         kk = nn / ring.r0
         self.h = np.exp(-0.5 * (kk * lf) ** 2)
+        if h_low:
+            self.h[nn < n_low] = 1.0        # round 33: no smoothing for the long shapes the casing copies fully
         gam_low = gam if gam_low is None else gam_low
         tau_low = tau if tau_low is None else tau_low
         self.gam_n = np.where(nn < n_low, gam_low, gam).astype(float)
@@ -853,7 +871,22 @@ class FollowRing:
 
     def __call__(self, rg, gap, gapdot):
         nk = self.nk
-        if self.ti is not None:
+        if self.ref_mode == 'casing':
+            dt = rg.t - self.t_last
+            if dt > 0 and self.ti is not None:
+                self.trim += dt * (rg._rk - self.r0 - self.ff_ref - self.trim) / self.ti
+            self.t_last = rg.t
+            rg.rref = self.r0 + self.ff_ref + self.trim
+        elif self.ref_mode == 'feed':
+            # the known standing shape plus round 32's slow return driven by the gap itself, so
+            # that the gap goes to its design value at every place in the long run
+            dt = rg.t - self.t_last
+            if dt > 0 and self.ti is not None:
+                self.z += dt * (gap - self.z) / self.t2
+                self.trim -= dt * self.z / self.ti
+            self.t_last = rg.t
+            rg.rref = self.r0 + self.ff_ref + self.trim
+        elif self.ti is not None:
             dt = rg.t - self.t_last
             if dt > 0:
                 self.z += dt * (gap - self.z) / self.t2
@@ -873,3 +906,84 @@ class FollowRing:
         if self.c_abs:
             f = f - self.c_abs * rg._rdk
         return f
+
+
+# =====================================================================================
+#                                 Round 33 additions
+# =====================================================================================
+class FollowFine:
+    """The following law for a stretch with ends (round 33).
+
+    The same law as FollowStretch, with three choices for the reference shape:
+      ref='flat'    the reference is the straight line the cable arrives on,
+      ref='follow'  the reference moves slowly (time ti) to where the casing stands,
+                    so that the law answers only a shape that is moving,
+      ref='known'   the caller sets st.yref (ref_fn(st, t)), for example the corner that
+                    a known load makes in the cable's path.
+    The smoothing is done with one FFT on the casing's shape continued flat past its
+    ends. The force is split into the commanded support st.ff and the feedback part,
+    which is kept in self.f_feedback (N/m).
+    """
+
+    def __init__(self, k=1e7, gam=1.5, tau=1.0, zeta=0.3, lf=5e3, u=None, mk=M_CASING,
+                 mc=M_CABLE, v=V_REL, ref='flat', ti=20.0, ref_fn=None):
+        self.k, self.gam, self.tau, self.lf = k, gam, tau, lf
+        self.c = 2 * zeta * math.sqrt(k * mk / gam)
+        self.u = gam * mc * v / (gam * mc + mk) if u is None else u
+        self.ref, self.ti, self.ref_fn = ref, ti, ref_fn
+        self.plan = None            # (movement m, its rate m/s) of the casing that is planned (the gap as a tool)
+        self._w = None
+        self.t_last = None
+        self.f_feedback = None
+
+    def _smooth(self, st, a):
+        if self._w is None:
+            fill = int(math.ceil(6.0 * self.lf / st.dk)) + 2
+            self._nfft = 1 << int(math.ceil(math.log2(st.nk + fill)))
+            kk = 2 * np.pi * np.fft.rfftfreq(self._nfft, st.dk)
+            self._w = np.exp(-0.5 * (kk * self.lf) ** 2)
+            self._buf = np.empty(self._nfft)
+        nk, nf = st.nk, self._nfft
+        half = (nf - nk) // 2
+        b = self._buf
+        b[:nk] = a
+        b[nk:nk + half] = a[-1]
+        b[nk + half:] = a[0]
+        return np.fft.irfft(np.fft.rfft(b) * self._w, nf)[:nk]
+
+    def __call__(self, st, gap, gapdot, t):
+        if self.t_last is None:
+            self.t_last = t
+        dt = t - self.t_last
+        self.t_last = t
+        ref_rate = 0.0
+        if self.ref == 'follow' and dt > 0:
+            ref_rate = (st.yk - st.yref) / self.ti
+            st.yref += dt * ref_rate
+        elif self.ref == 'gap' and dt > 0:
+            # the reference moves slowly so as to bring the gap itself to its design value
+            ref_rate = -gap / self.ti
+            st.yref = st.yref + dt * ref_rate
+        elif self.ref == 'known' and self.ref_fn is not None:
+            new = self.ref_fn(st, t)
+            if dt > 0:
+                ref_rate = (new - st.yref) / dt
+                self._ref_rate = ref_rate
+            else:
+                ref_rate = getattr(self, '_ref_rate', 0.0)
+            st.yref = new
+        yk = st.yk - st.yref
+        vk = st.vyk - ref_rate                         # rates are counted from the moving reference too
+        yc = yk - gap                                  # the cable's shape, counted from the reference
+        vc = st.vyk - gapdot - ref_rate
+        if self.plan is not None:
+            # a planned movement of the casing is taken out of what the law holds the casing to
+            yk = yk - self.plan[0]
+            vk = vk - self.plan[1]
+        dydx = np.gradient(yk, st.dk)
+        # e = S[y_cable - ref] - gam (y_casing - ref) - tau S[v_casing + u d/dx (y_casing - ref)]
+        # f = ff + k e + c d/dt(S[y_cable] - gam y_casing), with one smoothing for all the S[] parts
+        s_in = self.k * (yc - self.tau * (vk + self.u * dydx)) + self.c * vc
+        fb = self._smooth(st, s_in) - self.gam * (self.k * yk + self.c * vk)
+        self.f_feedback = fb
+        return st.ff + fb + st.extra
