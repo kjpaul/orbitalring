@@ -1,12 +1,12 @@
 # Round 33: the factory on the ring, the open points and Paul's adjustments (2026-12-10)
 
-Report only. Nothing was written to the book and nothing was written into `Vol_III`. The rules of round 32 stand: the models are the particle models of `tools/round32_sim.py`, extended for this round (a following law for the fine straight stretch, a reference that moves, loads that travel). Nothing was taken from rounds 26 to 31 or from the launch loop papers. The runs are in `tools/round33_factory.py`, the formulas in `tools/round33_modes.py`, the logs in `runs/round33_logs/`, the figures in `docs/round33_figures/`. Every formula that is used for a check or to choose a setting is derived in `docs/round33_derivations_2026-12.md` (R1 to R9, continuing round 32's D1 to D9). No default of any existing tool was changed.
+Report only. Nothing was written to the book and nothing was written into `Vol_III`. The rules of round 32 stand: the models are the particle models of `tools/round32_sim.py`, extended for this round (a following law for the fine straight stretch, a reference that moves, loads that travel). Nothing was taken from rounds 26 to 31 or from the launch loop papers. The runs are in `tools/round33_factory.py`, the formulas in `tools/round33_modes.py`, the logs in `runs/round33_logs/`, the figures in `docs/round33_figures/`. Every formula that is used for a check or to choose a setting is derived in `docs/round33_derivations_2026-12.md` (R1 to R11, continuing round 32's D1 to D9). No default of any existing tool was changed.
 
 Each result is marked SIM (simulated in time), FORMULA (derived in the derivations file) or ASSUMED.
 
 ## The plain answer
 
-**Does the ring carry a factory with the gap inside its limits?** For a factory that stands on the ring and whose weight changes over hours: yes, in every model of this round. With a 5,000 t spacecraft on 124 m of casing the gap error is 0.1 mm at the load (fine model, SIM) and 1 to 3 mm everywhere else on the ring (ring model, SIM). The limit is 15 mm. The same holds with six spacecraft, with 2 to 24 loads at even and uneven places, and through a build in which the loads are uneven for a time. The 30-day runs of Part G were still computing when this version was written.
+**Does the ring carry a factory with the gap inside its limits?** For a factory that stands on the ring and whose weight changes over hours: yes, in every model of this round. With a 5,000 t spacecraft on 124 m of casing the gap error is 0.1 mm at the load (fine model, SIM) and 1 to 3 mm everywhere else on the ring (ring model, SIM). The limit is 15 mm. The same holds with six spacecraft, with 2 to 24 loads at even and uneven places, and through a build in which the loads are uneven for a time. With one spacecraft nothing drifts in 30 days (Part G). With six spacecraft the ring's shape, the line pulls and the LIMs are steady for 30 days. The gap in that 30-day run carries a ripple of 3 to 6 mm that belongs to the larger time step used for it. At the smaller steps the gap error stays at 1.5 mm for the 4 days run so far, and the 30-day run at those steps was still computing when this version was written.
 
 It holds on three conditions.
 
@@ -437,7 +437,7 @@ The formula gives the room each shape has. The table lists the springs for which
 | 12 waves | 0.85 and up | 0.85 to 1.3 |
 | 13 to 20 waves (kept by the bearing's law) | 0.05 and up | 0.05 to 2.3 |
 
-So the 12 longest shapes, the ones the casing copies fully, each need a spring above a floor that rises with the number of waves, to 0.85 N/m^2 for the shape of 12 waves. With lines that act at once there is no ceiling in the range I looked at. With spools on the ground the delay puts a ceiling on it, and for the shape of 12 waves the room is 0.85 to 1.3 N/m^2. The arrangement's 1 N/m^2 is inside, 15% above the floor and 30% below the ceiling. For the brake, with spools on the ground, the formula gives 75 to 200 N s/m^2 for all 20 shapes (at 50 the shape of one wave grows with a time constant of 33 hours, at 400 the shape of 20 waves with 129 hours), and for the reference time 6 hours or more (at 3 hours the shape of one wave grows with a time constant of 60 hours). I have not traced which term of the formula sets the floor.
+So the 12 longest shapes, the ones the casing copies fully, each need a spring above a floor that rises with the number of waves, to 0.85 N/m^2 for the shape of 12 waves. With lines that act at once there is no ceiling in the range I looked at. With spools on the ground the delay puts a ceiling on it, and for the shape of 12 waves the room is 0.85 to 1.3 N/m^2. The arrangement's 1 N/m^2 is inside, 15% above the floor and 30% below the ceiling. For the brake, with spools on the ground, the formula gives 75 to 200 N s/m^2 for all 20 shapes (at 50 the shape of one wave grows with a time constant of 33 hours, at 400 the shape of 20 waves with 129 hours), and for the reference time 6 hours or more (at 3 hours the shape of one wave grows with a time constant of 60 hours). I have not traced which term of the formula sets the floor. The formula also has, for every shape, one motion that the lines hardly touch (derivation R1). In the arrangement it dies, with a time constant of a month to three years. With other settings it dies faster or grows at about that pace. It is left out of this table, and I have not identified it.
 
 **The room with spools on the ground, checked in time (SIM).** The quiet ring with every shape started at 0.1 mm, lines 40.8 s late and the shape shifted, 2 days. Growth for each 1,000 s (negative: the shape dies):
 
@@ -599,9 +599,42 @@ Loads of 5,000 t unless said, put on over 12 hours, 2 days, the arrangement of t
 
 The gap error at the loaded masses themselves was 10.4 to 17.6 mm in these runs. It goes with the size of the load (16 mm under the 7,500 t load) and with where the load falls between two masses of the model, and it is the coarse ring's own figure (Part A, item 4).
 
-## Part G. Thirty days
+## Part G. Thirty days (SIM, logs `partG_thirty_days.txt`, `partG2_six_loads_step.txt` and `partG3_six_loads_thirty_days.txt`, figure `figG_thirty_days.png`)
 
-The two 30-day runs (one spacecraft, six spacecraft) and the 10-day run with late lines were still computing when this version was written. The 2-day runs of Parts C, E and F are the longest that are in.
+The arrangement of this round on the ring of 720 masses. The loads are put on over the first day and then stand. The first three runs were stepped at 0.10 s to save computing, where the other parts use 0.08 s. That turned out to matter for one figure of the six-spacecraft run, so that case was run again with smaller steps.
+
+| Run | Step | Gap error away from the loads: largest ever | last day | At a loaded mass | Pull change at a line station: largest ever | last day | LIMs, largest | Energy left over, of 1.29e20 J | Angular momentum change, share of the whole |
+|---|---|---|---|---|---|---|---|---|---|
+| One spacecraft, 30 days | 0.10 s | 1.58 mm | 1.35 mm | 10.7 mm | 0.147 MN | 0.091 MN | 0.250 N/m | -6.7e5 J | 6.8e-8 |
+| One spacecraft, 10 days, lines 40.8 s late | 0.10 s | 1.63 mm | 1.36 mm | 10.6 mm | 0.172 MN | 0.104 MN | 0.250 N/m | +4.9e6 J | 6.8e-8 |
+| Six spacecraft, 30 days | 0.10 s | 6.5 mm (the step's ripple, see below) | 4.8 mm | 15.6 mm | 0.102 MN | 0.085 MN | 0.241 N/m | +4.0e5 J | 4.1e-7 |
+| Six spacecraft, 4 days | 0.08 s | 1.57 mm | 1.56 mm | 10.7 mm | 0.102 MN | 0.086 MN | 0.241 N/m | -1.9e6 J | 4.1e-7 |
+| Six spacecraft, 4 days | 0.05 s | 1.57 mm | 1.35 mm | 10.6 mm | 0.103 MN | 0.085 MN | 0.241 N/m | -1.8e6 J | 4.1e-7 |
+
+(The figure "at a loaded mass" is the coarse ring's own, Part A item 4.)
+
+**One spacecraft, 30 days: nothing drifts.**
+
+- The gap error away from the load is 1.58 mm at its largest, while the load comes on, and between 1.30 and 1.37 mm on every day after the second.
+- The casing's shapes on the last day are the formula's: mean radius -1.2225 m, off-center 9.6722 m, oval 2.8081 m, then 1.2864, 0.7313 and 0.3274 m for the shapes of 3, 4 and 6 waves (FORMULA R3: -1.220, 9.672, 2.808, 1.287, 0.732, 0.328 m). They hold to under 0.1 mm from day to day at the end.
+- The casing stands between 8.92 m inside and 15.77 m outside the design circle. The cable's tension is 4.84 MN lower than without the load (FORMULA R3: 4.85 MN).
+- The line stations change their pull by 0.15 MN at most while the load comes on and by 0.09 MN after that. The LIMs stay at 0.25 N/m of their 1.6 N/m, and the casing slides 2.5 m along the ring at most.
+- The books balance. After the work of the bearing, the lines, the LIMs and the load is counted, 6.7e5 J are left over out of 1.29e20 J, and the angular momentum of the whole changes by 7 parts in 100 million.
+
+**With the lines 40.8 s late (spools on the ground), 10 days: the same.** The off-center shape is 9.693 m after the first days and settles to 9.673 m. The stations pull a little more, 0.104 MN against 0.091 MN.
+
+**Six spacecraft: the ring's shape, the pulls and the LIMs are steady for 30 days.** The casing stands 7.359 m inside the design circle on average, with a six-wave shape of 1.964 m, 0.492 m of 12 waves and 0.122 m of 24 (FORMULA R3: 1.97 and 0.49 m). The tension is 29.11 MN lower, which is six times the figure for one spacecraft. These figures are the same to three places in the 30-day run and in the 4-day runs at the smaller steps.
+
+**The gap in the six-spacecraft run at 0.10 s carries a ripple that belongs to the step.** In that run the gap error away from the loads is 1.7, 3.9, 5.5, 6.35 and 6.5 mm over the first five days. After that it does not grow further. It swings between 3.5 and 5.5 mm about every 10 days, the swings get smaller, and it stands near 4.6 mm at the end. It is a ripple of 102 waves around the ring, 3.2 mm in size on the last day, and at a loaded mass it adds up to 15.6 mm (over 15 mm for the first time after 84.6 hours). Four things say that it is the model's step and not the ring:
+
+- The same case stepped at 0.08 s and at 0.05 s has no such ripple. The gap error away from the loads is 1.3, 1.6, 1.5 and 1.6 mm over the first four days at 0.08 s and 1.1, 1.6, 1.4 and 1.35 mm at 0.05 s, where the run at 0.10 s had already reached 6.35 mm. The largest short ripple in the gap after four days is 0.13 mm at 0.08 s and 0.10 mm at 0.05 s.
+- The formula of the arrangement has no slow shape near 102 waves. A shape of that length dies in a tenth of an hour (FORMULA R1).
+- The number of waves moves with the step: 102 at 0.10 s, and in the 2-day runs at 0.08 s the largest short ripple was one of 96 waves at 0.12 mm.
+- 102 is 6 times 17, so the ripple is one that six loads at even places can feed. The one-spacecraft run at the same step has the same ripple at 0.07 mm.
+
+The step of 0.10 s is close to the 0.12 s at which the arrangement stops running at all (R11). I did not work out why six even loads bring the ripple up at that step when one load does not. The growth table of Part R0 did not show it, because that table follows each shape for 3 hours from a small start and the ripple needs days and six loads.
+
+**The six-spacecraft run for 30 days at the smaller steps** (0.08 s and 0.05 s) was still computing when this version was written. Until it is in, the gap with six spacecraft is shown at 1.5 mm for 4 days at the smaller steps, and for 2 days in Parts E and F, and not for 30 days.
 
 ## What is not shown
 
@@ -635,7 +668,7 @@ In the order in which I think they matter.
 | Specific heat of the cable | 700 J/kg K | not swept | only the upper bound on warming |
 | Cable cross-section shape | square, 7.39 m | not swept | bending strain and crossing time (D, items 3 and 5) |
 | Sled's zone commanded ahead | 75 ms at one place, ends of one coil rise time | with and without | without it the pull is 4 to 9 times the rating at 20 and 30 km/s (D, item 1) |
-| Ring model: masses and step | 720 and 0.08 s | 1,440 masses; 0.04 and 0.10 s | growth table unchanged; the figure at the loaded mass halves (A, item 4) |
+| Ring model: masses and step | 720 and 0.08 s | 1,440 masses; 0.04, 0.05 and 0.10 s | growth table unchanged; the figure at the loaded mass halves (A, item 4); at 0.10 s six even loads bring up a ripple of 102 waves in the gap over days, which the smaller steps do not have (G) |
 | Ring model: bearing stiffness and smoothing | 3e4 N/m^2 and 200 km | 100 km with 1,440 masses (E) | see Part E |
 | Lines: stations | 48 | 24, 30, 36, 90 on the quiet ring; 24 with a load | all hold; pull for each station goes with its length of ring (C, items 3 and 5) |
 | Lines: delay | 0 and 40.8 s | 81.6 s | 81.6 s is close to the edge (C, item 2) |

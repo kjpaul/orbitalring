@@ -1847,12 +1847,62 @@ def part_g(quick=False):
     log.close()
 
 
+def part_g2(quick=False):
+    """Part G, check of the step: the six-spacecraft case of Part G again for 4 days with the
+    step of the other parts (0.08 s) and a smaller one (0.05 s). The 30-day run at 0.10 s
+    shows a ripple of 102 waves in the gap that builds up over the first 5 days."""
+    log = Log('partG2_six_loads_step.txt')
+    days = 0.5 if quick else 4.0
+    six = [day_load(30.0 + 60.0 * i) for i in range(6)]
+    kw = dict(t_end=days * 86400.0, rec=600.0, fast=20.0)
+    cases = [
+        ('six spacecraft at even places, step 0.08 s', held33(loads=six, dt=0.08, **kw)),
+        ('six spacecraft at even places, step 0.05 s', held33(loads=six, dt=0.05, **kw)),
+    ]
+    log('Part G, check of the step (SIM): the six-spacecraft case of Part G for %.1f days with smaller steps. Loads put on over the first day.' % days)
+    res = run_cases(log, cases, 'partG2_results.pkl', tail_h=24.0)
+    log('Largest shapes of the gap error around the ring at the end, and the gap error away from the loads day by day:')
+    for (name, _), r in zip(cases, res):
+        g = r['final']['gap']
+        amp = 2 * np.abs(np.fft.rfft(g)) / g.size
+        top = np.argsort(-amp)[:5]
+        d = r['t'] / 86400.0
+        log('  %s: %s' % (name, ', '.join('%d waves %.3f mm' % (k, 1e3 * amp[k]) for k in top)))
+        log('     day by day, mm: ' + ' '.join('%.2f' % (1e3 * r['gap_far'][(d > a) & (d <= a + 1)].max()) for a in range(int(math.ceil(d[-1]))) if ((d > a) & (d <= a + 1)).any()))
+    log.close()
+
+
+def part_g3(quick=False):
+    """Part G, the six-spacecraft case for 30 days again with the step of the other parts
+    (0.08 s) and a smaller one (0.05 s), after Part G2 showed that the ripple of 102 waves
+    in the 30-day run at 0.10 s belongs to that step."""
+    log = Log('partG3_six_loads_thirty_days.txt')
+    days = 0.5 if quick else 30.0
+    six = [day_load(30.0 + 60.0 * i) for i in range(6)]
+    kw = dict(t_end=days * 86400.0, rec=600.0, fast=20.0)
+    cases = [
+        ('six spacecraft at even places, 30 days, step 0.08 s', held33(loads=six, dt=0.08, **kw)),
+        ('six spacecraft at even places, 30 days, step 0.05 s', held33(loads=six, dt=0.05, **kw)),
+    ]
+    log('Part G, six spacecraft with smaller steps (SIM): the six-spacecraft case of Part G for %.1f days. Loads put on over the first day.' % days)
+    res = run_cases(log, cases, 'partG3_results.pkl', tail_h=24.0)
+    log('Largest shapes of the gap error around the ring at the end, and the gap error away from the loads in windows of 5 days:')
+    for (name, _), r in zip(cases, res):
+        g = r['final']['gap']
+        amp = 2 * np.abs(np.fft.rfft(g)) / g.size
+        top = np.argsort(-amp)[:5]
+        d = r['t'] / 86400.0
+        log('  %s: %s' % (name, ', '.join('%d waves %.3f mm' % (k, 1e3 * amp[k]) for k in top)))
+        log('     windows of 5 days, mm: ' + ' '.join('%.2f' % (1e3 * r['gap_far'][(d > a) & (d <= a + 5)].max()) for a in range(0, int(math.ceil(d[-1])), 5) if ((d > a) & (d <= a + 5)).any()))
+    log.close()
+
+
 def part_cal2(quick=False):
     part_cal(quick, ('present_1440',))
 
 
 PARTS = {'A1': part_a1, 'A1b': part_a1b, 'A1c': part_a1c, 'A3': part_a3, 'A5': part_a5, 'D': part_d, 'D5': part_d5, 'R0': part_r0, 'B1': part_b1, 'B2s': part_b2s, 'B4a': part_b4a, 'B4b': part_b4b, 'B4c': part_b4c,
-         'CAL': part_cal, 'CAL2': part_cal2, 'C1': part_c1, 'C3': part_c3, 'C4': part_c4, 'C5': part_c5, 'C6': part_c6, 'E': part_e, 'E2': part_e2, 'E3': part_e3, 'F': part_f, 'G': part_g}
+         'CAL': part_cal, 'CAL2': part_cal2, 'C1': part_c1, 'C3': part_c3, 'C4': part_c4, 'C5': part_c5, 'C6': part_c6, 'E': part_e, 'E2': part_e2, 'E3': part_e3, 'F': part_f, 'G': part_g, 'G2': part_g2, 'G3': part_g3}
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else ''
