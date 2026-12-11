@@ -129,11 +129,13 @@ def ring_fig(pkl, name, title, pick=None, days=False, labels=None):
     """Left: gap error more than 2 masses away from every load (the whole ring where there
     is no load). Middle: gap error anywhere, which includes the loaded mass of the coarse
     ring. Right: the largest change of pull at a line station. Legend below."""
-    res = load(pkl)
-    if res is None:
-        return
+    res = []
+    for one in ((pkl,) if isinstance(pkl, str) else pkl):
+        got = load(one)
+        if got is None:
+            return
+        res += [(x[0], x[-1]) for x in got]
     plt = plt_setup()
-    res = [(x[0], x[-1]) for x in res]
     if pick is not None:
         res = [res[i] for i in pick]
     fig, ax = plt.subplots(1, 3, figsize=(22, 7.5))
@@ -179,7 +181,9 @@ def fig_e():
 
 
 def fig_g():
-    ring_fig('partG_results.pkl', 'figG_thirty_days.png', 'Part G: thirty days', days=True)
+    ring_fig(('partG_results.pkl', 'partG3_results.pkl'), 'figG_thirty_days.png', 'Part G: thirty days', days=True,
+             labels=('one spacecraft, step 0.10 s', 'six spacecraft, step 0.10 s (the ripple is the step\'s)',
+                     'one spacecraft, lines 40.8 s late, step 0.10 s', 'six spacecraft, step 0.08 s', 'six spacecraft, step 0.05 s'))
 
 
 def fig_b2():

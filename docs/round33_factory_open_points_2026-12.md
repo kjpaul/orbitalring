@@ -6,7 +6,7 @@ Each result is marked SIM (simulated in time), FORMULA (derived in the derivatio
 
 ## The plain answer
 
-**Does the ring carry a factory with the gap inside its limits?** For a factory that stands on the ring and whose weight changes over hours: yes, in every model of this round. With a 5,000 t spacecraft on 124 m of casing the gap error is 0.1 mm at the load (fine model, SIM) and 1 to 3 mm everywhere else on the ring (ring model, SIM). The limit is 15 mm. The same holds with six spacecraft, with 2 to 24 loads at even and uneven places, and through a build in which the loads are uneven for a time. With one spacecraft nothing drifts in 30 days (Part G). With six spacecraft the ring's shape, the line pulls and the LIMs are steady for 30 days. The gap in that 30-day run carries a ripple of 3 to 6 mm that belongs to the larger time step used for it. At the smaller steps the gap error stays at 1.5 mm for the 4 days run so far, and the 30-day run at those steps was still computing when this version was written.
+**Does the ring carry a factory with the gap inside its limits?** For a factory that stands on the ring and whose weight changes over hours: yes, in every model of this round. With a 5,000 t spacecraft on 124 m of casing the gap error is 0.1 mm at the load (fine model, SIM) and 1 to 3 mm everywhere else on the ring (ring model, SIM). The limit is 15 mm. The same holds with six spacecraft, with 2 to 24 loads at even and uneven places, and through a build in which the loads are uneven for a time. Over 30 days nothing drifts, with one spacecraft or with six: the gap error away from the loads stays at 1.3 to 1.5 mm, the casing keeps the shape the formula gives, and the line stations pull 0.08 to 0.09 MN (Part G). The first six-spacecraft run of Part G was stepped at 0.10 s to save computing and shows a ripple of 3 to 6 mm in the gap. The same case at 0.08 s and 0.05 s does not have it, so the ripple belongs to that step and not to the ring.
 
 It holds on three conditions.
 
@@ -601,7 +601,7 @@ The gap error at the loaded masses themselves was 10.4 to 17.6 mm in these runs.
 
 ## Part G. Thirty days (SIM, logs `partG_thirty_days.txt`, `partG2_six_loads_step.txt` and `partG3_six_loads_thirty_days.txt`, figure `figG_thirty_days.png`)
 
-The arrangement of this round on the ring of 720 masses. The loads are put on over the first day and then stand. The first three runs were stepped at 0.10 s to save computing, where the other parts use 0.08 s. That turned out to matter for one figure of the six-spacecraft run, so that case was run again with smaller steps.
+The arrangement of this round on the ring of 720 masses. The loads are put on over the first day and then stand. The first three runs were stepped at 0.10 s to save computing, where the other parts use 0.08 s. That turned out to matter for one figure of the six-spacecraft run, so that case was run again with smaller steps, first for 4 days and then for the full 30.
 
 | Run | Step | Gap error away from the loads: largest ever | last day | At a loaded mass | Pull change at a line station: largest ever | last day | LIMs, largest | Energy left over, of 1.29e20 J | Angular momentum change, share of the whole |
 |---|---|---|---|---|---|---|---|---|---|
@@ -610,6 +610,8 @@ The arrangement of this round on the ring of 720 masses. The loads are put on ov
 | Six spacecraft, 30 days | 0.10 s | 6.5 mm (the step's ripple, see below) | 4.8 mm | 15.6 mm | 0.102 MN | 0.085 MN | 0.241 N/m | +4.0e5 J | 4.1e-7 |
 | Six spacecraft, 4 days | 0.08 s | 1.57 mm | 1.56 mm | 10.7 mm | 0.102 MN | 0.086 MN | 0.241 N/m | -1.9e6 J | 4.1e-7 |
 | Six spacecraft, 4 days | 0.05 s | 1.57 mm | 1.35 mm | 10.6 mm | 0.103 MN | 0.085 MN | 0.241 N/m | -1.8e6 J | 4.1e-7 |
+| Six spacecraft, 30 days | 0.08 s | 1.57 mm | 1.47 mm | 10.7 mm | 0.102 MN | 0.084 MN | 0.241 N/m | +1.5e6 J | 4.1e-7 |
+| Six spacecraft, 30 days | 0.05 s | 1.57 mm | 1.33 mm | 10.6 mm | 0.103 MN | 0.083 MN | 0.241 N/m | +3.6e6 J | 4.1e-7 |
 
 (The figure "at a loaded mass" is the coarse ring's own, Part A item 4.)
 
@@ -623,18 +625,17 @@ The arrangement of this round on the ring of 720 masses. The loads are put on ov
 
 **With the lines 40.8 s late (spools on the ground), 10 days: the same.** The off-center shape is 9.693 m after the first days and settles to 9.673 m. The stations pull a little more, 0.104 MN against 0.091 MN.
 
-**Six spacecraft: the ring's shape, the pulls and the LIMs are steady for 30 days.** The casing stands 7.359 m inside the design circle on average, with a six-wave shape of 1.964 m, 0.492 m of 12 waves and 0.122 m of 24 (FORMULA R3: 1.97 and 0.49 m). The tension is 29.11 MN lower, which is six times the figure for one spacecraft. These figures are the same to three places in the 30-day run and in the 4-day runs at the smaller steps.
+**Six spacecraft, 30 days: nothing drifts.** At a step of 0.08 s the gap error away from the loads is 1.57 mm at its largest, while the loads come on, and 1.47 to 1.52 mm in every 5-day stretch after the first. At 0.05 s it is 1.34 to 1.38 mm. The line stations change their pull by 0.10 MN at most and by 0.08 MN at the end, and the LIMs stay at 0.24 N/m. The casing stands 7.359 m inside the design circle on average, with a six-wave shape of 1.964 m, 0.492 m of 12 waves and 0.122 m of 24 (FORMULA R3: 1.97 and 0.49 m). The tension is 29.11 MN lower, which is six times the figure for one spacecraft. These figures agree to three places between the runs at the three steps.
 
-**The gap in the six-spacecraft run at 0.10 s carries a ripple that belongs to the step.** In that run the gap error away from the loads is 1.7, 3.9, 5.5, 6.35 and 6.5 mm over the first five days. After that it does not grow further. It swings between 3.5 and 5.5 mm about every 10 days, the swings get smaller, and it stands near 4.6 mm at the end. It is a ripple of 102 waves around the ring, 3.2 mm in size on the last day, and at a loaded mass it adds up to 15.6 mm (over 15 mm for the first time after 84.6 hours). Four things say that it is the model's step and not the ring:
+**The gap in the six-spacecraft run at 0.10 s carries a ripple that belongs to the step.** In that run the gap error away from the loads is 1.7, 3.9, 5.5, 6.35 and 6.5 mm over the first five days. After that it does not grow further. It swings between 3.5 and 5.5 mm about every 10 days, the swings get smaller, and it stands near 4.6 mm at the end. It is a ripple of 102 waves around the ring, 3.2 mm in size on the last day, and at a loaded mass it adds up to 15.6 mm (over 15 mm for the first time after 84.6 hours). Three things say that it is the model's step and not the ring:
 
-- The same case stepped at 0.08 s and at 0.05 s has no such ripple. The gap error away from the loads is 1.3, 1.6, 1.5 and 1.6 mm over the first four days at 0.08 s and 1.1, 1.6, 1.4 and 1.35 mm at 0.05 s, where the run at 0.10 s had already reached 6.35 mm. The largest short ripple in the gap after four days is 0.13 mm at 0.08 s and 0.10 mm at 0.05 s.
+- The same case stepped at 0.08 s and at 0.05 s has no such ripple. The gap error away from the loads is 1.3, 1.6, 1.5 and 1.6 mm over the first four days at 0.08 s and 1.1, 1.6, 1.4 and 1.35 mm at 0.05 s, where the run at 0.10 s had already reached 6.35 mm. Over the full 30 days they stay there (the last two rows of the table). At the end of those 30 days the short shapes in the gap are 0.2 mm each at both steps, in an even band from 78 to 108 waves. That is what the six loaded masses of the coarse ring give on their own (FORMULA: six masses out of 720 standing 10.6 mm off put 2 x 10.6 mm x 6/720 = 0.18 mm into every shape whose number of waves is a multiple of 6). At 0.10 s the one shape of 102 waves stands at 3.2 mm.
 - The formula of the arrangement has no slow shape near 102 waves. A shape of that length dies in a tenth of an hour (FORMULA R1).
-- The number of waves moves with the step: 102 at 0.10 s, and in the 2-day runs at 0.08 s the largest short ripple was one of 96 waves at 0.12 mm.
-- 102 is 6 times 17, so the ripple is one that six loads at even places can feed. The one-spacecraft run at the same step has the same ripple at 0.07 mm.
+- 102 is 6 times 17, so the ripple is one that six loads at even places can feed. In the one-spacecraft run at the same step the shape of 102 waves is also the largest short one, at 0.07 mm.
 
 The step of 0.10 s is close to the 0.12 s at which the arrangement stops running at all (R11). I did not work out why six even loads bring the ripple up at that step when one load does not. The growth table of Part R0 did not show it, because that table follows each shape for 3 hours from a small start and the ripple needs days and six loads.
 
-**The six-spacecraft run for 30 days at the smaller steps** (0.08 s and 0.05 s) was still computing when this version was written. Until it is in, the gap with six spacecraft is shown at 1.5 mm for 4 days at the smaller steps, and for 2 days in Parts E and F, and not for 30 days.
+So the 30-day figure for six spacecraft is the one from the runs at 0.08 s and 0.05 s, 1.3 to 1.5 mm away from the loads, and the 3 to 6.5 mm of the run at 0.10 s is not a figure for the ring. Long runs of this arrangement with several even loads should be stepped at 0.08 s or less.
 
 ## What is not shown
 
