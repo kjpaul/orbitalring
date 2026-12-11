@@ -6,13 +6,15 @@ Each result is marked SIM (simulated in time), FORMULA (derived in the derivatio
 
 ## The plain answer
 
-**Can a sled be launched past a factory?** Yes, in every model of this round. The heaviest launch of Chapter 10 (5,000 t to 30 km/s) was run on the ring with one spacecraft standing and with six. The gap error away from the sled is 3 mm through the whole launch, as it is with the sled standing still, and the line stations change their pull by 0.3 MN (SIM, Parts A and B). On a ring model with twice as many masses it is 1 mm. A sled's pass over a standing spacecraft differs from a pass over bare casing by less than 0.01 mm of gap (SIM, fine model).
+**Can a sled be launched past a factory?** The factory is not the obstacle: in every model of this round a launch past a factory goes exactly as a launch without one. And the ring carries the launch, in the ring model, with one part that the two models of this round do not yet join (below). The heaviest launch of Chapter 10 (5,000 t to 30 km/s) was run on the ring with one spacecraft standing and with six. The gap error away from the sled is 3 mm through the launch up to its last minutes, as it is with the sled standing still, and the line stations change their pull by 0.3 MN (SIM, Parts A and B). On a ring model with four times as many masses it is 0.4 mm. A sled's pass over a standing spacecraft differs from a pass over bare casing by less than 0.01 mm of gap (SIM, fine model).
 
 **With which tool?** With the one Paul named on 10 October (statement 7): the launch is planned, so the electronics can act ahead of it. In this round that means the controllers are told where the ring will go during the launch, worked out ahead from the sled's known course. The ring does go somewhere. At 30 km/s the sled pulls outward with 1.27 GN. The whole ring is then 39 m larger, 23 m off-center, and bent inward at the sled by 7.6 microradians, and all of that travels around with the sled. The casing and the cable make this movement together, so the gap does not see it. What carries the launch is the cable's own momentum: the cable passes the sled at 38.8 km/s, and that is why the fastest, heaviest sled bends the ring's path only 1.4 times as much as one standing spacecraft does.
 
 If the controllers are not told (round 33's references as they are), the gap error passes 15 mm within two minutes of the start and reaches half a meter, and the line stations pull 73 MN. So the launch was never a problem of force. It is a problem of the controllers knowing ahead, and for a launch they can.
 
-**The one hard moment is the release.** When the spacecraft is let go, 618 MN of pull go at once. The plan has to lean into that for some minutes ahead, and at the release the ring model shows its largest gap error: 29 mm at its normal spacing, 8.7 mm with twice as many masses, RELEASE_2880. The figure falls with the spacing of the model's masses, so it is the model's and not yet the ring's. What the real figure is, this round does not show. An ordinary launch lets go of a tenth to a quarter of that pull.
+**Where the two models do not yet meet.** The ring model has the plan but not the sled: its sled is 185 km wide. The fine straight model has the 10 km sled and the real bearing but not the plan. It holds the gap to 1.2 mm at the spacecraft, and behind the sled it still loses 0.1 to 0.3 m at 30 km/s as it did in round 33. I tried the simplest correction of its predicted path and it takes off a tenth (Part B item 3). So "the gap is held just behind the sled" rests on the ring model, which holds 2 to 4 mm there at its finest spacing. A straight model with the plan in it was not built, and it is the first thing on the list of what is not shown.
+
+**The one hard moment is the release.** When the spacecraft is let go, 618 MN of pull go at once. The plan has to lean into that for some minutes ahead, and at the release the ring model shows its largest gap error: 29 mm at its normal spacing, 8.7 mm with twice as many masses, and 4.6 mm with four times as many. The figure falls with the spacing of the model's masses, so the 29 mm is the model's. At the finest spacing it is a third of the 15 mm limit and still falling. What the final figure is, this round does not show. An ordinary launch lets go of a tenth to a quarter of that pull.
 
 **Paul's tools, in one line each** (the verdicts with their numbers follow):
 
@@ -22,7 +24,7 @@ If the controllers are not told (round 33's references as they are), the gap err
 - Factories as counterweights or as breakers of the wave (statements 1 and 9): the signs are as he says, but nothing cancels that needs cancelling, and a standing mass changes nothing.
 - The lines on the force spreader cable (statement 5): works the same as on the casing.
 
-**What a day looks like** (Part F): DAY_SENTENCE
+**What a day looks like** (Part F): six spacecraft standing and seven heavy launches one after another, each starting while the sled before it is still being braked. Nothing builds up. From the second launch on every launch gives the same figures as the one before. In the coarse ring model the gap error away from the sleds stays at 20 to 34 mm from the first release on, which is that model's figure for a release. A day on the finer ring was not run. The line stations pull 4.2 MN at each release, 37% of what they are built for.
 
 **What is added to the book's hardware** is in the list after the verdicts. In short: nothing is added in steel, lines or magnets. What is added is a plan of each launch for the levitation controllers and the line stations, and the sled's mass known to better than 1%.
 
@@ -34,25 +36,25 @@ If the controllers are not told (round 33's references as they are), the gap err
 4. **"Attaching compensators ... to the load spreader line attachments ... since there are a lot of those and they are short." Right in part.** The hangers are fast and their actuators are small: a 300 m hanger answers in 17 ms and moves 0.6 m for 1 GPa of pull. What is not solved by that is what they pull against. The force spreader cable has 4 kg on a meter, and when its hangers pull it goes up at the speed of a reel at the top of the anchor lines, 34 m/s for each GPa in those lines. It is the reel. So compensators on the hangers move the reeling from a machine to the force spreader cable and leave the lines below as large as before (Part C items 1 and 6).
 5. **"Since the anchor lines are now all vertical, they don't need to be attached to the ring at all. All of the attachments can be made to the load compensation lines." Right.** The hold of a standing spacecraft is the same with the lines on the force spreader cable as on the casing: 1.24 mm of gap error and 0.15 MN at a station in both (SIM, Part C item 4). The force spreader cable has to be five times the book's under a station of five lines, and a hanger can only pull, which the hold stays inside.
 6. **"The LIMs can add and subtract momentum from the cable to compensate for the high force launches, and the cable's velocity can then be brought back ..." Right.** Slowing the cable by 0.117 m/s takes off the heavy launch's whole mean pull, with about 50 MN of the LIMs' 71 MN, and the run gives the formula's figures: mean radius +0.2 m at 30 km/s in place of +39 m (Part D). It takes out the mean radius only. The release leaves the cable too slow for an hour, so taking off about half is the better use. The round finds no need for it.
-7. **"The passing sled is a predictable value and a wave moving along the ring, so the electronics can act slightly ahead of the wave." Right, and it is the tool that carries the launch.** With the planned movement in the references the gap error is 3 mm through the launch. Without it the gap error passes 15 mm in two minutes and reaches half a meter (Part A). "Slightly ahead" is the one thing to adjust: the plan has to cover the whole launch, and for the release it leans in several minutes ahead.
+7. **"The passing sled is a predictable value and a wave moving along the ring, so the electronics can act slightly ahead of the wave." Right, and it is the tool that carries the launch.** With the planned movement in the references the gap error is 3 mm through the launch up to its last minutes. Without it the gap error passes 15 mm in two minutes and reaches half a meter (Part A). "Slightly ahead" is the one thing to adjust: the plan has to cover the whole launch, and for the release it leans in several minutes ahead.
 8. **"The force spreader lines are short ... they anticipate the passing sled and pull down with whatever force is needed. The anchor lines are then sized to absorb that impulse within a reasonable amount of time." Right in part.** The timing is no limit. The impulse does reach the ground, 40.8 s after each pull if the ground end takes the wave up (SIM of one line). The size is the limit: each meter of track gets 42,000 N s from the heaviest sled, and lines whose wave resistance stops the force spreader cable within 1,000 m are 1,700 kg/m. A mass in the force spreader cable does not help, because it comes down again and gives the impulse back to the casing. Spread over the whole ring and over hours the lines are small (574 lines of 15 mm), and then they hold only the mean radius (Part C item 6).
 9. **"A factory is a stand-in for a stationary mass. They can be placed as needed if the uneven masses help disrupt the wave ... That may not be needed ..." The last sentence is right: not needed, and they do nothing.** Six masses of 5,000 t at even or uneven places leave the shape that travels with the sled unchanged to 5 mm in 57 m (SIM, ring). A mass of 40 t/m under the sled changes the pass by less than 0.01 mm (SIM, fine model). There is also no wave to disrupt: the sled carries a corner with it, and nothing runs around and comes back.
 10. **"There are multiple tools ... since that force is being transferred to the ground, it should not be a difficult issue. The mass driver itself may be, but dissipating the outward pull should not be." Right in the conclusion.** The outward pull is not a difficult issue. The reason is a different one: the pull does not have to be transferred to the ground through lines at all. The ring carries it with the cable's momentum and its own weight, by being 39 m larger while the pull lasts, and nothing is left to dissipate but a swing of the mean radius that the lines brake in a few hours.
 11. **"But springs can be preloaded." Right.** A preloaded line can ease as well as pull, and the holding lines rely on that. A preload does not change a line's spring or its wave resistance, so the reeling for a given change of pull is the same. A preload around the ring big enough to cancel the heavy launch's mean pull costs the ring 39 m of radius, which is nothing. A preload the size of a travelling zone would be 1% to 13% more casing weight.
 12. **"Actuators in the cable near the top can artificially create an axial wave, so there is no need to wait 82 seconds ... actuators [at the ground] can add an opposing wave to transfer the force to the ground instead of letting it reflect back up." Right.** A line run as a chain of masses and springs shows both: the pull is at the top at once, 34 m/s of reeling for each GPa, and a ground end that gives way at the wave's own speed takes the whole impulse 40.8 s later with nothing sent back. Three things to add. Such a ground end cannot hold a steady pull. For a planned pull a reel on the ground run 40.8 s ahead does the same with half the speed and no hardware at the top. And heavy lines need an actuator at the top for another reason: left to themselves they brake the casing against the ground, and that makes the ring's shapes grow (SIM, Part C item 3).
-13. **"The number and size of the anchor lines needs to be tailored to the maximum launch capability." Right in part.** It is right for lines that are to carry a launch's pull: 574 lines of 15 mm for the heaviest launch's mean pull, 137 for the crewed limit, 57 for a fast Mars launch. With the best arrangement of this round the launch does not size the lines: the 240 lines of round 33's 48 stations carry the heaviest launch at 13% of their rating (Part C item 6).
+13. **"The number and size of the anchor lines needs to be tailored to the maximum launch capability." Right in part.** It is right for lines that are to carry a launch's pull: 574 lines of 15 mm for the heaviest launch's mean pull, 137 for the crewed limit, 57 for a fast Mars launch. With the best arrangement of this round the launch does not size the lines: the 240 lines of round 33's 48 stations carry the heaviest launch at 13% to 37% of their rating (Part C item 6, Part F).
 
 ## What the best arrangement adds to the book's hardware
 
 In words. The arrangement is round 33's with these additions.
 
-1. **A plan of every launch.** Before a launch the ring's movement during it is worked out from the sled's mass and its planned course: where every stretch of casing will be at every moment, how fast it will be moving, and what pull the tracks there will have to pass to the cable. This is two minutes of computing. The plans of several launches and of the standing loads add up.
+1. **A plan of every launch.** Before a launch the ring's movement during it is worked out from the sled's mass and its planned course. It says where every stretch of casing will be at every moment, how fast it will be moving, and what pull the tracks there will have to pass to the cable. This is two minutes of computing. The plans of several launches and of the standing loads add up.
 2. **The levitation controllers hold the casing to a shape that moves.** Round 33 had them hold a standing shape. Now the shape and its rate come from the plan, and the support is commanded from the plan as Section 7.7 commands it for the tracks at the sled.
-3. **The line stations hold the ring to the same plan.** The 48 stations of round 33, with their spools on the ground, no heavier and no faster than before. They pull nothing while the ring is on its plan. They brake the swing of the mean radius after a release with up to 1.4 MN each.
+3. **The line stations hold the ring to the same plan.** The 48 stations of round 33, with their spools on the ground, no heavier and no faster than before. They pull nothing while the ring is on its plan. They brake the swing of the mean radius after a release with 1.4 to 4.2 MN each, 13% to 37% of what a station is built for, depending on how hard the brake is set. With spools on the ground it has to be set above 41 N s/m^2 (Part F), which puts it toward the 4.2 MN end.
 4. **The sled's mass known to better than 1%, and its place to well under a tenth of a second.** The second is what the motor does in any case.
 5. **The LIMs' hold along the ring is at its limit for a few minutes at the release of the heaviest launch** (it would take 1.9 N/m, they have 1.6). Nothing else in the launch comes near it.
 6. **No new lines, no compensators, no heavier cable, no placed masses.**
-7. **Loads no longer have to come on over hours.** FAST_LOADS
+7. **Loads no longer have to come on over hours.** With the planned movement a spacecraft can come onto the ring or leave it in a minute, with 7 mm of gap error in the ring model, where round 33 needed six hours for 5 mm. This takes away the second of round 33's three conditions.
 
 ## How the ring runs of this round are set up
 
@@ -68,7 +70,7 @@ Three things are new against round 33, and they matter for reading every ring re
 
 ## Part A. The launch on the ring with nothing added (SIM, log `partA_launch_on_the_ring.txt`, figures `figA_launch_on_the_ring.png` and `figA_shape_with_the_sled.png`)
 
-The launch is Chapter 10's heavy one: 10,250 t, the motor's 83.3 MN up to 5 km/s, then 416 GW up to 30 km/s over the casing after 189.9 minutes and 5.00 laps, where the 5,000 t spacecraft is let go. The empty sled is then braked at 416 GW and stands after another 97 minutes, 0.56 of a lap beyond its starting place. Its push on the casing along the radius is its mass times (v^2 / R - g), v its speed in space (S1): 81 MN inward at rest, zero at 7.0 km/s, 79 MN outward at 10 km/s, 529 MN at 20 km/s, 1,267 MN at 30 km/s, and 649 MN just after the release. The tracks are commanded as in Section 7.7: the support under the sled is commanded to what the sled does. The push of the motor along the ring (83.3 MN and less) is not in these runs. It is Section 11.6's subject.
+The launch is Chapter 10's heavy one: 10,250 t, the motor's 83.3 MN up to 5 km/s, then 416 GW up to 30 km/s over the casing after 189.9 minutes and 5.00 laps, where the 5,000 t spacecraft is let go. The empty sled is then braked at 416 GW and stands after another 97 minutes, 0.56 of a lap beyond its starting place. Its push on the casing along the radius is its mass times (v^2 / R - g), v its speed in space (S1). That is 81 MN inward at rest, zero at 7.0 km/s, 79 MN outward at 10 km/s, 529 MN at 20 km/s, 1,267 MN at 30 km/s, and 649 MN just after the release. The tracks are commanded as in Section 7.7: the support under the sled is commanded to what the sled does. The push of the motor along the ring (83.3 MN and less) is not in these runs. It is Section 11.6's subject.
 
 The loaded sled's weight comes onto its starting place 3.5 to 3 hours before the launch.
 
@@ -96,10 +98,10 @@ The reason is the one round 33 found for a standing load, now moving. The ring's
 
 - **For the whole launch up to its last ten minutes the ring carries the sled as it carries a factory.** The gap error away from the sled is 2.6 mm, the same as with the sled standing. The line stations change their pull by 0.28 MN. The LIMs use 0.7 N/m of their 1.6 N/m. The sled is then at 29 km/s and pulls with 1.18 GN.
 - **The casing follows the plan to four figures.** Mean radius +38.920 m at 30 km/s against +38.918 m planned, off-center 22.862 against 22.862 m, three waves 4.568 against 4.568 m. The plan is the formula's (S2), so this is also the check of the formula by the particle ring.
-- **The release is the hard moment, and most of what the table shows there is the ring model's own.** In the last eight minutes before the release the gap error away from the sled climbs from 3 mm to 25 mm, it is 29 mm just after it, and it is over 15 mm for six minutes. The same run on a ring of 1,440 masses gives 8.7 mm, and 1.0 mm before the release (item 4). The reason for the rise is in item 3.
+- **The release is the hard moment, and most of what the table shows there is the ring model's own.** In the last eight minutes before the release the gap error away from the sled climbs from 3 mm to 25 mm, it is 29 mm just after it, and it is over 15 mm for six minutes. The same run on a ring of 1,440 masses gives 8.7 mm, and on one of 2,880 masses 4.6 mm (item 4). The reason for the rise is in item 3.
 - **No line pulls against the sled.** The largest change of pull at a station is 1.4 MN, after the release, and it is the lines' brake on the mean radius (item 3). A station of five 15 mm lines is built for 11.3 MN.
 
-The same run with the lines 40.8 s late (spools on the ground) gives the same gap figures (2.98 mm in the launch, 28.6 mm around the release) and 1.5 MN at the stations. The casing then sits up to 0.3 m off its plan after the release, in the mean radius, which the late brake follows less closely.
+The same run with the lines 40.8 s late (spools on the ground) gives the same gap figures (2.98 mm in the launch, 28.6 mm around the release) and 1.5 MN at the stations. The casing then sits up to 0.3 m off its plan after the release, in the mean radius. That is a fault of the brake I chose for the mean radius, 30 N s/m^2: it is too weak for lines that are late, and Part F shows what it leads to and what cures it.
 
 **How well the plan has to be known** (ASSUMED figures, swept):
 
@@ -141,15 +143,15 @@ Item 2 again, with one thing changed each time, up to 20 minutes after the relea
 | the LIMs' hold allowed 5 N/m | 2.6 mm | 29.0 mm | 15.4 mm | 1.88 N/m |
 | the bearing's law twice as stiff (6e4 N/m^2) | 2.5 mm | 28.8 mm | 18.5 mm | 1.605 N/m |
 | 1,440 masses (31 km apart), the same push of 185 km | 1.0 mm | 8.7 mm | 5.7 mm | 1.605 N/m |
-CHK2_ROW
+| 2,880 masses (15 km apart), the same push of 185 km | 0.44 mm | 4.6 mm | 4.2 mm | 1.605 N/m |
 | the push at one point | over 1 m, gap lost | | | |
 | the push spread over 93 km (first run of this part) | 140 mm at 30 km/s | | | |
 
-- **The gap error is set by the spacing of the model's masses.** Twice as many masses give a third of the gap error, before the release and at it. The step, the LIMs' limit and the stiffness of the model's bearing change nothing.
+- **The gap error is set by the spacing of the model's masses.** Twice as many masses give a third of the gap error, before the release and at it, and twice as many again give half of that. The step, the LIMs' limit and the stiffness of the model's bearing change nothing.
 - **The LIMs' limit is touched but is not the cause.** With the limit lifted the hold along the ring asks for 1.9 N/m for a few minutes at the release, against the 1.605 N/m the LIMs have. The gap error is the same with and without.
 - **The spread of the push matters as S9 says.** A point push loses the gap, 93 km leaves 140 mm, 185 km leaves what the table shows.
 
-So the ring model does not show a limit of the ring here. It shows 1 mm through the launch and less than 9 mm at the release at the finest spacing that was run, and falling. What the real figure at the release is, this round does not show.
+So the ring model does not show a limit of the ring here. At the finest spacing that was run it shows 0.4 mm through the launch and 4.6 mm at the release, and the figures are still falling, though more slowly. What the final figure at the release is, this round does not show. (The finer rings count "away from the sled" from 510 to 560 km, the coarse one from 620 km.)
 
 ### 5. A light launch, and two heavy launches 180 degrees apart (SIM, log `partA45_light_and_two_heavy.txt`)
 
@@ -224,7 +226,18 @@ The fine straight stretch of round 33 Part D: 20 m masses, the real bearing stif
 
 - **The factory makes no difference to the pass.** With and without it the gap error along the stretch is the same to 0.01 mm at every speed.
 - **The factory's corner makes no difference either.** A third run has a mass of 5,000 t at the same place that weighs nothing, so it has no corner. It gives the same figures as the spacecraft with its weight. The standing corner and the sled's travelling corner simply add.
-- **The factory is not the worst place during the pass.** It sees 0.1, 0.7 and 12 mm at 1, 10 and 30 km/s. That is the gap error that this model has everywhere behind the sled, and at 30 km/s it is several times larger a few kilometers further back. Round 33 found the same and traced it to the predicted path of the cable. B3B_JOIN
+- **The factory is not the worst place during the pass.** It sees 0.1, 0.7 and 12 mm at 1, 10 and 30 km/s. That is the gap error that this model has everywhere behind the sled, and at 30 km/s it is several times larger a few kilometers further back. Round 33 found the same and traced it to the predicted path of the cable.
+
+**The gap behind the sled in the fine model is still not held, and I could not cure it in this round** (SIM, log `partB3b_pass_with_the_casing_in_the_prediction.txt`). Round 33's fine model takes as its reference the path of a cable alone under the tracks' pull. By S1 the casing that the cable takes along adds m_k V^2 to m_c U^2, 7% at 30 km/s. I put that into the predicted path in the simplest way, as a cable of m_c + m_k (V / U)^2 for each meter:
+
+| Sled speed | Gap error off the plan at the spacecraft | Largest on the stretch while the sled is on it: cable alone | with the casing's share | 10 s after the pass: cable alone | with the casing's share |
+|---|---|---|---|---|---|
+| 1 km/s | 0.02 mm | 17.5 mm | 17.5 mm | 1.5 mm | 1.5 mm |
+| 10 km/s | 0.13 mm | 21.0 mm | 20.1 mm | 28.7 mm | 26.0 mm |
+| 20 km/s | 0.7 mm | 104 mm | 97 mm | 187 mm | 169 mm |
+| 30 km/s | 1.2 mm | 136 mm | 124 mm | 346 mm | 314 mm |
+
+It takes off a tenth. So the casing's share in the corner is not the main part of that error. The straight model switches the sled's push on and off at the ends of its 40 km of track, and what the cable and casing do after such a start is not the steady corner. The right reference for the straight model is the planned movement of S2 written for a straight stretch, as the ring model has it for the ring. That was not built. Until it is, the two models do not meet: the fine model has the sled and the real bearing but not the plan, and it holds 1.2 mm at the spacecraft and loses 0.1 to 0.3 m behind the sled at 30 km/s. The ring model has the plan but not the sled, and it holds 2 to 4 mm within 500 km of the sled at its finest spacing.
 
 ### 4. Statement 9: standing masses placed to disrupt the sled's wave
 
@@ -334,11 +347,11 @@ What changes:
 
 ### 5. The best use of the lines for a launch
 
-**The best use is the one round 33 found for the factories: hold the long shapes of the ring about its planned movement, and do not pull against the sled.** The 48 stations of five 15 mm lines, with their spools on the ground, change their pull by 0.3 MN during the heavy launch and by 1.4 MN after the release (Part A), of the 11.3 MN they are built for. The second figure is their brake on the swing of the mean radius.
+**The best use is the one round 33 found for the factories: hold the long shapes of the ring about its planned movement, and do not pull against the sled.** The 48 stations of five 15 mm lines, with their spools on the ground, change their pull by 0.3 MN during the heavy launch and by 1.4 MN after the release (Part A), of the 11.3 MN they are built for. The second figure is their brake on the swing of the mean radius, and it is 4.2 MN with the stronger brake that late lines need (Part F).
 
 Lines that pull against the sled are not needed for the gap during the launch (item 3: 2.3 mm with any zone, 2.6 to 3.0 mm with none). What they can buy is this:
 
-- **The release.** A zone at the sled lets go of the spacecraft's share when the sled does, and the ring feels no step. That is the one moment where the ring model shows more than a few millimeters (29 mm at its coarse spacing, 8.7 mm at half the spacing, Part A item 4). To take it away the zone has to be about as short as the sled's own push is long: 1,200 kg/m of line and more, on every meter of the last stretch before the release. A zone of 1,000 km does not do it (22 mm in the same coarse model). I also ran lines that take up the spacecraft's 618 MN bit by bit over the last 2, 10 or 30 minutes in a zone of 1,000 km and let go at the release (log `partEASE_release_eased_by_lines.txt`): 22 mm in all three, as for the plain zone. They keep the LIMs inside their limit (0.2 to 1.1 N/m against 1.9) and halve the casing's departure from its plan, but the shapes shorter than the zone still feel the step.
+- **The release.** A zone at the sled lets go of the spacecraft's share when the sled does, and the ring feels no step. That is the one moment where the ring model shows more than a few millimeters (29 mm at its coarse spacing, 4.6 mm at a quarter of the spacing, Part A item 4). To take it away the zone has to be about as short as the sled's own push is long: 1,200 kg/m of line and more, on every meter of the last stretch before the release. A zone of 1,000 km does not do it (22 mm in the same coarse model). I also ran lines that take up the spacecraft's 618 MN bit by bit over the last 2, 10 or 30 minutes in a zone of 1,000 km and let go at the release (log `partEASE_release_eased_by_lines.txt`): 22 mm in all three, as for the plain zone. They keep the LIMs inside their limit (0.2 to 1.1 N/m against 1.9) and halve the casing's departure from its plan, but the shapes shorter than the zone still feel the step.
 - **A ring that stands still.** With a zone the ring does not move by tens of meters during a launch. Nothing in this round needs it to stand still.
 - **The mean radius alone**, with lines around the whole ring: 574 lines of 15 mm at their full rating for the heaviest launch, twice that with their own weight. The LIMs do the same by slowing the cable (Part D).
 
@@ -384,11 +397,11 @@ The hand figures of 545 GW and 44 GW are confirmed (543 and 43).
 
 | What the lines are asked to do | Heaviest launch (5,000 t to 30 km/s) | Crewed limit (16.3 km/s) | Mars, fast (12 km/s) | Light (sled alone to 9.8 km/s) |
 |---|---|---|---|---|
-| Hold the ring about its planned movement (the best arrangement): 48 stations of five 15 mm lines, 240 lines, 0.8 kg/m | pull changes by 1.4 MN at a station, 13% of its rating (SIM) | 0.34 MN (scaled from the heavy launch by the pull let go at the release) | 0.14 MN (scaled) | 0.26 MN (SIM) |
+| Hold the ring about its planned movement (the best arrangement): 48 stations of five 15 mm lines, 240 lines, 0.8 kg/m | pull changes by 1.4 to 4.2 MN at a station, 13% to 37% of its rating, by how hard the mean radius is braked (SIM) | 0.3 to 1.0 MN (scaled from the heavy launch by the pull let go at the release) | 0.14 to 0.4 MN (scaled) | 0.26 MN (SIM) |
 | And carry the launch's mean pull as springs, around the whole ring | 1,267 MN: 574 lines of 15 mm at full rating, 2.7 kg/m, 17.5 km of reeling | 303 MN: 137 lines | 127 MN: 57 lines | 29.5 MN: 13 lines |
 | And take the launch off the ring in a zone of 1,000 km | 121 to 1,508 kg/m, reels of 34 to 429 m/s | 29 to 361 kg/m | 12 to 151 kg/m | 3 to 35 kg/m |
 
-So the sentence for the book holds in this form: lines that are to carry a launch's pull have to be sized for the largest launch, and the size goes with that launch's pull at its release. With the best arrangement of this round the launch does not size the lines at all: the 240 lines of round 33's stations carry the heaviest launch at 13% of their rating. The combination that the brief asks about is this arrangement: Section 7.7's tracks pass the sled's pull to the cable, the cable carries it as the planned movement, and the lines hold the ring to that movement. If the slow part is to go down lines as well, it is the second row: 574 lines for the heaviest launch, real lines about twice that.
+So the sentence for the book holds in this form: lines that are to carry a launch's pull have to be sized for the largest launch, and the size goes with that launch's pull at its release. With the best arrangement of this round the launch does not size the lines at all: the 240 lines of round 33's stations carry the heaviest launch at 13% to 37% of their rating. The combination that the brief asks about is this arrangement: Section 7.7's tracks pass the sled's pull to the cable, the cable carries it as the planned movement, and the lines hold the ring to that movement. If the slow part is to go down lines as well, it is the second row: 574 lines for the heaviest launch, real lines about twice that.
 
 ## Part D. The LIMs slow the cable during the heavy part of the launch
 
@@ -465,7 +478,42 @@ From 12.5 to 5 GPa the growth of the long shapes hardly changes (4% less at one 
 
 A cable at 5 GPa is 2.3 times the mass of the present one and moves 44% as far under the same launch. The movement goes as one over the cable's mass, as it must: it is the cable's momentum that answers the push. Whether 22 m is better than 47 m is not a question the gap asks. In Part A the gap is held with the 47 m, because the casing and the cable make that movement together.
 
-PART_F_HERE
+## A by-product: a load that comes on fast (SIM, log `partL_load_comes_on_fast.txt`, figure `figL_load_comes_on_fast.png`)
+
+Round 33's second condition was that weight comes on and goes off over hours: 5 mm for six hours, 24 mm for one hour, and the gap lost for one minute. Round 33 moved the references to the standing shape as fast as the load came on, and said what would be needed in its place: references that carry the shape the ring has at each moment. The plan of this round is that. One spacecraft of 5,000 t, put on with its planned movement in the references:
+
+| The spacecraft comes on over | Gap error away from the load | Near the load (coarse ring) | Line stations |
+|---|---|---|---|
+| 30 minutes | 1.2 mm | 4.3 mm | 0.14 MN |
+| 10 minutes | 1.4 mm | 4.4 mm | 0.17 MN |
+| 1 minute | 7.3 mm | 10.4 mm | 0.20 MN |
+| 1 minute, and taken off again over 1 minute two hours later | 7.3 mm | 11.6 mm | 0.20 MN |
+| 1 minute, round 33's way | over 1 m after 4 minutes, gap lost | | 14 MN |
+
+So the condition "over hours" falls away. With the planned movement a spacecraft can come onto the ring or leave it in a minute. The release of a spacecraft from a sled is this same case at 30 km/s and with 618 MN, and Part A shows it. Every run of this round puts its loads on in 30 minutes in this way.
+
+## Part F. Put together: a day (SIM, log `partF_a_day.txt`, figure `figF_a_day.png`)
+
+The best arrangement this round finds is Part A's, with the lines 40.8 s late as spools on the ground make them. Six spacecraft of 5,000 t stand at even places. Seven heavy launches start from the same place, one every 3.43 hours, which is Chapter 10's count for a day with one launch under way at a time. Each loaded sled comes onto the starting place 3.5 to 3 hours before its launch. Each empty sled is braked, stops 0.56 of a lap on, stands 10 minutes and is taken off over 30 minutes. Its way back is not followed. A launch with its braking takes 4.8 hours, so each launch starts while the sled before it is still being braked. The plan of the day is the sum of the plans of the seven launches, the seven arrivals and the six spacecraft.
+
+The lines' brake on the mean radius is 100 N s/m^2 in this run, round 33's value, for the reason given below.
+
+| Launch | Gap error away from sleds and spacecraft: its launch up to 10 min before its release | around its release | from then to the start of the next | Line stations | Mean radius | Mean radius off its plan | Other shapes off their plan |
+|---|---|---|---|---|---|---|---|
+| 1 | 3.5 mm | 21.6 mm | 22.1 mm | 4.15 MN | -10.0 to +28.9 m | 0.31 m | 4 mm |
+| 2 | 20.4 mm | 26.1 mm | 25.4 mm | 4.14 MN | -4.5 to +28.9 m | 0.50 m | 7 mm |
+| 3 | 22.8 mm | 28.0 mm | 31.4 mm | 4.15 MN | -4.5 to +28.9 m | 0.49 m | 7 mm |
+| 4 | 20.5 mm | 22.6 mm | 23.8 mm | 4.14 MN | -4.5 to +28.9 m | 0.49 m | 8 mm |
+| 5 | 20.2 mm | 26.0 mm | 23.7 mm | 4.14 MN | -4.5 to +28.9 m | 0.49 m | 6 mm |
+| 6 | 21.4 mm | 30.3 mm | 34.5 mm | 4.17 MN | -4.5 to +28.9 m | 0.49 m | 9 mm |
+| 7 | 23.6 mm | 31.8 mm | 27.1 mm | 4.16 MN | -4.3 to +31.4 m | 0.49 m | 10 mm |
+| 3 h after the last sled has stopped | 8.4 mm | | | 0.11 MN | | | |
+
+- **Nothing builds up from launch to launch.** From the second launch on every launch gives the same figures as the one before: the same mean radius, the same 4.15 MN at the stations, the mean radius 0.49 m off its plan, every other shape on its plan to a centimeter. Energy and angular momentum balance over the day (4e6 J left over of 1.29e20 J).
+- **What stays through the day is the residue of the releases, at the coarse ring's size.** In the first launch the gap error is 3.5 mm until its release. From then on it is 20 to 34 mm, because each launch starts while the ripple of the release before it is still there, and the ring model's bearing damps that ripple over many hours. It does not grow: 20.4, 22.8, 20.5, 20.2, 21.4 and 23.6 mm before the six later releases. The size is the figure of the 720-mass ring at a release, which is six times smaller on the ring of 2,880 masses (Part A item 4). A day on the finer ring was not run, so this part gives "nothing builds up" and does not give the level.
+- **The stations pull 4.15 MN at each release,** 37% of what five 15 mm lines are built for, and nothing between releases. That is the price of the stronger brake. The LIMs' hold along the ring is at its limit for a few minutes at each release.
+
+**The brake on the mean radius has to be stronger than the lines are late** (FORMULA S4, and the first day run, log `partF_a_day_brake30.txt`). I first ran this day with the 30 N s/m^2 of Parts A to D. The mean radius then drifts off its plan from launch to launch: 0.14 m after the first, 0.45 m after the fourth, 1.9 m after the seventh, 3.2 m three hours later, and the station pulls climb from 1.7 to 3.2 MN. Every other shape stays on its plan in that run too. The cause is the lines' own weak spring: it arrives 40.8 s late, and a late spring pushes with the swing, like a brake of the wrong sign of (1 N/m^2) x (40.8 s) = 41 N s/m^2. A brake of 30 leaves the mean radius' swing growing slowly, and a brake of 100 does not. Any brake well above 41 would do, and one between 41 and 100 would pull less than 4 MN. In the single launches of Parts A to D the drift is 0.3 m and does not change their figures.
 
 ## The hand figures of the book session, confirmed or corrected
 
@@ -493,8 +541,8 @@ PART_F_HERE
 
 In the order in which I think they matter.
 
-1. **The gap error at the release of the heaviest launch, in a model fine enough to give it.** The ring model's figure falls with the spacing of its masses (29 mm at 62 km, 8.7 mm at 31 km, CHK2_TEXT). The fine straight model has no ring and so has no release wave. The release of 618 MN at once is the one moment of the launch for which this round has an upper figure and not a figure.
-2. **The sled itself on the ring.** No single model has the 10 km sled, the real bearing and the whole ring. The fine model shows the pass over 130 km of straight track (round 33 Part D, and Part B item 3 here), the ring model shows where the ring goes, and they are joined by an argument. In particular the wave that the plan sends toward the sled before the release (Part A item 3) was not run in the fine model.
+1. **The gap just behind the sled, in a model that has both the sled and the plan.** The fine straight model has the 10 km sled and the real bearing, and it holds 1.2 mm at the spacecraft. Behind the sled it loses 0.1 to 0.3 m at 30 km/s, as in round 33, because its predicted path is not the ring's plan, and the simple correction of this round takes off only a tenth (Part B item 3). The ring model has the plan and holds 2 to 4 mm near the sled at its finest spacing, but its sled is 185 km wide and its bearing 300 times softer than the real one. A straight model with the plan of S2 as its reference is what would join them. Until it is built, "the gap is held behind the sled" rests on the ring model alone.
+2. **The gap error at the release of the heaviest launch, as a final figure.** The ring model's figure falls with the spacing of its masses (29 mm at 62 km, 8.7 mm at 31 km, 4.6 mm at 15 km) and has not settled. The wave that the plan sends toward the sled before the release (Part A item 3) was not run in the fine model.
 3. **The motor's push along the ring** (83.3 MN and less, Section 11.6) is not in the ring runs. Only the push along the radius is.
 4. **A plan that is corrected while the launch goes.** The plan is fixed ahead. With the sled 1% heavier than planned the gap error at the release is 44 mm in the coarse ring, with a launch that is 1 s late 96 mm. The tracks measure the sled's pull as it passes, so the plan could be corrected, and that was not built.
 5. **A plan that leans less steeply into the release.** The plan of this round is the one that needs no force from the lines. Its last minutes ask the LIMs' hold along the ring for 1.9 N/m, against the 1.605 N/m they have. A plan that lets the lines do part of the work would be gentler. It was not built.
@@ -509,13 +557,13 @@ In the order in which I think they matter.
 
 | Assumed figure | Used | Swept over | What moved |
 |---|---|---|---|
-| Spread of the sled's push, the loads and the stations' pulls in the ring model | bell curve, 185 km | a point; 93 km; 1,440 CHK2_MASSES masses at 185 km | gap error away from the sled: lost; 140 mm; 2.6 mm at 720 masses, 1.0 mm at 1,440 (A, item 4; S9) |
+| Spread of the sled's push, the loads and the stations' pulls in the ring model | bell curve, 185 km | a point; 93 km; 1,440 and 2,880 masses at 185 km | gap error away from the sled: lost; 140 mm; 2.6 mm at 720 masses, 1.0 mm at 1,440, 0.44 mm at 2,880 (A, item 4; S9) |
 | Ring model: masses, step, bearing stiffness | 720, 0.08 s, 3e4 N/m^2 | 1,440 masses; 0.05 s; 6e4 N/m^2 | only the number of masses moves the gap error (A, item 4) |
 | LIMs' hold along the ring | 1.605 N/m | 5 N/m | asks for 1.9 N/m at the release; gap error unchanged |
 | How well the plan knows the sled | exactly | 1% and 5% heavier; 1 s late | 44 and 181 mm at the release; 96 mm (A, item 2) |
 | Lines: when the pull arrives | at once | 40.8 s late | same gap error; mean radius 0.3 m off its plan after the release |
-| Lines' brake on the mean radius | 30 N s/m^2 | 10, 100, 300 (FORMULA) | swing gone after 6.4 h, 2.1 h, 0.6 h, 0.2 h; station pull after the release 0.5, 1.3, 3.7, 7.1 MN |
-| The loaded sled comes onto its place | 3.5 to 3 h before the launch, over 30 min | loads over 60 s, 10 min, 30 min (part on fast loads) | L_SWEEP |
+| Lines' brake on the mean radius | 30 N s/m^2; 100 in the last run of Part F | 10, 100, 300 (FORMULA); 30 and 100 over a day with late lines (SIM) | swing gone after 6.4 h, 2.1 h, 0.6 h, 0.2 h; station pull after the release 0.5, 1.3, 3.7, 7.1 MN. With lines 40.8 s late it has to be more than 41 N s/m^2 (F) |
+| The loaded sled comes onto its place | 3.5 to 3 h before the launch, over 30 min | loads over 60 s, 10 min, 30 min (part on fast loads) | gap error away from the load 7.3, 1.4, 1.2 mm |
 | Zone of lines | none | 100, 400, 1,000 km, whole ring | C, item 3 |
 | Stress swing in the zone's lines | | 12.5, 2, 1 GPa | line mass, reel speed and power (C, item 2) |
 | Line's own weight and taper | not counted | factor of about 2 (estimate, S7) | line masses |

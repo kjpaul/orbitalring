@@ -848,6 +848,10 @@ _PLANS = {}
 def _plan(kind, launch_kw, par, nk, **extra):
     opts = dict(c0=(par['lines'] or {}).get('c0', 30.0), lim=par.get('lim') and dict(k=par['lim']['k'], c=par['lim']['c']))
     opts.update(par.get('plan', {}))
+    if kind == 'stand':
+        # the LIMs' program of Part D belongs to a launch, not to a load that stands
+        opts.pop('lim_prog', None)
+        opts.pop('lim_tag', None)
     opts.update(extra)
     key = repr((kind, nk, sorted(launch_kw.items()), sorted((k, repr(v)) for k, v in opts.items())))
     if key not in _PLANS:
@@ -1103,8 +1107,10 @@ def launch_case(par):
         t0_first = di.launches[0]['la'].t0
         base_hold = rg.hold
 
+        t0_all = [L_['la'].t0 for L_ in di.launches]
+
         def lim_with_push(r):
-            p = prog_tau(r.t - t0_first)
+            p = sum(prog_tau(r.t - t0_) for t0_ in t0_all)
             react['f'] = p
             return base_lim(r) - p * r.dlk
 
@@ -1857,7 +1863,7 @@ def part_l(quick=False):
     for (name, _), r in zip(cases, res):
         t_ = r['t']
         m = t_ > 9000.0
-        log('   %s: gap error away from the load, largest %.2f mm; within 370 km of it %.2f mm; line stations %.3f MN' % (name, 1e3 * r['gap_far'][m].max(), 1e3 * r['gap_near'][m].max(), r['fl'][m].max() / 1e6))
+        log('   %s: gap error away from the load, largest %.2f mm; within 620 km of it %.2f mm; line stations %.3f MN' % (name, 1e3 * r['gap_far'][m].max(), 1e3 * r['gap_near'][m].max(), r['fl'][m].max() / 1e6))
     log.close()
 
 
@@ -2094,17 +2100,26 @@ def part_f(quick=False):
         ls = [dict(HV, t0=T0 + i * gap_t, unload=600.0) for i in range(n_l)]
         return held34(launches=ls, loads=SIX, t_after=after, snaps=tuple(T0 + i * gap_t + heavy().t_rel - 30.0 for i in range(n_l)), **kw)
     cases = [
-        ('seven heavy launches from 0 degrees, one every 3.43 h, six spacecraft standing; lines 40.8 s late (spools on the ground)', day(lines=dict(delay=40.8))),
-        ('the same, and the LIMs take off 75% of each sled\'s mean pull', day(lines=dict(delay=40.8), lim_prog=dict(share=0.75, cap=71e6))),
+        ('seven heavy launches from 0 degrees, one every 3.43 h, six spacecraft standing; lines 40.8 s late (spools on the ground), brake on the mean radius 100 N s/m2',
+         day(lines=dict(delay=40.8, c0=100.0))),
     ]
     if quick:
-        cases = cases[:2]
         for _, par in cases:
             par['t_end'] = T0 + gap_t + 1500.0
     log('Part F (SIM): a day. Six spacecraft of 5,000 t stand at even places. Seven heavy launches (Chapter 10\'s count for a day with one under way at a time) start from the same')
     log('place, one every 24 h / 7 = 3.43 h. Each loaded sled comes onto the starting place 3.5 to 3 h before its launch. Each empty sled is braked, stops 0.56 of a lap on,')
     log('stands 10 min and is then taken off over 30 min (its way back to the loading station is not followed). The references carry the planned movement of all of it.')
-    res = run_cases(log, cases, 'partF_results.pkl', profile=False)
+    log('(The same day with the brake on the mean radius at 30 N s/m2 is in partF_a_day_brake30.txt: there the mean radius drifts off its plan from launch to launch,')
+    log('because the 40.8 s by which the lines\' spring of 1 N/m2 is late take 41 N s/m2 off the brake.)')
+    if os.path.exists(os.path.join(LOGS, 'partF_results.pkl')) and 'report' in sys.argv[2:]:
+        res = [r for _, r in load('partF_results.pkl')][:len(cases)]
+        log('(from the saved results)')
+        log('')
+        for (name, _), r in zip(cases, res):
+            report34(log, name, r, profile=False)
+            log('')
+    else:
+        res = run_cases(log, cases, 'partF_results.pkl', profile=False)
     for (name, _), r in zip(cases, res):
         t_ = r['t']
         log('   %s' % name)

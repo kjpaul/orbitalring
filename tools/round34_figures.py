@@ -190,7 +190,14 @@ def fig_d2():
 
 
 def fig_f():
-    series('partF_results.pkl', 'figF_a_day.png', 'Part F: a day with six spacecraft standing and seven heavy launches', unit=3600.0, xlabel='hours from the start of the first launch')
+    a, b = load('partF_results.pkl'), load('partF_results_brake30.pkl')
+    if a is None:
+        return
+    both = [('brake on the mean radius 100 N s/m2', a[0][1])] + ([('brake 30 N s/m2 (too weak for late lines)', b[0][1])] if b else [])
+    with open(os.path.join(LOGS, '_figF_tmp.pkl'), 'wb') as f:
+        pickle.dump(both, f)
+    series('_figF_tmp.pkl', 'figF_a_day.png', 'Part F: a day with six spacecraft standing and seven heavy launches (lines 40.8 s late)', unit=3600.0, xlabel='hours from the start of the first launch')
+    os.remove(os.path.join(LOGS, '_figF_tmp.pkl'))
 
 
 def fig_b2():
