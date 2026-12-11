@@ -172,6 +172,23 @@ class Launch:
     def lead(self):
         return self.t_load + self.ramp_load
 
+    def zone_pull(self, t, ease=None):
+        """The pull of the lines of a zone that travels with the sled (N, a positive number pulls
+        the casing down). Without `ease`: the sled's whole outward pull, all the time it pulls
+        outward. With ease = T: over the last T seconds before the release the lines take up,
+        bit by bit, a pull equal to the spacecraft's share of the sled's pull, and at the
+        moment of release they let go. The ring then does not feel the release as a step: the
+        pull it feels has already come down to the empty sled's when the spacecraft leaves.
+        (Lines can only pull down, so they cannot fill in after the release; they can only
+        take the step out ahead of it.)"""
+        f = self.force(t)[0]
+        if ease is None:
+            return np.maximum(f, 0.0)
+        tau = np.atleast_1d(np.asarray(t, dtype=float)) - self.t0
+        step = self.m_craft * ((self.v_end + V_CASING) ** 2 / R_RING - G_RING)
+        w = np.clip((tau - (self.t_rel - ease)) / ease, 0.0, 1.0)
+        return np.where(tau <= self.t_rel, step * w * w * (3 - 2 * w), 0.0)
+
     def impulse(self, t_a, t_b, n=200001):
         t = np.linspace(t_a, t_b, n)
         f = self.force(t)[0]
@@ -208,6 +225,9 @@ def crewed(**kw):
 
 class _NoLead:
     lead = 0.0
+
+    def zone_pull(self, t, ease=None):
+        return np.maximum(self.force(t)[0], 0.0)
 
     @property
     def t_done(self):
@@ -323,7 +343,7 @@ _GAUSS_X = np.array([-0.8611363115940526, -0.3399810435848563, 0.339981043584856
 _GAUSS_W = np.array([0.3478548451374538, 0.6521451548625461, 0.6521451548625461, 0.3478548451374538])
 
 
-def plan_single(launch, nk=720, h=1.0, pre=3 * 3600.0, post=3 * 3600.0, zone=None, hat=True, foot=None, c0=30.0,
+def plan_single(launch, nk=720, h=1.0, pre=3 * 3600.0, post=3 * 3600.0, zone=None, ease=None, hat=True, foot=None, c0=30.0,
                 lim=None, lim_prog=None, ring=None, nmax=None, keep=('X', 'dX', 'ddX'), quiet=True):
     """The planned movement of the ring for one launch that starts at angle 0 at time 0
     (derivations S2). For each shape n the equations with the gap held are solved for the
@@ -359,26 +379,27 @@ def plan_single(launch, nk=720, h=1.0, pre=3 * 3600.0, post=3 * 3600.0, zone=Non
     fg = fg.reshape(tg.shape)
     thg = thg.reshape(tg.shape)
     f_t, th_t, v_t = launch.force(t)
+    if zone is not None:
+        zg = launch.zone_pull(tg.ravel(), ease).reshape(tg.shape)      # the pull of the zone's lines, N
+        z_t = launch.zone_pull(t, ease)
     out = {k: np.zeros((nt, nmax + 1), dtype=np.complex64) for k in keep}
     R = rm.R
     conts = []
     for n in range(0, nmax + 1):
         A, b = reduced_matrix(rm, n, c0=c0)
         shape = footprint(n, nk, R, foot) if (hat or foot) else 1.0
-        zf_g = np.ones_like(fg)
-        zf_t = np.ones_like(f_t)
+        net_g, net_t = fg, f_t
         if zone is not None:
             if zone == 'ring':
                 zn = 1.0 if n == 0 else 0.0
             else:
                 x = 0.5 * n * zone / R
                 zn = 1.0 if n == 0 else math.sin(x) / x
-            # the lines pull only against an outward pull
-            zf_g = np.where(fg > 0, 1.0 - zn, 1.0)
-            zf_t = np.where(f_t > 0, 1.0 - zn, 1.0)
+            net_g = fg - zn * zg
+            net_t = f_t - zn * z_t
         amp = shape / (2 * math.pi * R) if n == 0 else shape / (math.pi * R)
-        g_g = amp * fg * zf_g * np.exp(1j * n * thg)                  # the push in shape n at the Gauss points
-        g_t = amp * f_t * zf_t * np.exp(1j * n * th_t)
+        g_g = amp * net_g * np.exp(1j * n * thg)                      # the push in shape n at the Gauss points
+        g_t = amp * net_t * np.exp(1j * n * th_t)
         if n == 0:
             x = _plan_mode0(A, b, g_g.real, g_t.real, h, rm, lim_prog, t)
         else:
@@ -568,7 +589,7 @@ class PlanFile:
         if not os.path.exists(base + '_meta.pkl'):
             t0 = time.time()
             p = plan_single(self.launch, nk=nk, h=h, pre=pre, post=post, **opts2)
-            p0 = plan_single(self.launch, nk=nk, h=h, pre=pre, post=post0, nmax=0, **opts2)
+            p0 = plan_single(self.launch, nk=nk, h=h, pre=pre, post=post0, **dict(opts2, nmax=0))
             for k in ('X', 'dX', 'ddX'):
                 np.save(base + '_%s.npy' % k, p[k])
             meta = {k: p[k] for k in ('lam', 'coef', 'stat0', 'stat1', 't', 'f', 'th', 'v')}
@@ -586,6 +607,7 @@ class PlanFile:
         self.ddX = np.load(base + '_ddX.npy', mmap_mode='r')
         self.h = h
         self.nmax = self.X.shape[1] - 1
+        self.npad = nk // 2 - self.nmax          # shapes above nmax are not planned (they are left at zero)
 
     def eval(self, tau):
         """X, dX, ddX of every shape at the time tau (s after the start of the launch)."""
@@ -632,6 +654,9 @@ class PlanFile:
             X[0] = h00 * self.X0[k] + h10 * h * self.dX0[k] + h01 * self.X0[k + 1] + h11 * h * self.dX0[k + 1]
             dX[0] = h00 * self.dX0[k] + h10 * h * self.ddX0[k] + h01 * self.dX0[k + 1] + h11 * h * self.ddX0[k + 1]
             ddX[0] = (1 - s) * self.ddX0[k] + s * self.ddX0[k + 1]
+        if self.npad > 0:
+            z = np.zeros(self.npad, dtype=complex)
+            return np.concatenate([X, z]), np.concatenate([dX, z]), np.concatenate([ddX, z])
         return X, dX, ddX
 
 
@@ -802,7 +827,7 @@ def held34(**kw):
     par = r33.held33()
     par['lines'] = dict(k=1.0, modes=20, c_ride=100.0, u_ride=7928.0, stations=48, tl=12 * 3600.0, follow=True, delay=0.0, adv=7928.0, c0=30.0, spread=185e3)
     par.update(ref='plan', launches=[], loads=[], settle=0.0, ramp=0.0, rec=20.0, rec_settle=600.0, foot=185e3,
-               plan=dict(), zone=None, t_after=6 * 3600.0, snaps=(), start=None, save_state=None)
+               plan=dict(), zone=None, ease=None, t_after=6 * 3600.0, snaps=(), start=None, save_state=None)
     for key in ('law', 'lines', 'lim', 'plan'):
         if key in kw:
             v = kw.pop(key)
@@ -837,7 +862,7 @@ def launch_and_plan(ld, par, nk):
     late = d.pop('late', 0.0)
     la = LAUNCHES[kind](**d)
     kw = {k: v for k, v in d.items() if k not in ('t0', 'ang0')}
-    return la, _plan(kind, kw, par, nk, zone=par.get('zone'), foot=par.get('foot')), know, late
+    return la, _plan(kind, kw, par, nk, zone=par.get('zone'), ease=par.get('ease'), foot=par.get('foot')), know, late
 
 
 def stand_and_plan(ld, par, nk):
@@ -902,6 +927,7 @@ class Director:
             j = int(np.argmax(w))
             self.fixed_near[(j + np.arange(-self.near_w, self.near_w + 1)) % nk] = True
         self.t_cache = None
+        self.load_frac = None
         self.frac = 1.0
         self.zone = par.get('zone')
         self.j_arr = np.arange(nk)
@@ -939,12 +965,13 @@ class Director:
             f, th, v = float(f[0]) * frac, float(th[0]), float(v[0])
             x = th / (2 * math.pi) * nk - 0.5
             j = int(math.floor(x))
-            w, wz = self.modal.spread(th, self.zone if f > 0 else None)
+            fz = float(la.zone_pull(t, self.par.get('ease'))[0]) if self.zone is not None else 0.0
+            w, wz = self.modal.spread(th, self.zone if fz > 0 else None)
             f_out += f * w
             near[(j + np.arange(-self.near_w, self.near_w + 2)) % nk] = True
             self.sled.append((f, th, v))
             if wz is not None:
-                f_zone -= f * wz
+                f_zone -= fz * wz
             if self.mode == 'plan':
                 a, b, c = L_['plan'].eval(t + L_['late'] - la.t0)
                 k = L_['know'] * frac
@@ -958,9 +985,21 @@ class Director:
                 X += a * L_['rot']
                 dX += b * L_['rot']
                 ddX += c * L_['rot']
+        if self.stands:
+            fr = tuple(float(S_['la'].fraction(t)[0]) for S_ in self.stands)
+            if fr != self.load_frac:
+                m = np.zeros(nk)
+                for f_, S_ in zip(fr, self.stands):
+                    m += f_ * S_['la'].kg * S_['w']
+                r.set_load(m)
+                self.load_frac = fr
+        seen = {}
         for S_ in self.stands:
             if self.mode == 'plan' or self.par.get('stand_plan', True):
-                a, b, c = S_['plan'].eval(t - S_['la'].t0)
+                key = (id(S_['plan']), S_['la'].t0)
+                if key not in seen:                    # loads of the same kind that came on together share one plan
+                    seen[key] = S_['plan'].eval(t - S_['la'].t0)
+                a, b, c = seen[key]
             else:
                 a = S_['plan'].stat1 * float(S_['la'].fraction(t)[0])
                 b = c = 0.0 * a
@@ -1092,7 +1131,6 @@ def launch_case(par):
             else:
                 rg.set_load(m)
         state['frac'] = fr
-    apply_loads(rg.t)
     rg._acc()
     e0, l0 = rg.energy() - rg.work_bearing - rg.work_outside - rg.work_mass, rg.ang_momentum()
     t_last_launch = max([L_['la'].t0 + L_['la'].t_done for L_ in di.launches], default=t_settle)
@@ -1118,8 +1156,6 @@ def launch_case(par):
             with open(os.path.join(LOGS, par['save_state']), 'wb') as f:
                 pickle.dump(get_state(rg, law, lines), f)
             saved = True
-        apply_loads(0.5 * (rg.t + t1))
-        rg._acc()
         di.reset_max()
         lim_max = 0.0
         nsub = max(1, int(round((t1 - rg.t) / min(step, 10.0))))
@@ -1930,6 +1966,86 @@ def part_d2(quick=False):
     log.close()
 
 
+def part_ease(quick=False):
+    """The release eased by lines: the zone's lines take up the spacecraft's pull at the release and ease it off."""
+    log = Log('partEASE_release_eased_by_lines.txt')
+    snaps = launch_snaps()
+    te = T0 + heavy().t_stop + 3600.0
+    cases = [
+        ('lines in a zone of 1,000 km take up the spacecraft\'s 618 MN over the last 10 min and let go at the release', held34(launches=[HV], zone=1000e3, ease=600.0, t_end=te, snaps=snaps)),
+        ('the same, over the last 2 min', held34(launches=[HV], zone=1000e3, ease=120.0, t_end=te, snaps=snaps)),
+        ('the same, over the last 30 min', held34(launches=[HV], zone=1000e3, ease=1800.0, t_end=te, snaps=snaps)),
+    ]
+    if quick:
+        cases = cases[:1]
+        for _, par in cases:
+            par['t_end'] = 1200.0
+    log('The release eased by lines (SIM): Part A item 2, but over the last minutes before the release lines in a zone that travels with the sled take up, bit by bit,')
+    log('a downward pull equal to the spacecraft\'s share of the sled\'s pull (618 MN at the end), and let go at the moment of release. The pull the ring feels has then')
+    log('already come down to the empty sled\'s when the spacecraft leaves, and the release is no step for the ring. Lines can only pull down, so they cannot fill in afterward.')
+    res = run_cases(log, cases, 'partEASE_results.pkl', profile=False)
+    tr = T0 + heavy().t_rel
+    log('Largest gap error away from the sled (mm): up to 10 min before the release | from 10 min before to 10 min after | 10 to 60 min after; line stations MN; LIMs N/m')
+    for (name, _), r in zip(cases, res):
+        t_ = r['t']
+        a = [1e3 * r['gap_far'][(t_ > x) & (t_ <= y)].max() for x, y in ((T0, tr - 600), (tr - 600, tr + 600), (tr + 600, tr + 3600))]
+        m = (t_ > tr - 600) & (t_ <= tr + 3600)
+        log('   %-95s %7.2f | %7.2f | %7.2f ; %.3f ; %.3f' % (name[:95], a[0], a[1], a[2], r['fl'][m].max() / 1e6, r['lim'][m].max()))
+    log.close()
+
+
+def part_b3b(quick=False):
+    """The join of the two models: round 33's sled pass with the casing's share in the predicted path."""
+    log = Log('partB3b_pass_with_the_casing_in_the_prediction.txt')
+    speeds = (30e3,) if quick else (1e3, 10e3, 20e3, 30e3)
+    jobs, names = [], []
+    for V in speeds:
+        m_eff = M_CABLE + M_CASING * (V / (V + V_REL)) ** 2
+        jobs.append(dict(V=V, t_after=10.0))
+        names.append('%g km/s, predicted path of the cable alone (round 33)' % (V / 1e3))
+        jobs.append(dict(V=V, t_after=10.0, shadow_mass=m_eff))
+        names.append('%g km/s, predicted path with the casing\'s share (S1: %.0f kg/m in place of %.0f)' % (V / 1e3, m_eff, M_CABLE))
+    t0 = time.time()
+    res = pmap(r33.sled_case, jobs)
+    save('partB3b_results.pkl', list(zip(names, res)))
+    log('The join of the two models (SIM, the fine straight stretch of round 33 Part D). Round 33 took as the law\'s reference the path of a cable alone under the commanded pull,')
+    log('and lost the gap behind the sled where the cable and casing had moved by a meter or two. By S1 the casing that the cable takes along adds m_k V^2 to m_c U^2,')
+    log('so the path is that of a cable of m_c + m_k (V / U)^2 for each meter. The same pass with that one change. %.0f min of computing.' % ((time.time() - t0) / 60))
+    log('')
+    log('%-86s %12s %12s %12s %12s %12s' % ('', 'off plan at', 'anywhere,', 'anywhere,', 'anywhere,', 'casing'))
+    log('%-86s %12s %12s %12s %12s %12s' % ('', 'the craft', 'sled on the', '1 s after', '10 s after', 'moves'))
+    log('%-86s %12s %12s %12s %12s %12s' % ('', 'mm', 'stretch mm', 'mm', 'mm', 'mm'))
+    for nm, r in zip(names, res):
+        tt, tp = r['t'], r['t_pass']
+        i1 = min(int(np.searchsorted(tt, tp + 1.0)), tt.size - 1)
+        i10 = min(int(np.searchsorted(tt, tp + 10.0)), tt.size - 1)
+        sn = r['snap'].get('mid')
+        at = float('nan')
+        if sn is not None:
+            xr = sn['xk'] - sn['xc']
+            at = 1e3 * float(np.abs((sn['gap'] - sn['plan'])[np.abs(xr) <= r['zone'] / 2]).max())
+        log('%-86s %12.3f %12.3f %12.3f %12.3f %12.1f' % (nm, at, 1e3 * r['goff'][tt <= tp].max(), 1e3 * r['goff'][i1], 1e3 * r['goff'][i10], 1e3 * r['peak']['yk']))
+    log.close()
+
+
+def part_chk2(quick=False):
+    """One more check of the mesh: the launch on a ring of 2,880 masses, up to 20 min after the release."""
+    log = Log('partCHK2_finer_ring.txt')
+    te = T0 + heavy().t_rel + 1200.0
+    cases = [('2,880 masses (15 km), the same push of 185 km', held34(launches=[HV], n=2880, plan=dict(nmax=500), t_end=te if not quick else 600.0, snaps=launch_snaps()))]
+    log('Check of the mesh (SIM): Part A item 2 on a ring of 2,880 masses, up to 20 min after the release. The plan carries the shapes of up to 500 waves.')
+    res = run_cases(log, cases, 'partCHK2_results.pkl', profile=False)
+    tr = T0 + heavy().t_rel
+    for (name, _), r in zip(cases, res):
+        t_ = r['t']
+        a = []
+        for x, y in ((T0, tr - 600), (tr - 600, tr + 600), (tr + 600, tr + 1200)):
+            m = (t_ > x) & (t_ <= y)
+            a.append('%7.2f' % (1e3 * r['gap_far'][m].max()) if m.any() else '      -')
+        log('   %s: largest gap error away from the sled (mm) up to 10 min before the release %s | from 10 min before to 10 min after %s | 10 to 20 min after %s' % (name, a[0], a[1], a[2]))
+    log.close()
+
+
 def part_chk(quick=False):
     """Checks of the ring model: the step, the number of masses, the push at a point, the brake on the mean radius."""
     log = Log('partCHK_checks.txt')
@@ -1939,13 +2055,31 @@ def part_chk(quick=False):
         ('step 0.05 s', held34(launches=[HV], dt=0.05, t_end=te, snaps=snaps)),
         ('1,440 masses (31 km), the same push of 185 km', held34(launches=[HV], n=1440, t_end=te, snaps=snaps)),
         ('the push at one point (shared by the two casing masses beside the sled), the stations\' pulls each on one casing mass', held34(launches=[HV], foot=None, lines=dict(spread=0.0), t_end=te, snaps=snaps)),
-        ('brake on the mean radius 100 N s/m2', held34(launches=[HV], lines=dict(c0=100.0), t_end=te + 7200.0, snaps=snaps)),
+        ('the LIMs\' hold along the ring allowed 5 N/m in place of 1.605 N/m', held34(launches=[HV], lim=dict(cap=5.0), t_end=te, snaps=snaps)),
+        ('the bearing\'s law twice as stiff in the ring model (6e4 N/m2), step 0.04 s', held34(launches=[HV], law=dict(k=6e4), dt=0.04, t_end=te, snaps=snaps)),
     ]
     if quick:
         for _, par in cases:
             par['t_end'] = T0 + 1500.0
-    log('Checks (SIM): Part A item 2 again with one thing changed each time, up to 20 min after the release (the last one 2 h longer).')
-    run_cases(log, cases, 'partCHK_results.pkl', profile=False)
+    log('Checks (SIM): Part A item 2 again with one thing changed each time, up to 20 min after the release.')
+    if os.path.exists(os.path.join(LOGS, 'partCHK_results.pkl')) and 'report' in sys.argv[2:]:
+        res = [r for _, r in load('partCHK_results.pkl')]
+        log('(from the saved results)')
+        log('')
+        for (name, _), r in zip(cases, res):
+            report34(log, name, r, profile=False)
+            log('')
+    else:
+        res = run_cases(log, cases, 'partCHK_results.pkl', profile=False)
+    tr = T0 + heavy().t_rel
+    log('Largest gap error away from the sled (mm): up to 10 min before the release | from 10 min before to 10 min after | 10 to 20 min after; and the LIMs\' largest force, N/m')
+    for (name, _), r in zip(cases, res):
+        t_ = r['t']
+        a = []
+        for x, y in ((T0, tr - 600), (tr - 600, tr + 600), (tr + 600, tr + 1200)):
+            m = (t_ > x) & (t_ <= y)
+            a.append('%7.2f' % (1e3 * r['gap_far'][m].max()) if m.any() else '   lost')
+        log('   %-100s %s | %s | %s ; %.3f' % (name[:100], a[0], a[1], a[2], r['lim'].max()))
     log.close()
 
 
@@ -2034,7 +2168,7 @@ def part_b3(quick=False):
 
 
 PARTS = {'A': part_a, 'A45': part_a45, 'L': part_l, 'B1': part_b1, 'B2': part_b2, 'B3': part_b3, 'C1': part_c1, 'C3': part_c3, 'C4': part_c4,
-         'D1': part_d1, 'D2': part_d2, 'E': part_e, 'F': part_f, 'CHK': part_chk}
+         'D1': part_d1, 'D2': part_d2, 'E': part_e, 'F': part_f, 'CHK': part_chk, 'CHK2': part_chk2, 'EASE': part_ease, 'B3b': part_b3b}
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else ''

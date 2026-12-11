@@ -72,8 +72,8 @@ def fig_a():
     for a in ax[0, :2]:
         a.axhline(15, color='k', lw=1, ls=':')
     ax[0, 2].axhline(11.3, color='k', lw=1, ls=':')
-    ax[0, 0].set_title('gap error more than 370 km from the sled, mm')
-    ax[0, 1].set_title('gap error within 370 km of the sled (coarse ring), mm')
+    ax[0, 0].set_title('gap error more than 620 km from the sled, mm')
+    ax[0, 1].set_title('gap error within 620 km of the sled (coarse ring), mm')
     ax[0, 2].set_title('largest change of pull at a line station, MN')
     ax[1, 0].set_title('mean radius of the casing, m from the design circle')
     ax[1, 1].set_title('the long shapes of the casing, m')
