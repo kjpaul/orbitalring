@@ -425,7 +425,7 @@ def sled_case(par):
     zone = max(par.get('zone_time', 0.075) * V, CRAFT_LEN)
     edge = max(25.0, par.get('rise', 0.010) * V)       # coils of 25 m, current rise 10 ms
     x_start = x_from + fade + zone                     # where the spacecraft's middle is at t = 0
-    t_pass = (x_start - (x_to - fade - zone)) / V      # when the spacecraft has left the stretch
+    t_pass = (x_start - (x_to - fade - zone)) / V + par.get('t_wait', 0.0)      # when the spacecraft has left the stretch
     ahead = par.get('ahead', True)
     plan_on = par.get('plan', True)
     xk = st.xk
@@ -433,6 +433,19 @@ def sled_case(par):
     plan = np.zeros((2, st.nk))
     state = dict(t=0.0, a=np.zeros(st.nk))
     sub = (np.arange(16) + 0.5) / 16 - 0.5
+    # round 34: a load that stands on the casing while the sled passes (dict F, a, mass, x, t_ramp), and a
+    # wait before the sled starts, so that the standing load has settled. Without them nothing changes.
+    stand = par.get('stand')
+    t_wait = par.get('t_wait', 0.0)
+    stand_ff = np.zeros(st.nk)
+    fac = np.zeros(st.nk, dtype=bool)
+    if stand:
+        w_s = node_share(st.xk, st.dk, stand['x'], stand['a'])
+        st.mk_line = st.mk_line + stand.get('mass', 0.0) * w_s / st.dk
+        st.loads.append((w_s, lambda t: stand['F'] * smoothstep(t / stand.get('t_ramp', 5.0)), w_s / st.dk))
+        stand_ff = stand['F'] * w_s / st.dk
+        fac = np.abs(st.xk - stand['x']) <= max(stand['a'], 500.0)
+    gfac = []
     sweep = V * dt                                     # the sled's travel in one step
 
     def boxavg(func):
@@ -460,7 +473,7 @@ def sled_case(par):
     state['ref'] = np.zeros(st.nk)
 
     def mover(s, t):
-        xc = x_start - V * t                           # middle of the spacecraft
+        xc = x_start - V * max(t - t_wait, 0.0)        # middle of the spacecraft
         rear = xc + CRAFT_LEN / 2
         # the push: spacecraft on its 124 m, the sled's own mass over 10 km ahead of the rear (toward falling x)
         own = boxavg(lambda x: q_sled * SLED_LEN * swept_box(x, rear - SLED_LEN / 2, SLED_LEN))
@@ -479,7 +492,7 @@ def sled_case(par):
                 plan[0] += dt_ * plan[1] + 0.5 * dt_ * dt_ * state['a']
                 plan[1] += 0.5 * dt_ * (state['a'] + a_new)
             state['a'] = a_new
-        state['cmd'] = cmd
+        state['cmd'] = cmd + stand_ff * smoothstep(t / stand.get('t_ramp', 5.0)) if stand else cmd
         if shadow is not None and dt_ > 0:
             shadow.step(dt_)
             xs_, ys_ = shadow.profile()
@@ -533,13 +546,17 @@ def sled_case(par):
         gmax.append(float(g.max()))
         gplan.append(float(off.max()))
         ykmax.append(float(np.abs(s.yk[inner]).max()))
+        if stand:
+            gfac.append(float(np.abs((s.gap - plan[0])[fac]).max()))
         if marks and s.t >= marks[0] - 0.05:
             marks.pop(0)
             account.append(parts(s))
-        tm = x_start - V * s.t
+        tm = x_start - V * max(s.t - t_wait, 0.0)
         if 'mid' not in snap and tm <= 0.5 * (x_from + x_to):
             snap['mid'] = dict(t=s.t, xk=xk.copy(), gap=s.gap.copy(), yk=s.yk.copy(), plan=plan[0].copy(), ff=s.ff.copy(), fb=law.f_feedback.copy(), xc=tm)
     account.append(parts(st))
+    if t_wait > 0:
+        st.run(t_wait, dt, rec_every=0.25, rec=rec)
     st.run(t_pass, dt, rec_every=par.get('rec', 0.004 if V >= 5e3 else 0.02), rec=rec)
     account.append(parts(st))
     if t_after > 0:
@@ -549,7 +566,8 @@ def sled_case(par):
     return dict(par=par, V=V, v_space=v_space, acc=acc, f_craft=f_craft, q_sled=q_sled, zone=zone, edge=edge, t_pass=t_pass,
                 peak=peak, account=account, t=np.array(ts), gmax=np.array(gmax), goff=np.array(gplan), ykmax=np.array(ykmax), snap=snap,
                 strain_swing=float(dten.max() / ea), swing_energy=float(np.sum(0.5 * (dten / 2) ** 2 / ea * st.d)),
-                plan_end=float(np.abs(plan[0]).max()), plan_peak=None, n_inner=int(inner.sum()))
+                plan_end=float(np.abs(plan[0]).max()), plan_peak=None, n_inner=int(inner.sum()), gfac=np.array(gfac), t_wait=t_wait,
+                final=dict(xk=xk.copy(), gap=st.gap.copy(), yk=st.yk.copy(), plan=plan[0].copy(), vyk=st.vyk.copy(), vy_cable=st.vy_cable_at.copy()))
 
 
 PARTS_D_SPEEDS = (1e3, 5e3, 10e3, 20e3, 30e3)
