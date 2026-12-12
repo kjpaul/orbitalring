@@ -190,8 +190,9 @@ class FollowFine35(FollowFine):
 
 
 BANDS = (('at the spacecraft', None), ('along the sled', None), ('0 to 10 km behind', (0.0, 10e3)), ('10 to 30 km behind', (10e3, 30e3)),
-         ('30 to 60 km behind', (30e3, 60e3)), ('60 to 100 km behind', (60e3, 100e3)), ('over 100 km behind', (100e3, 1e9)),
-         ('ahead of the sled', None))
+         ('30 to 60 km behind', (30e3, 60e3)), ('60 to 100 km behind', (60e3, 100e3)), ('100 to 250 km behind', (100e3, 250e3)),
+         ('250 to 600 km behind', (250e3, 600e3)), ('ahead of the sled', None))
+BAND_HEADS = ('craft', 'sled', '0-10', '10-30', '30-60', '60-100', '100-250', '250-600', 'ahead')
 
 
 def pass_case(par):
@@ -202,7 +203,9 @@ def pass_case(par):
 
     par: V; span (m, 130e3); d (m, 20); x0 (m from the far end of the stretch where the
     spacecraft starts, 25e3); know (the plan's idea of the sled's and spacecraft's mass,
-    1.0 = exact); late (s: the sled is this late against the plan); plan ('pair': this
+    1.0 = exact); late (s: the sled is this late against the plan); zone_follows (the
+    tracks' commanded zone goes with the sled as it really is, and only the reference is
+    late); plan ('pair': this
     round; 'cable': round 33's idea of the path, a cable alone, and its support);
     t_max (s); track (dict, Part A item 4: the track's own periods)."""
     V = par['V']
@@ -221,6 +224,7 @@ def pass_case(par):
     kind = par.get('plan', 'pair')
     plan = SledShape(V, smear=smear, scale=par.get('know', 1.0), mk=(M_CASING if kind == 'pair' else 0.0))   # what the controllers were told
     late = par.get('late', 0.0)
+    zone_follows = par.get('zone_follows', False)
     margin = 3 * lawp['lf']
     x_start = span - par.get('x0', 25e3)
     x_stop = c0 + margin + SLED_LEN + 1e3
@@ -252,18 +256,19 @@ def pass_case(par):
         xc_r = x_start - V * (t - late)                # where it is
         xr_p, xr_r = xk - xc_p, xk - xc_r
         q = real.at('Q', xr_r)
-        cmd = plan.at('C', xr_p)
+        xr_z = xr_r if zone_follows else xr_p
+        cmd = plan.at('C', xr_z)
         s.yref = plan.at('Y', xr_p)
         law.ref_rate = V * plan.at('dY', xr_p)
         dt_ = t - state['t']
-        a_new = (cmd - plan.at('Q', xr_p)) / M_CASING
+        a_new = (cmd - plan.at('Q', xr_z)) / M_CASING
         if dt_ > 0:
             gp[0] += dt_ * gp[1] + 0.5 * dt_ * dt_ * state['a']
             gp[1] += 0.5 * dt_ * (state['a'] + a_new)
         state['a'] = a_new
         state['t'] = t
         state['xc'] = xc_r
-        ff = cmd * share
+        ff = cmd - (1.0 - share) * plan.at('C', xr_p)
         if tr is not None:
             if 'coil' in tr:
                 ff = (np.bincount(tr['coil'], weights=ff, minlength=tr['ncoil']) / np.maximum(tr['cnt'], 1))[tr['coil']]
@@ -277,18 +282,20 @@ def pass_case(par):
     # moment the zone came onto the casing at its far end (so that it does not drift afterward)
     n_pre = int(math.ceil((c1 - x_start + plan.zone / 2 + plan.edge + CRAFT_LEN + 200.0) / sweep))
     for j in range(n_pre, -1, -1):
-        xr_ = xk - (x_start + V * j * dt)
+        xr_ = xk - (x_start + V * j * dt + (V * late if zone_follows else 0.0))
         a_new = (plan.at('C', xr_) - plan.at('Q', xr_)) / M_CASING
         if j < n_pre:
             gp[0] += dt * gp[1] + 0.5 * dt * dt * state['a']
             gp[1] += 0.5 * dt * (state['a'] + a_new)
         state['a'] = a_new
-    st.yk = plan.at('Y', xr0) + gp[0]
-    st.vyk = V * plan.at('dY', xr0) + gp[1]
+    # (the pair starts on the path that the real sled makes; where the plan is wrong, the law finds that out)
+    x_real = x_start + V * late
+    st.yk = real.at('Y', xk - x_real) + gp[0]
+    st.vyk = V * real.at('dY', xk - x_real) + gp[1]
     xm = st.x % st.ltot
     fade = 1.0 - np.clip((xm - span) / 2e3, 0.0, 1.0)                  # in the guide the cable is brought back to the axis
-    st.y = plan.at('Y', xm - x_start) * fade
-    st.vy = (V + V_REL) * plan.at('dY', xm - x_start) * fade
+    st.y = real.at('Y', xm - x_real) * fade
+    st.vy = (V + V_REL) * real.at('dY', xm - x_real) * fade
     law.plan = gp
     st.moving.append(mover)
     st._acc()
@@ -354,10 +361,15 @@ def part_a1(quick=False):
         for V in (10e3, 30e3):
             cases.append(('%2.0f km/s, 250 km stretch, the pair\'s plan' % (V / 1e3), dict(V=V, span=250e3)))
             cases.append(('%2.0f km/s, 250 km stretch, started 100 km from its far end' % (V / 1e3), dict(V=V, span=250e3, x0=100e3)))
+        cases.append(('30 km/s, 640 km stretch, the pair\'s plan', dict(V=30e3, span=640e3)))
+        cases.append(('30 km/s, 640 km stretch, bearing 3e6 N/m2', dict(V=30e3, span=640e3, law=dict(k=3e6))))
+        cases.append(('30 km/s, 130 km stretch, bearing 3e7 N/m2, step 0.4 ms', dict(V=30e3, law=dict(k=3e7), dt=0.4e-3)))
+        cases.append(('30 km/s, 130 km stretch, step 0.4 ms', dict(V=30e3, dt=0.4e-3)))
+        cases.append(('30 km/s, 130 km stretch, 10 m masses', dict(V=30e3, d=10.0)))
     res = pmap(pass_case, [c[1] for c in cases])
     save('partA1_results.pkl', [(c[0], r) for c, r in zip(cases, res)])
     log('Largest gap error off the plan during the pass (mm), by place. "Behind" is counted from the end of the commanded zone.')
-    log('  %-78s %s' % ('', ' '.join('%9s' % s for s in ('craft', 'sled', '0-10', '10-30', '30-60', '60-100', '>100', 'ahead'))))
+    log('  %-78s %s' % ('', ' '.join('%9s' % s for s in BAND_HEADS)))
     for (name, _), r in zip(cases, res):
         log('  %-78s %s' % (name, _band_row(r)))
     log('')
@@ -370,6 +382,42 @@ def part_a1(quick=False):
     log('')
     log('(the pass lasts %s s; computing %s s)' % (', '.join('%.1f' % r['t_end'] for r in res), ', '.join('%.0f' % r['wall'] for r in res)))
     log.close()
+
+def part_cf(quick=False):
+    """Part C at the sled: the fine model with a plan that is wrong."""
+    log = Log('partCf_wrong_plan_fine_model.txt')
+    log('Part C, at the sled (SIM): the pass of Part A item 1 on a stretch of 640 km with a plan that is wrong and is not corrected. The pair starts on the path that')
+    log('the real sled makes. "Heavier": the sled and the spacecraft weigh more than the plan says. "Reference late": the tracks under the sled are commanded from')
+    log('where the sled is (Section 7.7), and the reference of the law is read from a plan that has the sled further on by V x (the time). "All late": the tracks\'')
+    log('commanded zone is late as well.')
+    log('')
+    cases = [('30 km/s, plan exact', dict(V=30e3, span=640e3))]
+    for m_ in ((1.01,) if quick else (1.001, 1.01, 1.05)):
+        cases.append(('30 km/s, %g%% heavier than planned' % (100 * (m_ - 1)), dict(V=30e3, span=640e3, mass=m_)))
+    if not quick:
+        for dl in (0.01, 0.1, 1.0):
+            cases.append(('30 km/s, reference %g s late' % dl, dict(V=30e3, span=640e3, late=-dl, zone_follows=True)))
+        for dl in (0.0002, 0.001, 0.003, 0.01):
+            cases.append(('30 km/s, all %g ms late' % (1e3 * dl), dict(V=30e3, late=-dl)))
+        cases.append(('10 km/s, 1% heavier than planned', dict(V=10e3, span=640e3, mass=1.01, t_max=25.0)))
+        cases.append(('10 km/s, reference 0.1 s late', dict(V=10e3, span=640e3, late=-0.1, zone_follows=True, t_max=25.0)))
+    res = pmap(pass_case, [c[1] for c in cases])
+    save('partCf_results.pkl', [(c[0], r) for c, r in zip(cases, res)])
+    log('Largest gap error off the plan (mm), by place:')
+    log('  %-44s %s' % ('', ' '.join('%9s' % s for s in BAND_HEADS)))
+    for (name, _), r in zip(cases, res):
+        log('  %-44s %s' % (name, _band_row(r)))
+    log('')
+    q = corner_of(30e3)
+    log('FORMULA T1: a reference that is wrong by e shows as e / 3 in the gap. A sled that is heavier by the share s turns the path more by s x %.2f microradians' % (1e6 * q))
+    log('(30 km/s), so the reference is wrong by s x %.2f mm for each km behind the sled, and the gap by a third of it: %.3f mm for each km and each percent.' % (1e3 * q * 1e3, 1e3 * q * 1e3 * 0.01 / 3))
+    log('A reference that is late by t has its corner V t further on, so it is wrong by q V t = %.0f mm for each second all along the path behind the sled: gap %.0f mm for each second.' % (1e3 * q * 30e3, 1e3 * q * 30e3 / 3))
+    log.close()
+
+
+def corner_of(V):
+    return abs(SledShape(V).corner)
+
 
 # =====================================================================================
 # Part G: lines that take the outward pull to the ground (FORMULA, derivations T5 to T7)
@@ -536,6 +584,22 @@ def part_g1():
     for zl in (100e3, 400e3, 1000e3):
         log('   zone %5.0f km: %7.1f N/m, dip %.3f m, tapered line %7.1f kg/m (round 34, even line without weight: %7.1f kg/m)' % (zl / 1e3, hv['F'] / zl, hv['F'] * zl / (8 * hv['D']), hv['F'] / zl * KG, hv['F'] / zl * RHO_CNT * L_LINE / SIGMA_LINE))
     log('   the reel at the top of a line that swings through the whole 12.5 GPa at its ground end: %.1f km of line for the slow line' % (slow['reel'] / 1e3))
+    log('')
+    log('Item 5. Down against up, by the same rule (T5): a load or a pull of 39.6 MN (one spacecraft\'s weight) at one place, standing or moving over the casing.')
+    log('   %-34s %10s %10s %12s %10s %10s %10s' % ('', 'D', 'corner', 'zone for', 'pull', 'line', 'pull lasts'))
+    log('   %-34s %10s %10s %12s %10s %10s %10s' % ('', '1e13 N', 'urad', '1 m, km', 'N/m', 'kg/m', 's'))
+    F1 = 39.6e6
+    for V in (0.0, 5e3, 10e3, 20e3, 30e3):
+        D = stiff(V)
+        Z = min(8 * D / F1, CIRC)
+        log('   %-34s %10.3f %10.3f %12.0f %10.2f %10.3f %10s' % ('standing' if V == 0 else 'moving at %.0f km/s over the casing' % (V / 1e3), D / 1e13, 1e6 * F1 / D, Z / 1e3, F1 / Z, F1 / Z * KG,
+                                                                 'always' if V == 0 else '%.0f' % (Z / V)))
+    log('   (a load that presses down can be met by lines only by easing a pull that the lines had before: the line in the table is then line that stands pulling.')
+    log('    A pull outward can be met by lines that stand slack and pull when the sled comes.)')
+    log('   The heaviest launch\'s pull is %.0f times one spacecraft\'s weight, and the line needed goes with the square of the pull over D:' % (hv['F'] / F1))
+    log('   %.0f^2 x (%.3f / %.3f) = %.0f times the standing spacecraft\'s %.2f kg/m.' % (hv['F'] / F1, stiff(0.0) / 1e13, hv['D'] / 1e13, (hv['F'] / F1) ** 2 * stiff(0.0) / hv['D'], F1 / min(8 * stiff(0.0) / F1, CIRC) * KG))
+    log('   One trolley line of the book (15 mm at the ring) swings %.3f MN. Lines for each launch class, within 1 m: one such line every %s km.'
+        % (k15 / 1e6, ', '.join('%.1f' % (k15 / o['per_m'] / 1e3) for o in out)))
     save('partG1_results.pkl', dict(rows=rows, classes=out, kg=KG, k15=k15))
     log.close()
 
@@ -879,10 +943,17 @@ class WithDelta:
         return X, dX, ddX
 
 
+TEST_N = os.environ.get('R35_N')                 # for a trial of the tool on a coarse ring: every ring run takes this many masses
+SFX = ('_n' + TEST_N) if TEST_N else ''
+
+
 def held35(**kw):
     """Round 34's arrangement (held34) with a release on the plan's grid."""
     par = r34.held34(**kw)
     par.setdefault('grid_release', True)
+    if TEST_N:
+        par['n'] = int(TEST_N)
+        par['plan'] = {k: v for k, v in par.get('plan', {}).items() if k != 'nmax'}
     return par
 
 
@@ -952,7 +1023,7 @@ def ring_case(par):
                 a = par['actual']
                 step = a.get('release_at', a.get('lost_at'))
                 t_from = step if step is not None else (-old0.lead if a.get('heavier', 1.0) != 1.0 else 0.0)
-                d = delta_plan(old0, new0, par['know_at'], t_from, t_grid=(step if step is not None else 0.0), nk=nk, foot=par.get('foot'),
+                d = delta_plan(old0, new0, par['know_at'], t_from, t_grid=(step if step is not None else old0.t_rel), nk=nk, foot=par.get('foot'),
                                c0=(par['lines'] or {}).get('c0', 30.0), lim=dict(k=lim['k'], c=lim['c']) if lim else None,
                                nmax=par.get('plan', {}).get('nmax'), t_calm=par.get('t_calm', 300.0))
                 L_['plan'] = WithDelta(L_['plan'], d)
@@ -994,20 +1065,21 @@ def ring_case(par):
     ok = True
     prog_next, wall0 = rg.t + 1800.0, time.time()
     while rg.t < t_end - 0.5 * dt:
+        # (every time is counted in whole steps: a mark that falls inside a step belongs to the step's end)
         step = par['rec']
         for a_, b_, r_ in windows:
-            if a_ - 1e-6 <= rg.t < b_ - 1e-6:
+            if a_ - 0.5 * dt <= rg.t < b_ - 0.5 * dt:
                 step = r_
         t1 = min(rg.t + step, t_end)
         for a_, b_, r_ in windows:
-            if rg.t < a_ - 1e-6 < t1:
+            if rg.t < a_ - 0.5 * dt < t1:
                 t1 = a_
-        if saves and rg.t >= saves[0][0] - 1e-6:
+        if saves and rg.t >= saves[0][0] - 0.5 * dt:
             with open(os.path.join(LOGS, saves.pop(0)[1]), 'wb') as f:
                 pickle.dump(r34.get_state(rg, law, lines), f)
-        if saves and rg.t < saves[0][0] - 1e-6 < t1:
+        if saves and rg.t < saves[0][0] - 0.5 * dt < t1:
             t1 = saves[0][0]
-        t1 = dt * round(t1 / dt)
+        t1 = max(dt * round(t1 / dt), dt * (round(rg.t / dt) + 1))
         di.reset_max()
         lim_max = 0.0
         nsub = max(1, int(round((t1 - rg.t) / min(step, 10.0))))
@@ -1604,12 +1676,12 @@ def part_d0(quick=False):
     log = Log('partD0_states.txt')
     la = _plan_la(heavy_kw())
     tu = [event_time(la, v) for v in D_SPEEDS]
-    saves = [(T0 + t_ - 1000.0, 'state_v%d.pkl' % round(v / 1e3)) for t_, v in zip(tu, D_SPEEDS)]
+    saves = [(T0 + t_ - 1000.0, 'state_v%d%s.pkl' % (round(v / 1e3), SFX)) for t_, v in zip(tu, D_SPEEDS)]
     te = T0 + tu[-1] - 990.0
     cases = [('planned launch, no zone', held35(launches=[heavy_kw()], saves=saves, t_end=te, rec=20.0))]
     if not quick:
         for z in (1000e3, 400e3):
-            cases.append(('planned launch, zone of %.0f km' % (z / 1e3), held35(launches=[heavy_kw()], zone=z, saves=[(T0 + tu[-1] - 1000.0, 'state_v29_z%d.pkl' % round(z / 1e3))], t_end=te, rec=20.0)))
+            cases.append(('planned launch, zone of %.0f km' % (z / 1e3), held35(launches=[heavy_kw()], zone=z, saves=[(T0 + tu[-1] - 1000.0, 'state_v29_z%d%s.pkl' % (round(z / 1e3), SFX))], t_end=te, rec=20.0)))
     log('Part D, the start (SIM): the planned heavy launch on the ring of 720 masses, kept at 1,000 s before each event.')
     log('events (s after the start of the launch): ' + ', '.join('%.0f km/s at %.3f s' % (v / 1e3, t_) for v, t_ in zip(D_SPEEDS, tu)))
     res = run_ring(log, cases, 'partD0_results.pkl')
@@ -1621,7 +1693,7 @@ def part_d0(quick=False):
 def _event_case(v, actual, know_at, t_after=1800.0, zone=None, **kw):
     la = _plan_la(heavy_kw())
     t_ev = actual.get('release_at', actual.get('lost_at'))
-    start = 'state_v%d%s.pkl' % (round(v / 1e3), '' if zone is None else '_z%d' % round(zone / 1e3))
+    start = 'state_v%d%s%s.pkl' % (round(v / 1e3), '' if zone is None else '_z%d' % round(zone / 1e3), SFX)
     return held35(launches=[heavy_kw()], actual=actual, know_at=know_at, start=start, zone=zone, t_end=T0 + t_ev + t_after, rec=10.0,
                   windows=[(T0 + t_ev - 60.0, T0 + t_ev + 300.0, 1.0)], gap_stop=3.0, **kw)
 
@@ -1906,7 +1978,159 @@ def part_f(quick=False):
     log.close()
 
 
-PARTS = {'A1': part_a1, 'G1': part_g1, 'B2': part_b2, 'B1': part_b1, 'D1f': part_d1f, 'D0': part_d0, 'D1': part_d1, 'D2': part_d2, 'D3': part_d3, 'C': part_c, 'B34': part_b34, 'G4': part_g4, 'E': part_e, 'F': part_f}
+# =====================================================================================
+# Part A item 4: the track's own periods (FORMULA T8, SIM)
+# =====================================================================================
+def in_step(V, p):
+    """A track that repeats every p meters, under a pattern that travels at V against the cable.
+    A part of the pattern of wavelength L_s, cut up by the track's period, acts on the cable as
+    a force of wavelength 1 / (1/p - 1/L_s) that travels with the cable at V L' / L_s. It is
+    in step with a wave of the cable (speed w over the casing, between v - c and v + c) when
+    L_s = p (V + w) / w. Returns the pattern's wavelengths and the cable waves' (m) for the
+    slowest and the fastest wave."""
+    c = math.sqrt(T_BOOK / M_CABLE)
+    out = []
+    for w in (V_REL - c, V_REL + c):
+        out.append((p * (V + w) / w, p * (V + w) / V, w))
+    return out
+
+
+def part_a4(quick=False):
+    """Part A item 4: does a sled that crosses the track's own periods in step with a wave in the cable matter?"""
+    log = Log('partA4_track_periods.txt')
+    log('Part A, item 4 (FORMULA T8, SIM): the track repeats every 25 m (a compensation coil) and every 500 m (a LIM site).')
+    log('')
+    log('FORMULA T8. The part of the sled\'s pattern that the track\'s period turns into a force in step with a wave of the cable:')
+    log('  %-10s %-8s %34s %34s' % ('sled', 'period', 'pattern wavelength (slow to fast wave)', 'the cable wave it feeds'))
+    for V in (10e3, 20e3, 30e3):
+        for p in (25.0, 500.0):
+            a, b = in_step(V, p)
+            sh = SledShape(V)
+            log('  %-10s %-8s %34s %34s   (commanded zone %.0f m with ends of %.0f m; spacecraft 124 m)'
+                % ('%.0f km/s' % (V / 1e3), '%.0f m' % p, '%.0f to %.0f m' % (b[0], a[0]), '%.0f to %.0f m' % (b[1], a[1]), sh.zone, sh.edge))
+    log('')
+    cases = [('30 km/s, even track', dict(V=30e3)),
+             ('30 km/s, 5 t more casing on 20 m every 500 m', dict(V=30e3, track=dict(site=500.0, site_len=20.0, site_mass=250.0))),
+             ('30 km/s, 20 t more on 20 m every 500 m', dict(V=30e3, track=dict(site=500.0, site_len=20.0, site_mass=1000.0))),
+             ('30 km/s, tracks give half the commanded support on 20 m every 500 m', dict(V=30e3, track=dict(site=500.0, site_len=20.0, site_gain=0.5))),
+             ('30 km/s, tracks give no support on 20 m every 500 m', dict(V=30e3, track=dict(site=500.0, site_len=20.0, site_gain=0.0))),
+             ('30 km/s, no support on 20 m and 20 t more, every 500 m', dict(V=30e3, track=dict(site=500.0, site_len=20.0, site_gain=0.0, site_mass=1000.0)))]
+    if not quick:
+        for V in (10e3, 20e3):
+            cases.append(('%.0f km/s, even track' % (V / 1e3), dict(V=V)))
+            cases.append(('%.0f km/s, no support on 20 m and 20 t more, every 500 m' % (V / 1e3), dict(V=V, track=dict(site=500.0, site_len=20.0, site_gain=0.0, site_mass=1000.0))))
+        cases += [('30 km/s, 5 m masses, even track', dict(V=30e3, d=5.0)),
+                  ('30 km/s, 5 m masses, support the same along each 25 m coil', dict(V=30e3, d=5.0, track=dict(coil=25.0))),
+                  ('30 km/s, 5 m masses, coils of 25 m and no support on 20 m every 500 m', dict(V=30e3, d=5.0, track=dict(coil=25.0, site=500.0, site_len=20.0, site_gain=0.0))),
+                  ('10 km/s, 5 m masses, even track', dict(V=10e3, d=5.0, t_max=4.0)),
+                  ('10 km/s, 5 m masses, support the same along each 25 m coil', dict(V=10e3, d=5.0, t_max=4.0, track=dict(coil=25.0)))]
+    else:
+        cases = cases[:2]
+    res = pmap(pass_case, [c[1] for c in cases])
+    save('partA4_results.pkl', [(c[0], r) for c, r in zip(cases, res)])
+    log('SIM: the pass of Part A item 1 with a track that is not the same everywhere. The plan knows nothing of it. Largest gap error off the plan, mm:')
+    log('  %-74s %s' % ('', ' '.join('%9s' % s for s in BAND_HEADS)))
+    for (name, _), r in zip(cases, res):
+        log('  %-74s %s   (law adds %.1f kN/m)' % (name[:74], _band_row(r), r['peak']['fb'] / 1e3))
+    log('')
+    log('(computing %s s)' % ', '.join('%.0f' % r['wall'] for r in res))
+    log.close()
+
+
+# =====================================================================================
+# Part G item 2, a check: a pull that runs down a tapered line as a wave (SIM of one line)
+# =====================================================================================
+def taper_profile(mode='fast', sigma=SIGMA_LINE, t_min=0.0, n=1401):
+    """The cross-section of taper_line's line at n heights (m2 for each N of swing)."""
+    z = np.linspace(0.0, L_LINE, n)
+    g = g_line(z)
+    if mode == 'slow':
+        return z, (t_min + 1.0) * np.exp(RHO_CNT * _cum(g, z) / sigma) / sigma
+    a_top = taper_line('fast', sigma=sigma, t_min=t_min)['a_top']
+    A = np.empty(n)
+    T = t_min
+    b = 1.0 / math.sqrt(a_top)
+    for i in range(n):
+        rootA = (b + math.sqrt(b * b + 4 * sigma * T)) / (2 * sigma)
+        A[i] = rootA * rootA
+        if i < n - 1:
+            Tm = T + 0.5 * (z[i + 1] - z[i]) * RHO_CNT * g[i] * A[i]
+            rm = (b + math.sqrt(b * b + 4 * sigma * Tm)) / (2 * sigma)
+            T = T + (z[i + 1] - z[i]) * RHO_CNT * 0.5 * (g[i] + g[i + 1]) * rm * rm
+    return z, A
+
+
+def taper_chain(z, A, dur, rise, bottom='absorb', t_end=None):
+    """A line of masses and springs with the cross-section A(z), z = 0 at the ground. A reel at the
+    top raises its pull by 1 N over `rise` seconds, holds it, and lets go, `dur` seconds in all.
+    The ground end either takes the wave up (it gives way at the wave's own speed) or is fixed.
+    Returns the largest change of tension in each piece (N for each N at the top)."""
+    n = z.size
+    dz = z[1] - z[0]
+    Am = 0.5 * (A[1:] + A[:-1])
+    ks = E_CNT * Am / dz
+    m = RHO_CNT * dz * np.concatenate([[0.5 * A[0]], 0.5 * (A[1:-1] * 2), [0.5 * A[-1]]])
+    c = math.sqrt(E_CNT / RHO_CNT)
+    dt = 0.4 * dz / c
+    t_end = t_end or dur + 2.2 * L_LINE / c
+    u = np.zeros(n)
+    v = np.zeros(n)
+    z0 = A[0] * math.sqrt(E_CNT * RHO_CNT)
+    peak = np.zeros(n - 1)
+    peak_first = np.zeros(n - 1)
+    t = 0.0
+    t_first = dur + L_LINE / c - 0.5          # before anything can have come back from the ground
+
+    def pull(tt):
+        up = min(1.0, max(0.0, tt / rise))
+        dn = min(1.0, max(0.0, (dur - tt) / rise))
+        w = min(up, dn)
+        return w * w * (3 - 2 * w)
+    while t < t_end:
+        ten = ks * (u[1:] - u[:-1])
+        f = np.zeros(n)
+        f[:-1] += ten
+        f[1:] -= ten
+        f[-1] += pull(t)
+        if bottom == 'absorb':
+            f[0] -= z0 * v[0]
+        v += dt * f / m
+        if bottom == 'fixed':
+            v[0] = 0.0
+        u += dt * v
+        t += dt
+        np.maximum(peak, np.abs(ten), out=peak)
+        if t < t_first:
+            np.maximum(peak_first, np.abs(ten), out=peak_first)
+    return peak, peak_first, Am
+
+
+def part_g2(quick=False):
+    """Part G item 2, a check of T6's fast line by a line of masses and springs."""
+    log = Log('partG2_wave_in_a_tapered_line.txt')
+    log('Part G, item 2, a check (SIM of one line, 1,400 pieces): a reel at the top of a tapered line raises its pull by 1 N (rise 2 s), holds it and lets go.')
+    log('T6 says the wave\'s force falls as the square root of the cross-section on its way down. Largest change of tension at five heights, N for each N at the top,')
+    log('and the largest change of stress anywhere against the stress change at the top.')
+    log('')
+    for mode in ('fast', 'slow'):
+        z, A = taper_profile(mode)
+        zm = 0.5 * (z[1:] + z[:-1])
+        idx = [int(np.argmin(np.abs(zm - h))) for h in (690e3, 525e3, 350e3, 175e3, 10e3)]
+        wkb = np.sqrt(0.5 * (A[1:] + A[:-1]) / A[-1])
+        log('  the %s line of T6 (top %.2f times the ground):  at 690, 525, 350, 175, 10 km above the ground' % (mode, A[-1] / A[0]))
+        log('     %-44s %s' % ('T6, a wave (sqrt of the cross-section)', ' '.join('%7.3f' % wkb[i] for i in idx)))
+        for dur in ((10.0,) if quick else (10.0, 35.0, 80.0, 240.0)):
+            for bottom in ('absorb', 'fixed'):
+                pk, pk1, Am = taper_chain(z, A, dur, 2.0, bottom=bottom)
+                s_top = 1.0 / Am[-1]
+                log('     %-44s %s   largest stress change %.3f of the top\'s (before anything returns: %.3f)'
+                    % ('pull of %3.0f s, ground end %s' % (dur, 'takes the wave up' if bottom == 'absorb' else 'fixed'), ' '.join('%7.3f' % pk[i] for i in idx),
+                       (pk / Am).max() / s_top, (pk1 / Am).max() / s_top))
+        log('')
+    log.close()
+
+
+PARTS = {'A1': part_a1, 'Cf': part_cf, 'G1': part_g1, 'B2': part_b2, 'B1': part_b1, 'D1f': part_d1f, 'D0': part_d0, 'D1': part_d1, 'D2': part_d2, 'D3': part_d3, 'C': part_c, 'B34': part_b34, 'G4': part_g4, 'E': part_e, 'F': part_f, 'A4': part_a4, 'G2': part_g2}
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else ''
