@@ -76,7 +76,7 @@ The slowest shape is the off-center one: it dies with a time constant of about 7
 
 ### 1 and 2. The fine straight stretch with the following law (SIM, log `partA1_gap_at_the_load.txt`)
 
-The model: the cable as masses 20 m apart running at 8,847 m/s past a casing of 12,000 kg/m, 120 to 300 km of it, with the following law of round 32 (the casing is asked to stand at 1/1.5 of the cable's smoothed shape, rate time 1 s) and a bearing stiffness of 1e7 N/m for each meter and each meter of gap. The load stands on the casing and is put on over 5 to 15 s. Three loads: the spacecraft (39.6 MN on 124 m), the station of Section 3.2 (63.3 MN on 1 km) and the heavier station (69.7 MN on 100 m). The cable's turn at the load came out at 5.3347, 8.5274 and 9.3896 microradians, the formula's value to five figures in every run.
+The model: the cable as masses 20 m apart running at 8,847 m/s past a casing of 12,000 kg/m, 120 to 300 km of it, with the following law of round 32 (the casing is asked to stand at 1/1.5 of the cable's smoothed shape, rate time 1 s) and a bearing stiffness of 1e7 N/m for each meter and each meter of gap. The load stands on the casing and is put on over 5 to 15 s. Three loads: the spacecraft (39.6 MN on 124 m), the station of Section 3.7 (63.3 MN on 1 km) and the heavier station (69.7 MN on 100 m). The cable's turn at the load came out at 5.3347, 8.5274 and 9.3896 microradians, the formula's value to five figures in every run.
 
 Gap error in millimeters once the stretch has settled, spacecraft:
 

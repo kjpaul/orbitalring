@@ -227,8 +227,8 @@ The ring's steady shape under a load was found by solving the equations of 2.1 f
 
 | Case | Book | String at rest on 683 GN | Derived here: bend across the load | Whole-ring shape, 2 waves and up | Shift (1 wave) | Mean radius |
 |---|---|---|---|---|---|---|
-| Section 3.2, 20,000 kg/m on 1 km (63.3 MN extra) | 11.6 mm | + 11.59 mm | − 1.067 mm | 11.9 m outward at the load, 4.4 m inward elsewhere | 14.8 m | − 2.0 m |
-| Section 3.2, 100,000 kg/m on 100 m (69.7 MN extra) | 1.3 mm | + 1.275 mm | − 0.117 mm | 13.1 m outward at the load | 16.2 m | − 2.2 m |
+| Section 3.7, 20,000 kg/m on 1 km (63.3 MN extra) | 11.6 mm | + 11.59 mm | − 1.067 mm | 11.9 m outward at the load, 4.4 m inward elsewhere | 14.8 m | − 2.0 m |
+| Section 3.7, 100,000 kg/m on 100 m (69.7 MN extra) | 1.3 mm | + 1.275 mm | − 0.117 mm | 13.1 m outward at the load | 16.2 m | − 2.2 m |
 | Section 16.2, 40 MN on 124 m | under 0.2 mm | + 0.907 mm | − 0.0835 mm | 7.5 m outward at the load | 9.3 m | − 1.3 m |
 
 Reading it:
@@ -347,7 +347,7 @@ So the equations of round 27 and round 28 are confirmed by a third, separate der
 2. **Every law, not the laws tried** (Doubt 3).
 3. **A moving load** was not modeled before. It is in 1.5 and 2.8.
 4. **Day 0.** Round 27b's growth on day 0 is right as a root of the equations and does not describe a cable (Doubt 1).
-5. **The size of the bend.** Round 28's table says of Section 3.2's 11.6 mm and 1.3 mm "does not hold; the formula is that of a string at rest between fixed ends". I agree, and add that the formula with the effective tension gives the right size of the bend across the load, with the sign reversed, and that it was never a measure of how far the cable moves.
+5. **The size of the bend.** Round 28's table says of Section 3.7's 11.6 mm and 1.3 mm "does not hold; the formula is that of a string at rest between fixed ends". I agree, and add that the formula with the effective tension gives the right size of the bend across the load, with the sign reversed, and that it was never a measure of how far the cable moves.
 6. **Where the edge falls along the deployment** was marked unverified in round 28's table (Section 16.3, line 82). It is in 2.6: there is no crossing. The ratio is 0.80 from the first day.
 
 ## Part 5. The doubts the book session wanted looked at

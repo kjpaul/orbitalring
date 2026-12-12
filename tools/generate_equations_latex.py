@@ -1,7 +1,7 @@
 """
 Writes the LaTeX source of the worked equations of Chapters 1 to 4 and 8 with every number taken from
 ring_altitude.py (and power_config.py for Chapter 8), and renders them to SVG when latex and dvisvgm are installed.
-Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.7 to 3.11, 4.4, 5.2, 6.1, 6.2, 7.1, 7.3, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
+Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.9 to 3.15, 4.4, 5.2, 6.1, 6.2, 7.1, 7.3, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
 Run: python tools/generate_equations_latex.py   (writes <output folder>/equations/<name>.tex, and .svg when LaTeX is present)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -42,6 +42,10 @@ t_gap = math.sqrt(2 * 0.1 / a_rel)
 I_sec = R.CABLE_SIDE**4 / 12
 E_CNT = 500e9
 L_char = math.sqrt(E_CNT * I_sec / R.CABLE_TENSION)
+# Chapter 3, Equations 3.12 and 3.13 (2026-12-12): the effective tension and the turn at a 5,000 t spacecraft, and the tension for the shape
+T_EFF = R.M_CABLE_M * R.V_REL**2 - R.CABLE_TENSION
+F_CRAFT = 5.0e6 * R.G_NET
+T_SHAPE = R.CABLE_TENSION + R.M_RING_M * (R.V_ORBIT**2 - R.V_MOM**2)
 M_ring = R.M_RING_M * R.L_RING
 v_lat = R.V_GROUND_SYNC * math.sin(math.radians(30))
 KE_lat = 0.5 * M_ring * v_lat**2 * 0.5
@@ -79,10 +83,8 @@ VALUES = dict(P_AVG_M2=P_AVG_M2, N_SITES=N_SITES, P_DEPLOY_GW=P_DEPLOY/1e9, P_SI
               EDL_RATIO=EDL_RATIO, W_CASING=W_CASING, EDL_DRAG_N_M=EDL_DRAG_N_M, EDL_POWER_MW_M=EDL_POWER_MW_M, EDL_POWER_GW=EDL_POWER_GW, B_PLATE=B_PLATE)
 
 EQS = {
- # the momentum velocity of the rising quadratic (2026-11-06): the build orbit's angular momentum per unit mass at the design radius
- f"eq03_05b_vmom_{ALT}": rf"""v_{{\mathrm{{mom}}}} &= \frac{{\sqrt{{GM\, r_{{\mathrm{{build}}}}}}}}{{r_{{\mathrm{{orbit}}}}}}, \qquad r_{{\mathrm{{build}}}} = \frac{{r_{{\mathrm{{orbit}}}}}}{{1 + \sigma / E}}\\
-&= \frac{{\sqrt{{3.986 \times 10^{{14}} \times {c(R.R_BUILD)}}}}}{{{c(R.R_ORBIT)}}}\\
-&= {c(R.V_MOM,1)}\ \mathrm{{m/s}}""",
+ # (the entry eq03_05b_vmom_<alt>, the momentum velocity by itself, was removed on 2026-12-12: the book no longer uses it,
+ # and Equation 3.9 below now carries the momentum velocity)
  f"eq01_02_vorbit_{ALT}": rf"""v_{{\mathrm{{orbit}}}} &= \sqrt{{\frac{{GM}}{{r_{{\mathrm{{orbit}}}}}}}}\\
 &= \sqrt{{\frac{{3.986 \times 10^{{14}}}}{{{c(R.R_ORBIT)}}}}}\\
 &= {c(R.V_ORBIT,1)}\ \mathrm{{m/s}}""",
@@ -107,18 +109,34 @@ EQS = {
  "vol3hold_eq04_05_t_gap": rf"""t &= \sqrt{{\frac{{2d}}{{a_{{\mathrm{{rel}}}}}}}}\\
 &= \sqrt{{\frac{{2 \times 0.1}}{{{a_rel:.3f}}}}}\\
 &\approx {t_gap:.3f}\ \mathrm{{s}}""",
- "eq03_07_dv_retro_eq": rf"""\Delta v_{{\mathrm{{mom,retro}}}} &= v_{{\mathrm{{{V_MOM_SYM}}}}} + v_{{\mathrm{{geo}}}}\\
+ # Equation 3.9 (2026-12-12): the momentum velocity of the rising quadratic (the build orbit's angular momentum per unit mass at
+ # the design radius) and the velocity change of the casing; it replaces eq03_07_dv_retro_eq and takes in the old eq03_05b_vmom
+ "eq03_09_vmom_dv_retro_eq": rf"""v_{{\mathrm{{mom}}}} &= v_{{\mathrm{{build}}}} \times \frac{{r_{{\mathrm{{build}}}}}}{{r_{{\mathrm{{orbit}}}}}} = \frac{{\sqrt{{GM \cdot r_{{\mathrm{{build}}}}}}}}{{r_{{\mathrm{{orbit}}}}}}\\[3pt]
+&= \frac{{\sqrt{{3.986 \times 10^{{14}} \times {c(R.R_BUILD)}}}}}{{{c(R.R_ORBIT)}}}\\[3pt]
+&= {c(R.V_MOM,1)}\ \mathrm{{m/s}}\\[8pt]
+\Delta v_{{\mathrm{{mom,retro}}}} &= v_{{\mathrm{{mom}}}} + v_{{\mathrm{{geo}}}}\\
 &= {c(R.V_MOM,1)} + {c(R.V_GROUND_SYNC,1)}\\
 &= {c(R.DELTA_V_LOAD,1)}\ \mathrm{{m/s}}""",
- "eq03_08_vcable_retro_eq": rf"""v_{{\mathrm{{cable,retro}}}} &= {c(R.V_MOM,1)} + \frac{{12{{,}}000 \times {c(R.DELTA_V_LOAD,1)}}}{{{c(R.M_CABLE_M)}}}\\
+ "eq03_10_vcable_retro_eq": rf"""v_{{\mathrm{{cable,retro}}}} &= {c(R.V_MOM,1)} + \frac{{12{{,}}000 \times {c(R.DELTA_V_LOAD,1)}}}{{{c(R.M_CABLE_M)}}}\\
 &= {c(R.V_CABLE,1)}\ \mathrm{{m/s}}""",
- "eq03_09_tension_retro_eq": rf"""T &= \sigma_{{\mathrm{{cable}}}} \times A\\
+ "eq03_11_tension_retro_eq": rf"""T &= \sigma_{{\mathrm{{cable}}}} \times A\\
 &= 12.5 \times 10^{{9}} \times {R.CABLE_AREA:.2f}\\
 &= {R.CABLE_TENSION/1e9:.1f}\ \mathrm{{GN}}""",
- "eq03_10_second_moment": rf"""I &= \frac{{a^4}}{{12}}\\
+ # Equation 3.12: the turn of the cable's path at a load (round 32, D2); the load is the 5,000 t spacecraft on the casing
+ "eq03_12_turn": rf"""T_{{\mathrm{{eff}}}} &= m_{{\mathrm{{rotor}}}} \cdot v_{{\mathrm{{rel}}}}^{{2}} - T\\
+&= {c(R.M_CABLE_M)} \times {c(R.V_REL)}^{{2}} - {R.CABLE_TENSION/1e9:.0f} \times 10^{{9}}\\
+&= {c(T_EFF/1e9)}\ \mathrm{{GN}}\\[8pt]
+\theta_{{\mathrm{{turn}}}} &= \frac{{F}}{{T_{{\mathrm{{eff}}}}}} = \frac{{{F_CRAFT/1e6:.1f} \times 10^{{6}}}}{{{c(T_EFF/1e9)} \times 10^{{9}}}}\\[3pt]
+&= {sci(F_CRAFT/T_EFF, 1)}\ \mathrm{{rad}}""",
+ # Equation 3.13: the tension at which a bulge in cable and casing neither grows nor dies (round 32, D3)
+ "eq03_13_T_shape": rf"""T_{{\mathrm{{shape}}}} &= T + m_{{\mathrm{{ring}}}} \left(v_{{\mathrm{{orbit}}}}^{{2}} - v_{{\mathrm{{mom}}}}^{{2}}\right)\\
+&= {R.CABLE_TENSION/1e9:.1f} \times 10^{{9}} + {c(R.M_RING_M)}\\
+&\qquad \times \left({c(R.V_ORBIT,1)}^{{2}} - {c(R.V_MOM,1)}^{{2}}\right)\\
+&= {T_SHAPE/1e9:.0f}\ \mathrm{{GN}}""",
+ "eq03_14_second_moment": rf"""I &= \frac{{a^4}}{{12}}\\
 &= \frac{{({R.CABLE_SIDE:.2f})^4}}{{12}}\\
 &= {I_sec:.0f}\ \mathrm{{m}}^4""",
- "eq03_11_Lchar": rf"""L_{{\mathrm{{char}}}} &= \sqrt{{\frac{{EI}}{{T}}}}\\
+ "eq03_15_Lchar": rf"""L_{{\mathrm{{char}}}} &= \sqrt{{\frac{{EI}}{{T}}}}\\
 &= \sqrt{{\frac{{500 \times 10^{{9}} \times {I_sec:.0f}}}{{{R.CABLE_TENSION/1e9:.1f} \times 10^{{9}}}}}}\\
 &= {L_char:.1f}\ \mathrm{{m}}""",
  "eq02_09_lateral_KE": rf"""KE_{{\mathrm{{lat}}}} &= \frac{{1}}{{2}}\, M_{{\mathrm{{ring}}}}\, v_{{\mathrm{{drift,max}}}}^{{2}}\, \langle \cos^{{2}}(u) \rangle\\

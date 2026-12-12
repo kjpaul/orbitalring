@@ -10,7 +10,7 @@ Each result below is marked SIM (simulated in time), FORMULA (derived in the der
 
 **What does it take?** The ring has to keep its shape while it does this, and with a bearing that simply holds the gap it does not (SIM, Parts A and B). The reason is simple and it does not come from anybody's paper. Add Newton's law for a meter of cable to Newton's law for the meter of casing that rides on it, and the bearing's force drops out. What is left says: **cable and casing locked together move as one body at the ring's momentum velocity, 7,412 m/s, and that is 92 m/s less than the orbital velocity at 700 km, 7,504 m/s.** The cable alone is far above orbital velocity and holds its shape. The locked pair is below it, and a bend in the pair grows. In terms of tension the same condition reads T >= 842 GN, and the book has 683 GN.
 
-In the simulation three things together made the ring keep its shape for three days, with one load, with six, and with the two stations of Section 3.2 (SIM, Parts C and D):
+In the simulation three things together made the ring keep its shape for three days, with one load, with six, and with the two stations of Section 3.7 (SIM, Parts C and D):
 
 1. **A bearing that does not copy every move of the cable.** The casing follows the cable's shape smoothed over a length, at two thirds of its sideways movement, with the damping on the following error. The other way to the same end is 1.3% more angular momentum in the ring (a cable at 8,434 m/s or more, 862 GN), after which the casing may follow fully.
 2. **Vertical anchor lines with spools as an active hold for the long shapes** (off-center, oval, up to 20 waves around the ring), at 48 stations, with a brake that rides along with the travelling shape.
@@ -174,6 +174,6 @@ Not done: the fine straight model with the following law at the load (the gap in
 
 ## What this means for the book [for Paul to rule on, nothing changed]
 
-- Sections 3.2 and 16.2 ("hypersonic stiffness", "deflects by less than a fifth of a millimeter", "for local mass the cable's stiffness is effectively unlimited"): the 0.09 mm is the bend across the load and is right. The statement that the cable holds its place is not: it is turned, and the turn is carried around the ring.
+- Sections 3.7 and 16.2 ("hypersonic stiffness", "deflects by less than a fifth of a millimeter", "for local mass the cable's stiffness is effectively unlimited"): the 0.09 mm is the bend across the load and is right. The statement that the cable holds its place is not: it is turned, and the turn is carried around the ring.
 - The ring's own figure v_mom = 7,412.2 m/s is the figure that decides whether the locked pair holds its shape. The rising quadratic of November put it below the orbital velocity by construction, since a ring raised from a lower orbit by its own motors keeps the angular momentum of the lower orbit. The reaction lines are the book's tool for adding angular momentum from the ground [SPECULATIVE: 4.7e14 N s are missing, about two weeks of the lines' full rated pull].
 - Chapter 7 says the gap "is held by the active control system" and gives no law. The law is where the ring's shape is won or lost.

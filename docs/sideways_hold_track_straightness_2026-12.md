@@ -121,7 +121,7 @@ So m v² z_c″ = T z_c″ − m ν² z_c − (W/r) z_s − q + m g_N.
 
 For a load with j waves around the ring, z_j = (m + M) g_j / D_j with D_j = (m + M) ν² + k_l − (m v² − T) j² / r².
 
-**How this relates to the book's 7,400 GN.** m v² = 8,106.2 GN and T = 683.0 GN, so m v² − T = 7,423.3 GN. That is the effective tension of Section 3.2. The equation shows what it is: the cable's momentum flux past the casing, less its tension. It enters with the sign opposite to a tension. A string at rest bows toward the load. The moving cable is turned by the load as a stream of mass is, and its path lies on the other side. The size of the curvature is the load divided by 7,423 GN, eleven times less than for the cable at rest, as the book says. Round 24's bow formula used T = 683 GN and overstated the bow by that factor of eleven.
+**How this relates to the book's 7,400 GN.** m v² = 8,106.2 GN and T = 683.0 GN, so m v² − T = 7,423.3 GN. That is the effective tension of Section 3.7. The equation shows what it is: the cable's momentum flux past the casing, less its tension. It enters with the sign opposite to a tension. A string at rest bows toward the load. The moving cable is turned by the load as a stream of mass is, and its path lies on the other side. The size of the curvature is the load divided by 7,423 GN, eleven times less than for the cable at rest, as the book says. Round 24's bow formula used T = 683 GN and overstated the bow by that factor of eleven.
 
 **One number that follows.** sqrt((m v² − T)/(m + M)) = 8,014.5 m/s. A body moving along the track at that speed over the casing would follow the same path at short wavelengths with no sideways force at all.
 
@@ -412,4 +412,4 @@ Nothing in the book was changed. These are for Paul and the book session.
 | Section 11.1 | a lean of 5.4° | 8.0° at the ground and 3.1° at the ring for 122.6 kN |
 | Section 11.1 | a guide line holds the casing's sideways load by where its foot is put | It can, but the pull bends the track at every branch and loads the guidance more, not less |
 | Section 2.3 | the only out-of-plane forces are the tides, and they produce deflections many orders smaller than the tolerance | The Earth's field is 71 times larger than the tide. The path leaves the equator's plane by up to 169 m, and the tide tilts it by up to 330 m more. The bow over 100 m is still one ten-thousandth of the tolerance, so the conclusion stands and the wording does not |
-| Section 3.2 | effective tension about 7,400 GN | 7,423 GN; confirmed, with the note that it acts with the sign opposite to a tension |
+| Section 3.7 | effective tension about 7,400 GN | 7,423 GN; confirmed, with the note that it acts with the sign opposite to a tension |

@@ -31,13 +31,13 @@ The logs: October in `Vol_III/runs_700km_hw10686_2026-10-12/` (and `runs/design_
 | Table 3.1, mass ratio structural / casing | 9.58 / 7.44 | 7.74 / 5.95 | new | arithmetic |
 | Table 3.1, wave speed sqrt(T/m), Mach of the cable past the casing | 2,594 / 2,563 m/s, 3.39 / 3.05 | 2,568 / 2,529 m/s, 3.45 / 3.53 | new | `tools/ch03_direction_numbers.py` |
 | Table 3.1, LIM supply frequency | 43.9 / 39.1 Hz | 44.2 / 39.5 Hz | new (44 / 40) | `tools/ch03_direction_numbers.py` |
-| Equations 3.7, 3.8 (the momentum constraint) | 8,020.4 m/s; 7,504.3 + 12,000 x 8,020.4 / 125,691 = 8,270.0 | 7,928.4 m/s; 7,412.2 + 12,000 x 7,928.4 / 103,569 = 8,330.8 (and Eq 3.5b, v_mom) | new images | `tools/generate_equations_latex.py` |
-| Equation 3.9, tension | 12.5e9 x 67.65 = 845.6 GN | 12.5e9 x 54.64 = 683.0 GN | new image | the same |
-| Equation 3.10, second moment; the bullet "I is ... 381 m^4" | 8.22^4 / 12 = 381 m^4 | 7.39^4 / 12 = 249 m^4 | image new; bullet October (381) | the same; arithmetic |
-| Equation 3.11 and its bullets, L_char; "T is the cable tension, 846 GN" | sqrt(500e9 x 381 / 845.6e9) = 15.0 m; 846 GN | sqrt(500e9 x 249 / 683.0e9) = 13.5 m; 683 GN | image and the text's 13.5 m new; the bullet October (846 GN) | the same; `sled_passage.py` prints the static L_char 13.5 m |
+| Equations 3.9, 3.10 (the momentum constraint) | 8,020.4 m/s; 7,504.3 + 12,000 x 8,020.4 / 125,691 = 8,270.0 | 7,928.4 m/s; 7,412.2 + 12,000 x 7,928.4 / 103,569 = 8,330.8 (v_mom is now the first part of Equation 3.9) | new images | `tools/generate_equations_latex.py` |
+| Equation 3.11, tension | 12.5e9 x 67.65 = 845.6 GN | 12.5e9 x 54.64 = 683.0 GN | new image | the same |
+| Equation 3.14, second moment; the bullet "I is ... 381 m^4" | 8.22^4 / 12 = 381 m^4 | 7.39^4 / 12 = 249 m^4 | image new; bullet October (381) | the same; arithmetic |
+| Equation 3.15 and its bullets, L_char; "T is the cable tension, 846 GN" | sqrt(500e9 x 381 / 845.6e9) = 15.0 m; 846 GN | sqrt(500e9 x 249 / 683.0e9) = 13.5 m; 683 GN | image and the text's 13.5 m new; the bullet October (846 GN) | the same; `sled_passage.py` prints the static L_char 13.5 m |
 | 3.2, the hoop stress with no casing load, retro / pro | 22.4 / 25.2 GPa | 24.8 / 28.5 GPa | check | arithmetic, (m_c/A)(v_c^2 - v_orb^2) |
-| 3.2, the added load at which the hoop stress is zero, retro / pro | 15,000 / 12,000 kg/m (15,088 / 11,711) | 12,200 / 9,400 kg/m (12,185 / 9,365) | check (Chapter 16 L72 says "about 15,000 kg/m") | arithmetic |
-| 3.2 and 9, the deployment energy | 18.8 EJ (fixed radius) | 19.18 EJ (the rising closed form: kinetic 11.57, lift 7.24, elastic 0.37) | new | `ring_altitude.py` |
+| 3.2 and 3.7, the added load at which the hoop stress is zero, retro / pro | 15,000 / 12,000 kg/m (15,088 / 11,711) | 12,200 / 9,400 kg/m (12,185 / 9,365) | check (Chapter 16 L72 says "about 15,000 kg/m") | arithmetic |
+| 3.5 and 9, the deployment energy | 18.8 EJ (fixed radius) | 19.18 EJ (the rising closed form: kinetic 11.57, lift 7.24, elastic 0.37) | new | `ring_altitude.py` |
 | 3.2, the build orbit | none | 527.36 km, 7,597.5 m/s, v_mom 7,412.2 m/s, rise 172.64 km, strain 2.5 % | new | `ring_altitude.py` |
 | Westward launch band (Chapter 3 L19, Chapter 10): subsonic between | 6,200 and 11,400 m/s (6,192 to 11,380) | 6,279 to 11,415 m/s | check | `tools/ch03_direction_numbers.py` |
 | Prograde cable, the same band | 5,300 to 10,400 m/s (5,265 to 10,390) | 5,375 to 10,433 m/s | check | the same, `ORBITAL_RING_CABLE=prograde` |
@@ -195,7 +195,7 @@ Redrawn from the new runs on 2026-11-07, originals in `Vol_III/images/figures_ba
 | Figure | What changed | Drawn by |
 |---|---|---|
 | 1.1, the ring in cross section | the labels "8.22 m square" to "7.39 m square" and "27.5 m a side at 8 MW" to "41.25 m a side at 12 MW" (two labels) | the SVG's text edited (the figure is hand-drawn) |
-| 3.2, the deployment tension | the design run: 150 turns, 12 MW, the new cable, 381 days, no anchored phase; the prograde dashed curve from the prograde design run | `Vol_III/figure_scripts_2026-11-07/gen_fig03_02_rising.py` (the v14 layout), pending the prograde run |
+| 3.3, the deployment tension | the design run: 150 turns, 12 MW, the new cable, 381 days, no anchored phase; the prograde dashed curve from the prograde design run | `Vol_III/figure_scripts_2026-11-07/gen_fig03_02_rising.py` (the v14 layout), pending the prograde run |
 | 4.1, the released cable's orbit | 8,331 m/s, apogee 11,364 km radius | `figure_scripts_2026-11-07/ch4_figures_v14.py` |
 | 4.2, 4.3, 4.4, 4.7 | the orbits, the full-section lifetime (B 5,712 kg/m^2), the ejecta soot, the design space (the 602 km perigee) | `tools/ch4_figures.py` (the October layout these four keep) |
 | 4.5, the proton-free share | does not depend on the cable; not replaced | |

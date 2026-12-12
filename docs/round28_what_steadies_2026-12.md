@@ -51,7 +51,7 @@ The plain summary: this round looked for what steadies the ring's shapes and did
 
 - **Casing, 8.82e12 N m².** It is the repository's own: `sled_passage_simulation.truss`, a truss 10 m deep with a tenth of the casing's 12,000 kg/m in its two chords, CNT at 500 GPa. `docs/sideways_hold_track_straightness_2026-12.md` uses the same figure. The book gives no stiffness for the casing (Chapter 16 says not computed).
 - **Casing along its length, 3.53e11 N.** [ASSUMED, swept] The same truss's chords. Round 27's base case had the casing's pieces free to slide along the ring. A casing like that cannot also bend as one beam: in LIN it gets out of bending by sliding. So this round pairs the two. It changes the shift's e-fold time from 15.7 to 16.5 minutes and leaves shapes 2 to 8 as they were.
-- **Cable, 1.244e14 N m².** From the book's Section 3.3: E I with I = a⁴/12 = 249 m⁴ for the 7.39 m square, at 500 GPa. [ASSUMED] That is a solid section. A cable laid up from yarns that can slide over one another would bend far more easily. Swept from zero to this figure.
+- **Cable, 1.244e14 N m².** From the book's Section 3.9: E I with I = a⁴/12 = 249 m⁴ for the 7.39 m square, at 500 GPa. [ASSUMED] That is a solid section. A cable laid up from yarns that can slide over one another would bend far more easily. Swept from zero to this figure.
 - The truss is also soft in shear (4.4e10 N). That is left out. It matters for waves shorter than about 89 m.
 
 ### A2. A bearing that holds the gap rigidly
@@ -433,7 +433,7 @@ Only what was opened and read in this round is reported. The reading was done by
 
 Verdicts: **holds**; **holds only under control** (and the control was not found within the book's hardware); **does not hold** in this model; **not tested**. The sentences are not rewritten here. Line numbers are those of the chapter files in `Vol_III/book/`.
 
-Two notes first. The levitation chapter is Chapter 7, not Chapter 8. Chapter 10 has no deflection under a sled; its Section 10.2 has the wave speed, the circuit time and the damping. The deflection figures are in Sections 3.2 and 16.2.
+Two notes first. The levitation chapter is Chapter 7, not Chapter 8. Chapter 10 has no deflection under a sled; its Section 10.2 has the wave speed, the circuit time and the damping. The deflection figures are in Sections 3.7 and 16.2.
 
 **Figures for the verdicts** [from a formula, and LIN]:
 
@@ -529,7 +529,7 @@ Nothing in round 27's tables is contradicted. Four things are corrected or sharp
 
 1. **The gap.** In this model the growth of the short shapes is made by holding the gap. The book's bearing is built to hold the gap. Whether the levitation can be rethought as a force source that does not tie the casing to the cable, with the casing held to something else, is the question this round leaves open. The law of B2 shows what that asks for, and it is a great deal.
 2. **The build orbit.** The rising quadratic costs 19 % on the test. The October 2026 quadratic sits exactly on the edge. Whether the deployment can be arranged to bring angular momentum in from outside, and take the ring past the edge, was not worked out.
-3. **The hypersonic stiffness.** Sections 3.2, 3.3, 16.2, 16.3 and 16.4 rest on it, and Chapters 1, 7, 10, 11 and 19 lean on it. The table in D2 lists the sentences.
+3. **The hypersonic stiffness.** Sections 3.7, 3.9, 16.2, 16.3 and 16.4 rest on it, and Chapters 1, 7, 10, 11 and 19 lean on it. The table in D2 lists the sentences.
 4. **The long shapes.** The LIMs can hold shapes 1 to 5 within a few meters, on paper, by sliding the casing along the ring. That is a new job for them and it has a ceiling.
 5. **The cable's section.** A cable that bends more easily than a solid beam lowers the 182 m cut-off toward 47 m. It does not change the picture.
 
