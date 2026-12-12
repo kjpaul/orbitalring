@@ -344,7 +344,7 @@ _GAUSS_W = np.array([0.3478548451374538, 0.6521451548625461, 0.6521451548625461,
 
 
 def plan_single(launch, nk=720, h=1.0, pre=3 * 3600.0, post=3 * 3600.0, zone=None, ease=None, hat=True, foot=None, c0=30.0,
-                lim=None, lim_prog=None, ring=None, nmax=None, keep=('X', 'dX', 'ddX'), quiet=True):
+                lim=None, lim_prog=None, ring=None, nmax=None, keep=('X', 'dX', 'ddX'), quiet=True, grow_tol=1e-7):
     """The planned movement of the ring for one launch that starts at angle 0 at time 0
     (derivations S2). For each shape n the equations with the gap held are solved for the
     known push of the sled. Each shape has motions that die by themselves and one that
@@ -403,7 +403,7 @@ def plan_single(launch, nk=720, h=1.0, pre=3 * 3600.0, post=3 * 3600.0, zone=Non
         if n == 0:
             x = _plan_mode0(A, b, g_g.real, g_t.real, h, rm, lim_prog, t)
         else:
-            x, cont = _plan_mode(A, b, g_g, g_t, h)
+            x, cont = _plan_mode(A, b, g_g, g_t, h, grow_tol)
             conts.append(cont)
         if 'X' in out:
             out['X'][:, n] = x[:, 0]
@@ -426,8 +426,9 @@ def plan_single(launch, nk=720, h=1.0, pre=3 * 3600.0, post=3 * 3600.0, zone=Non
     return out
 
 
-def _plan_mode(A, b, g_g, g_t, h):
-    """One shape n >= 1: the bounded answer of dz/dt = A z + b g(t)."""
+def _plan_mode(A, b, g_g, g_t, h, grow_tol=1e-7):
+    """One shape n >= 1: the bounded answer of dz/dt = A z + b g(t). A motion counts as growing
+    (and is worked out backward in time) when its rate of growth is above grow_tol (1/s)."""
     from scipy.signal import lfilter
     lam, V = np.linalg.eig(A)
     W = np.linalg.inv(V)
@@ -439,7 +440,7 @@ def _plan_mode(A, b, g_g, g_t, h):
         lj = lam[j]
         # the push's part in one step: integral of exp(lam (h - s)) g(t_k + s) ds
         ck = beta[j] * 0.5 * h * (g_g * (np.exp(lj * (h - sg)) * _GAUSS_W)[None, :]).sum(axis=1)
-        if lj.real <= 1e-7:
+        if lj.real <= grow_tol:
             a = np.exp(lj * h)
             q0 = -beta[j] * g_t[0] / lj
             y = lfilter([1.0], [1.0, -a], ck, zi=[a * q0])[0]
@@ -454,7 +455,7 @@ def _plan_mode(A, b, g_g, g_t, h):
             q[:-1, j] = y[::-1]
     # after the window the push is steady: every motion that dies goes on dying from where it is
     stat = -beta * g_t[-1] / lam
-    free = np.where(lam.real <= 1e-7, q[-1] - stat, 0.0)
+    free = np.where(lam.real <= grow_tol, q[-1] - stat, 0.0)
     cont = dict(lam=lam, coef=V[0] * free, stat1=complex(np.sum(V[0] * stat)), stat0=complex(np.sum(V[0] * (-beta * g_t[0] / lam))))
     return q @ V.T, cont
 
