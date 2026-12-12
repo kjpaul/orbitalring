@@ -171,6 +171,7 @@ class FollowFine35(FollowFine):
         self.ref_rate = 0.0
         self.cable_plan = None
         self._mc, self._v = kw.get('mc', M_CABLE), kw.get('v', V_REL)
+        self.alive = None                       # 0 where the track gives no force at all (a dead stretch), 1 elsewhere
 
     def __call__(self, st, gap, gapdot, t):
         yk = st.yk - st.yref
@@ -187,6 +188,8 @@ class FollowFine35(FollowFine):
         s_in = self.k * (yc - self.tau * (vk + self.u * dydx)) + self.c * vc
         fb = self._smooth(st, s_in) - self.gam * (self.k * yk + self.c * vk)
         self.f_feedback = fb
+        if self.alive is not None:
+            return (st.ff + fb + st.extra) * self.alive
         return st.ff + fb + st.extra
 
 
@@ -221,9 +224,9 @@ def pass_case(par):
     xk = st.xk
     sweep = V * dt
     smear = (st.dk, sweep)
-    real = SledShape(V, smear=smear, scale=par.get('mass', 1.0))               # what the sled does
+    real = SledShape(V, smear=smear, scale=par.get('mass', 1.0), craft=par.get('craft', 1.0))               # what the sled does
     kind = par.get('plan', 'pair')
-    plan = SledShape(V, smear=smear, scale=par.get('know', 1.0), mk=(M_CASING if kind == 'pair' else 0.0))   # what the controllers were told
+    plan = SledShape(V, smear=smear, scale=par.get('know', 1.0), craft=par.get('craft', 1.0), mk=(M_CASING if kind == 'pair' else 0.0))   # what the controllers were told
     late = par.get('late', 0.0)
     zone_follows = par.get('zone_follows', False)
     margin = 3 * lawp['lf']
@@ -247,10 +250,13 @@ def pass_case(par):
             tr['ncoil'] = int(tr['coil'].max()) + 1
             tr['cnt'] = np.bincount(tr['coil'], minlength=tr['ncoil'])
         if track.get('site'):
-            s_ = (xk - c0) % track['site']
+            s_ = (xk - c0 - track.get('site_at', 0.0)) % track['site']
             at_site = s_ < track.get('site_len', st.dk)
             st.mk_line = st.mk_line + track.get('site_mass', 0.0) * at_site
             tr['gain'] = np.where(at_site, track.get('site_gain', 1.0), 1.0)
+            if track.get('site_dead'):
+                # no force at all between the casing and the cable there: no commanded pull and no law
+                law.alive = np.where(at_site, 0.0, 1.0)
 
     def mover(s, t):
         xc_p = x_start - V * t                         # where the plan has the spacecraft
@@ -1284,6 +1290,11 @@ class PairStep:
         D = stiff(V, mk)
         k1 = np.where(k > 0, k, 1.0)
         P = -F / (k1 * k1 * D)
+        if causal and q_ >= 0 and math.sqrt(q_) / M < 0.01 * a:
+            # a cable at the edge: the two motions differ by a few m/s. The answer that starts at the release is worked out
+            # with that difference taken as two wave speeds (for the cable at the edge 12 m/s to either side of a), which
+            # changes nothing at wavelengths of over a kilometer within a minute and keeps the short ones from growing
+            q_ = -q_
         if q_ >= 0:
             b = math.sqrt(q_) / M
             sp = (b - 1j * a) * k
@@ -2455,7 +2466,7 @@ def _fine_row(log, name, r, times):
     t15, t100 = _first_over(s['t'], s['gap'], 0.015 + gp0), _first_over(s['t'], s['gap'], 0.100)
     log('  %-58s %s | %6s | %6s |%s' % (name[:58], ' '.join(cells), '-' if t15 is None else '%.2f' % t15, '-' if t100 is None else '%.2f' % t100,
                                         '' if r.get('stopped') is None else ' STOPPED %.2f s after (gap over 5 m)' % r['stopped']))
-    log('  %-58s %s' % ('     casing off the old path, m', ' '.join(moves)))
+    log('  %-58s %s | tracks\' largest pull after the release %.0f kN/m' % ('     casing off the old path, m', ' '.join(moves), s['pull'][s['t'] >= 0].max() / 1e3))
 
 
 def part_d5f(quick=False):
@@ -2666,8 +2677,43 @@ def part_d6(quick=False):
         _short_line(log, name, r)
     log.close()
 
+def part_a5(quick=False):
+    """A stretch of track that gives no force at all, passed by the sled (for Part D and the addition's item 3)."""
+    log = Log('partA5_dead_stretch.txt')
+    log('A dead stretch of track (SIM, fine straight model, 20 m masses, present cable). One stretch gives no force at all between the casing and the cable:')
+    log('no commanded pull and no law. The plan knows nothing of it. The model\'s casing has no stiffness of its own, so nothing but the track holds a piece')
+    log('of casing in its place; a real casing spreads the kick to its neighbors by an amount the book does not give.')
+    log('')
+    log('FORMULA: a piece of casing that the spacecraft passes gets the kick (pull) / V for each meter, and the sled\'s own 10 km give it (525 kg/m x 10 km x')
+    log('the outward acceleration) / V more. With no pull back the piece moves off at that kick / 12,000 kg/m.')
+    cases = []
+    for V in ((29e3,) if quick else (29e3, 20e3, 10e3)):
+        for L in ((20.0,) if quick else (20.0, 100.0, 500.0)):
+            cases.append(('%2.0f km/s, %3.0f m dead' % (V / 1e3, L), dict(V=V, span=130e3, track=dict(site=1e9, site_at=60e3, site_len=L, site_dead=True), rec=0.002), V, L))
+    if not quick:
+        cases.append(('29 km/s,  20 m dead, empty sled', dict(V=29e3, span=130e3, mass=1.0, know=1.0, track=dict(site=1e9, site_at=60e3, site_len=20.0, site_dead=True), rec=0.002, craft=0.0), 29e3, 20.0))
+    res = pmap(pass_case, [c[1] for c in cases])
+    save('partA5_results.pkl', [(c[0], r) for c, r in zip(cases, res)])
+    log('')
+    log('  %-34s %12s %12s | %s' % ('', 'kick, craft', 'sled', 'largest gap error on the stretch, mm: when the spacecraft reaches the dead stretch (the sled\'s 10 km have passed it by then), and 2, 5, 10, 20, 50, 100, 200, 400 ms later | over 15 mm at, ms (before -, after +)'))
+    log('  %-34s %12s %12s |' % ('', 'm/s', 'm/s'))
+    for (name, par, V, L), r in zip(cases, res):
+        acc = -push_per_kg(V)
+        k_c = CRAFT_KG * acc / V / M_CASING
+        k_s = SLED_KGM * SLED_LEN * acc / V / M_CASING
+        x_dead = 5e3 + 60e3 + L                       # the spacecraft (running toward falling x) reaches this end first
+        t_hit = (130e3 - 25e3 - x_dead) / V
+        t, g = r['t'] - t_hit, r['gmax']
+        cells = ['%8.1f' % (1e3 * g[t <= 0].max())]
+        for ms in (2, 5, 10, 20, 50, 100, 200, 400):
+            m = t <= ms / 1e3
+            cells.append('%8.1f' % (1e3 * g[m].max()) if t.max() >= ms / 1e3 - 0.003 else '       -')
+        over = t[g > 0.015]
+        log('  %-34s %12.2f %12.2f | %s | %s' % (name, k_c, k_s, ' '.join(cells), '-' if not over.size else '%.0f' % (1e3 * over[0])))
+    log.close()
 
-PARTS = {'A1': part_a1, 'Cf': part_cf, 'G1': part_g1, 'B2': part_b2, 'B1': part_b1, 'D1f': part_d1f, 'D0': part_d0, 'D1': part_d1, 'D2': part_d2, 'D3': part_d3, 'C': part_c, 'B34': part_b34, 'G4': part_g4, 'E': part_e, 'F': part_f, 'A4': part_a4, 'G2': part_g2, 'B2x': part_b2x, 'B2s': part_b2s, 'D4': part_d4, 'D5f': part_d5f, 'D5': part_d5, 'D6': part_d6}
+
+PARTS = {'A1': part_a1, 'Cf': part_cf, 'G1': part_g1, 'B2': part_b2, 'B1': part_b1, 'D1f': part_d1f, 'D0': part_d0, 'D1': part_d1, 'D2': part_d2, 'D3': part_d3, 'C': part_c, 'B34': part_b34, 'G4': part_g4, 'E': part_e, 'F': part_f, 'A4': part_a4, 'G2': part_g2, 'B2x': part_b2x, 'B2s': part_b2s, 'D4': part_d4, 'D5f': part_d5f, 'D5': part_d5, 'D6': part_d6, 'A5': part_a5}
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else ''
