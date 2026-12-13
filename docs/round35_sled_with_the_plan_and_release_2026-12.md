@@ -6,7 +6,6 @@ Every result is marked SIM (a run of a particle model), FORMULA (worked out, wit
 
 PLAIN_ANSWER
 
-
 ## How this round's runs are set up
 
 Five things are new against round 34.
@@ -154,7 +153,39 @@ The design sled runs at a fixed speed over a fine stretch of 400 km and lets the
 
 So in the model that has the real sled, the real bearing and the plan, the planned release of the heaviest launch is no event for the gap. What it asks is that the release comes when planned. Part D is about when it does not.
 
-B2_PENDING
+### 2. The ring model's figure at the release, settled (SIM, logs `partB2_release_on_the_ring.txt`, `partB2s_after_the_release.txt`, `partB2x_finest_ring.txt`)
+
+The heavy launch on the ring as in round 34 Part A, run to 20 minutes after the release, on rings of 720, 1,440, 2,880 and 5,760 masses. Largest gap error away from the sled (near the sled in brackets), mm:
+
+| Ring | Launch up to 10 min before the release | 10 to 1 min before | Within a minute of it | 1 to 10 min after | 10 to 20 min after | Line stations |
+|---|---|---|---|---|---|---|
+| 720 masses (62 km), round 34's reading of the plan | 2.65 (9.33) | 22.25 (8.18) | 29.18 (37.95) | 21.92 (6.06) | 15.04 (5.80) | 1.43 MN |
+| 720, release on the plan's grid | 2.65 (9.33) | 22.25 (8.18) | 29.40 (37.96) | 23.08 (6.12) | 16.08 (6.29) | 1.43 MN |
+| 1,440 (31 km) | 0.98 (3.09) | 6.27 (2.25) | 8.79 (10.83) | 8.23 (4.23) | 7.18 (3.97) | 1.38 MN |
+| 2,880 (15 km) | 0.33 (0.83) | 2.28 (0.69) | 3.59 (3.16) | 6.45 (3.57) | 5.85 (3.54) | 1.34 MN |
+B2X_ROW
+
+**What is left after the release on the fine ring is the line stations, not the release.** On the ring of 2,880 masses the figure is larger in the 20 minutes after the release (6.5 mm) than at it (3.6 mm). It rises and falls with the pull of the 48 line stations, which brake the swing of the mean radius, each with its whole pull at one place. The plan has that brake as an even pull around the ring. The same run with the stations changed:
+
+| 2,880 masses | Within a minute of the release | 1 to 10 min after | 10 to 20 min after | Line stations |
+|---|---|---|---|---|
+| 48 stations (as above) | 3.59 (3.16) | 6.45 (3.57) | 5.85 (3.54) | 1.34 MN |
+| The same lines at 192 stations | 3.18 (3.14) | 3.76 (0.55) | 2.64 (1.35) | 0.33 MN |
+| 48 stations, each pull spread over 370 km of ring | 3.28 (3.19) | 4.04 (0.64) | 2.94 (1.36) | 1.34 MN |
+| No brake on the mean radius, in the plan and on the ring | 3.21 (3.15) | 3.76 (0.54) | 2.58 (1.39) | 0.04 MN |
+| Brake of 100 N s/m^2 in place of 30 | 4.61 (3.25) | 12.71 (10.24) | 12.19 (9.81) | 3.68 MN |
+
+So 2.7 mm of the 6.5 mm is the casing dipping at 48 single places where a station pulls 1.3 MN. With the same pull at 192 places, or spread over 370 km by a force spreader, it is gone. This is a point for the lines' design and for the plan, which could carry each station's pull as what it is. It is taken up in Part E, where the same pull decides the brake's setting.
+
+**The final figure.** Without the stations' part the figure at the release falls by a factor of about three for each halving of the ring's spacing, away from the sled (29.4, 8.8, 3.2 mm) and near it (38.0, 10.8, 3.1 mm). Carried on by that rule the three rings point to about 1 mm away from the sled and a few tenths of a millimeter near it. B2X_TEXT
+
+The fine straight model, which has the real sled and bearing, gives 0.9 mm at the sled and behind it for the same release (item 1). So the two models now give the same answer from both sides:
+
+**The gap error at the planned release of the heaviest launch is about 1 mm, with an uncertainty of 1 mm either way. Round 34's 29 mm and 8.7 mm were the ring model's spacing.**
+
+- Reading the plan correctly through the release (setup, point 4) changed the figure by 0.2 mm. It was not the cause.
+- The LIMs' limit does not matter to it (item 3).
+- In the ten minutes before the release the figure is 2.3 mm on the 2,880 ring, and it falls with the spacing in the same way.
 
 ### 3. Keeping the LIMs' hold inside 1.605 N/m (SIM, 1,440 masses, log `partB34_gentler_plan_and_other_launches.txt`)
 
@@ -276,7 +307,33 @@ This counts mass only. The book's lines have their own work (the trolley lines c
 
 So the sentence for Chapter 11, "the number and size of the anchor lines needs to be tailored to the maximum launch capability", holds with these figures: up to a fast Mars launch the lines of the book can hold the ring still to a meter, and beyond that the line goes up with the square of the launch's pull, to 26 times as much for the 30 km/s cargo launch. Holding the ring still is a choice, since the cable carries every one of these launches with no line at all (round 34 and Parts A and B here). Part D asks what the lines buy besides a quiet ring when a launch does not go to plan. The answer there is: little, unless the zone is about 100 km long, which no launch class can have with lines of this weight.
 
-ITEM4
+### 4. One run of the ring: the fast Mars launch with the lines of item 3 (SIM, 720 masses, log `partG4_mars_with_zone_lines.txt`)
+
+The fast Mars launch (5,000 t to 12.0 km/s in space, 127 MN of pull at the release) on the ring, three ways: with no lines against the sled, with lines that pull down with the sled's whole outward pull in a zone of 2,754 km (7.0 kg/m of line, casing within 1 m inside its circle), and in a zone of 5,508 km (3.5 kg/m, within 1 m to either side). The holding lines of round 33 are there in all three, 40.8 s late and with their brake on the mean radius at 100 N s/m^2, as in round 34's runs with a zone.
+
+The ring's shape at the release (m):
+
+| | Mean radius | Off-center | Oval | 3 waves | 4 waves | 5 waves |
+|---|---|---|---|---|---|---|
+| Before the launch, loaded sled standing (all three) | -3.3 | 11.4 | 5.8 | 2.9 | 1.6 | 1.1 |
+| No lines against the sled | +3.7 | 6.9 | 2.9 | 1.0 | 0.8 | 0.6 |
+| Zone of 2,754 km | +1.1 | 0.4 | 0.4 | 0.1 | 0.2 | 0.2 |
+| Zone of 5,508 km | +1.1 | 0.4 | 0.4 | 0.1 | 0.4 | 0.3 |
+
+The gap error away from the sled (near it in brackets), mm:
+
+| | Launch up to 10 min before the release | 10 to 1 min before | Within a minute of it | 1 to 10 min after | 10 to 20 min after | Line stations |
+|---|---|---|---|---|---|---|
+| No lines against the sled | 2.5 (9.4) | 4.5 (3.0) | 5.4 (8.0) | 4.6 (4.3) | 4.9 (4.4) | 1.03 MN |
+| Zone of 2,754 km | 2.5 (9.4) | 4.0 (2.5) | 5.3 (8.8) | 3.7 (3.4) | 3.3 (5.1) | 0.42 MN |
+| Zone of 5,508 km | 2.5 (9.4) | 3.9 (2.4) | 5.1 (8.5) | 3.6 (3.2) | 3.3 (5.1) | 0.42 MN |
+
+- **The lines do what item 3 says.** At the release every long shape of the ring is within half a meter of the circle and the mean radius is 1.1 m out, where the cable alone lets the off-center shape stand 6.9 m out and the mean radius 3.7 m. The formula's "within 1 m" is what the run shows.
+- **The lines pull only while the sled pulls outward.** For the first 909 s of this launch the sled is slower than orbital speed and presses down, with 81 MN at the start. Lines cannot push, so the cable carries that part as it does a standing spacecraft, and the ring starts the launch in the standing sled's shape (11 m off center). It comes to its circle as the sled gets weightless and the lines keep it there.
+- **The gap does not care.** The gap error is the same with and without the lines, to a few tenths of a millimeter at the release (these are the 720-mass ring's figures, which Part B item 2 shows fall with the spacing). The holding stations pull 0.4 MN in place of 1.0 MN.
+- **What it asks of the lines.** In the zone of 2,754 km the lines pull 46 N for each meter of ring at the release, and a place on the ring is in the zone for 240 s. A line that is sized for just that pull goes through its whole swing in that time and takes in 11.7 km at its top, at 97 m/s. On the book's 6 kg/m of line the same pull is 116% of the rating. With the zone of 5,508 km it is 23 N/m, 480 s, 49 m/s, and 58% of the rating of the book's lines. The reeling power at the release is about 6 GW for the shorter zone and 3 GW for the longer one.
+
+So for the fast Mars launch the book's anchor system can hold the ring still within a meter to either side, at a little over half its rating, if its lines are free for that and can be reeled at about 50 m/s.
 
 ### 5. Down against up (FORMULA T5; figures of rounds 33 and 34)
 
@@ -421,7 +478,77 @@ The power goes at 20 km/s. The sled coasts with the spacecraft on it for 5 or 20
 
 D_ADDITION_PENDING
 
-C_PENDING
+## Part C. A plan that is wrong: mass and timing
+
+The plan is worked out for a sled of a stated mass that starts at a stated moment. What if the sled is heavier, or late?
+
+### On the ring (SIM, 720 masses, log `partC_plan_corrected.txt`)
+
+The heavy launch with a sled and spacecraft that weigh more than planned (the motor holds the planned course, so the pull is larger by that share), or with the whole launch running late. "Fixed": the controllers keep the plan. "Corrected": the plan is put right as in T4 from the moment named, or its clock is tied to where the sled is. Largest gap error away from the sled (near it in brackets), mm:
+
+| | Launch up to 10 min before the release | 10 to 1 min before | Within a minute of it | 1 to 10 min after | 10 to 20 min after | Line stations |
+|---|---|---|---|---|---|---|
+| Plan exact | 2.7 (9.3) | 22.3 (8.2) | 29.4 (38.0) | 23.1 (6.1) | 16.1 (6.3) | 1.43 MN |
+| 0.1% heavier, fixed | 2.4 (8.8) | 22.1 (7.3) | 29.4 (37.3) | 23.4 (6.3) | 14.4 (7.3) | 1.41 |
+| 0.1% heavier, corrected when the weight is on | 2.8 (9.2) | 22.2 (8.2) | 29.4 (37.9) | 23.1 (6.1) | 16.2 (6.4) | 1.43 |
+| 1% heavier, fixed | 6.9 (8.0) | 21.0 (8.2) | 29.3 (31.6) | 44.9 (9.6) | 32.9 (17.9) | 1.68 |
+| 1% heavier, corrected when the weight is on | 19.5 (12.2) | 21.5 (8.6) | 29.3 (37.6) | 23.3 (8.4) | 17.8 (7.7) | 1.42 |
+| 1% heavier, corrected at the start of the launch | 19.1 (13.3) | 23.1 (7.9) | 30.2 (38.9) | 23.5 (10.7) | 17.4 (6.5) | 1.42 |
+| 1% heavier, corrected 10 min before the release | 6.9 (8.0) | 44.4 (13.6) | 55.7 (37.7) | 58.9 (40.6) | 46.9 (44.5) | 1.71 |
+| 5% heavier, fixed | 39.6 (47.7) | 43.3 (47.4) | 73.2 (46.0) | 190 (38.5) | 157 (87.5) | 2.97 |
+| 5% heavier, corrected when the weight is on | 98.0 (43.6) | 27.6 (13.0) | 28.8 (36.7) | 27.9 (24.0) | 28.2 (14.7) | 1.54 |
+| 0.01 s late, fixed | 2.8 (9.3) | 22.3 (8.1) | 29.0 (38.0) | 21.5 (6.0) | 14.8 (5.7) | 1.43 |
+| 0.1 s late, fixed | 4.5 (9.3) | 22.4 (9.2) | 28.4 (38.7) | 23.0 (6.1) | 15.7 (8.1) | 1.43 |
+| 0.1 s late, plan's clock tied to the sled | 2.7 (9.3) | 22.2 (8.2) | 28.7 (37.9) | 19.4 (6.0) | 16.7 (6.1) | 1.44 |
+| 1 s late, fixed | 34.2 (58.8) | 34.9 (63.5) | 61.5 (70.8) | 80.9 (33.5) | 68.1 (62.6) | 1.66 |
+| 1 s late, plan's clock tied to the sled | 4.1 (11.1) | 21.8 (8.2) | 28.5 (37.2) | 23.3 (6.1) | 22.1 (8.6) | 1.45 |
+
+The first row is this ring's own figure for an exact plan (Part B item 2: it falls to about 1 mm as the ring gets finer). What a wrong plan adds is the difference from that row.
+
+**Mass.**
+
+- **0.1% is not seen.** Every figure is the exact plan's to within a millimeter or two.
+- **1% with the plan kept adds 4 mm in the launch and 22 mm after the release.** The release is where it shows, because the pull that goes is 1% larger than the plan leans for. 5% adds 37 mm in the launch and 170 mm after the release: the gap is lost.
+- **Correcting the plan late costs as much as it saves.** Put right when the weight has come on, or at the start of the launch, a 1% error is gone from the release on (the figures are the exact plan's again). But the correction itself shows 19 mm early in the launch, and 98 mm for 5%. The plan has by then leaned for an hour for the wrong weight, and the lean has to be made up (T4). Corrected ten minutes before the release it is worse than leaving it: 56 mm.
+- **So the mass has to be known to about half a percent before the plan starts to lean**, which is an hour or more before the sled's weight comes onto the ring. That is 50 t in 10,250 t. Weighing the loaded sled before it goes onto the launch track gives that. The tracks can weigh it again as it stands, but a correction at that point of more than a few tenths of a percent costs more than it saves.
+
+**Timing.**
+
+- **0.01 s late is not seen and 0.1 s adds 2 mm.** 1 s with the plan's clock kept loses the gap (34 to 81 mm, more near the sled).
+- **Tying the plan's clock to where the sled is cures it.** The plan is then read by the sled's place along the ring in place of by the time. With that, a launch 1 s late shows 4 mm in the launch and the exact plan's figures at the release. This costs nothing, since the tracks know where the sled is to a coil.
+- **So on the ring the start of the launch has to be on time to a few tenths of a second if the clock is fixed, and to no better than a few seconds if the plan follows the sled.** (A sled that is late by many seconds leaves the plan's lean ahead of it for that long. That was not run.) The fine model below is stricter about the fixed clock.
+
+### At the sled (SIM, fine model, log `partCf_wrong_plan_fine_model.txt`; FORMULA T1)
+
+The pass of Part A item 1 on a stretch of 640 km with a plan that is wrong and is not corrected. Largest gap error off the plan, mm:
+
+| 30 km/s unless noted | At the spacecraft | Along the sled | 0 to 10 km behind | 30 to 60 km | 60 to 100 km | 100 to 250 km | 250 to 600 km |
+|---|---|---|---|---|---|---|---|
+| Plan exact | 0.05 | 0.002 | 0.05 | 0.007 | 0.005 | 0.003 | 0.003 |
+| 0.1% heavier than planned | 0.06 | 0.02 | 0.10 | 0.29 | 0.40 | 0.79 | 1.7 |
+| 1% heavier | 0.22 | 0.17 | 0.92 | 2.9 | 4.0 | 7.9 | 16.7 |
+| 5% heavier | 1.1 | 0.87 | 4.6 | 14.5 | 20.1 | 39.7 | 83.5 |
+| 1% heavier, 10 km/s | 0.05 | 0.04 | 0.20 | 0.62 | 0.91 | 2.0 | 2.0 |
+| Law's reference 0.01 s late, tracks follow the sled | 2.2 | 0.9 | 2.2 | 1.2 | 0.9 | 0.8 | 0.8 |
+| Reference 0.1 s late | 15.5 | 7.8 | 21.1 | 12.3 | 9.2 | 8.1 | 7.8 |
+| Reference 0.1 s late, 10 km/s | 1.3 | 0.7 | 1.8 | 0.8 | 0.7 | 0.7 | 0.7 |
+| Reference 1 s late | 29 | 14 | 93 | 159 | 103 | 84 | 78 |
+| Tracks' commanded zone and reference both 0.2 ms late | 1.7 | 0.03 | 1.6 | 0.15 | 0.02 | 0.000 | 0.000 |
+| Both 1 ms late | 8.2 | 0.13 | 7.9 | 0.74 | 0.10 | 0.000 | 0.000 |
+| Both 3 ms late | 24 | 0.38 | 23 | 2.3 | 0.29 | 0.000 | 0.000 |
+
+- **A sled that is heavier than the plan says turns the path more than the reference has it, and the error grows with the distance behind the sled.** By formula it is 0.025 mm of gap for each kilometer behind the sled and each percent at 30 km/s (a third of the reference's error, T1), and the run shows that: 1% is 0.2 mm at the spacecraft and 17 mm at 600 km. So the sled itself does not mind a wrong mass. The ring behind it does, and how far the error really grows there is the ring model's figure above.
+- **A reference on a clock that is 0.1 s off shows 16 to 21 mm at the sled at 30 km/s.** That is past the 15 mm line, and it is stricter than the ring model's figure, which cannot see the sled. By formula the reference's corner is V t away from the sled's, 76 mm of gap for each second at 30 km/s far behind the sled. At 10 km/s the same 0.1 s is under 2 mm.
+- **The tracks under the sled have to be timed to the sled within about a millisecond.** If the commanded zone itself is 1 ms off (30 m at 30 km/s), the spacecraft's kick and the tracks' pull do not meet and the gap error at the spacecraft is 8 mm. 3 ms is 24 mm. Section 7.7 has the tracks commanded from where the sled is, which gives this. It is a figure for the sensing of the sled's place: 30 m at the top speed.
+
+### What Part C asks for
+
+| What | Has to be known to | Where that comes from |
+|---|---|---|
+| Mass of the loaded sled | 0.5% (50 t), an hour or more before the weight comes onto the ring | 22 mm more after the release for 1% with the plan kept; a late correction costs 19 mm for 1% |
+| Start of the launch, if the plan runs on a clock | 0.05 s | 16 to 21 mm at the sled for 0.1 s at 30 km/s |
+| Start of the launch, if the plan is read by where the sled is | a few seconds | 1 s late then shows 4 mm on the ring |
+| Place of the sled, for the tracks under it | 30 m at 30 km/s (1 ms) | 8 mm at the spacecraft for 1 ms |
 
 E_PENDING
 

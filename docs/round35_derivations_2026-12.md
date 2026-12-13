@@ -190,3 +190,54 @@ How large: the pattern meets a given wave for (zone length) / (V + w) = 58 ms. A
 The motor pushes the sled eastward with m dV/dt: 83.3 MN up to 5 km/s, then 416 GW / V. The casing gets the same push westward. If the casing passes it along its own length (Section 11.6), every meter of casing feels (push) / C: 1.87 N/m at the most, against the 1.605 N/m of the LIMs' hold.
 
 If nothing else takes it, the LIMs' hold passes it to the cable, and the cable runs faster by (impulse) / (m_c C). The impulse up to the release is (m_craft + m_sled) x V = 3.1e11 N s: 0.067 m/s. A cable that runs faster by dv presses outward more by 2 m_c v_c dv / R (S8): 16 N/m, which is 22 m more mean radius at the release (1.379 m for each N/m, S2). The braking gives back the empty sled's share, and 0.032 m/s and 11 m stay until the cable's speed is brought back.
+
+## T10. A cable on which the pair carries waves (the addition of 13 December)
+
+**Which cables.** T1's test for any cable is the sign of
+
+    q = m_c m_k v^2 - (m_c + m_k) T.
+
+With q above zero the pair carries no wave and its motions grow or die at sqrt(q) / M times the wavenumber (the present cable: 1,172 m/s). With q below zero the pair carries two waves, at a - s and a + s over the casing, s = sqrt(-q) / M. The same test read for the casing: the pair carries waves when the casing is lighter than m_c T / (m_c v^2 - T).
+
+| Cable (round 33 Part B1) | m_c, kg/m | v over the casing, m/s | T, GN | a, m/s | Pair | Casing has to be lighter than, kg/m |
+|---|---|---|---|---|---|---|
+| Present | 103,569 | 8,846.9 | 683.0 | 7,928 | no wave, grows at 1,172 m/s x wavenumber | 9,529 |
+| At the edge | 125,691 | 8,786.1 | 845.6 | 8,020 | at the edge: 12 m/s to the growing side | 12,000 |
+| 1% above the edge | 151,259 | 8,737.7 | 1,033.7 | 8,095 | waves at 7,031 and 9,160 m/s | 14,870 |
+
+"The edge" of round 33 is exactly the cable for which a 12,000 kg/m casing is the critical one.
+
+**The answer to a pull that goes at a moment nobody planned.** On a cable with two wave speeds w1 = a - s and w2 = a + s the pair's equation is M (d/dt + w1 d/dx)(d/dt + w2 d/dx) y = (push), and D = M (V + w1)(V + w2). A pull F_c that travelled at V against the cable and goes at t = 0 leaves, against the old plan, a triangle:
+
+- nothing ahead of the sled and nothing beyond the fast front at w2 t;
+- from the sled back to the slow front at w1 t a straight rise with the slope dq = F_c / D (the corner the spacecraft no longer makes);
+- at the slow front the peak, dq (V + w1) t;
+- from there a straight fall to nothing at the fast front, with the slope dq (V + w1) / (w2 - w1).
+
+The corners at the two fronts are dq (V + w2) / (w2 - w1) and dq (V + w1) / (w2 - w1). No knowledge ahead is needed: this is the pair's own answer, and with the gap held the casing and the cable make it together. On the cable 1% above the edge at 29 km/s: dq = 2.56 microradians, the peak grows by 92 mm for each second (5.5 m after a minute, 55 m after ten), and the corners at the fronts are 17.9 and 16.9 times dq, 46 and 43 microradians. The fronts are 2.1 km apart after one second.
+
+As the cable comes down to the edge, w2 - w1 goes to zero and the corners at the fronts grow without limit: the triangle becomes a ridge of the same height on a base that gets no wider. At the edge itself the pair has no answer that a casing can follow. So "above the edge" has to be above by enough that the two fronts part: the corners are (V + a) / (2 s) times dq, and s is 1,064 m/s at 1% above the edge.
+
+In the tool this answer is `PairStep(causal=True)` (the same sums as T2 with the growing motion taken off: P exp(ikV t) + A- exp(s- t) - A+ exp(s+ t)), and it is the law's reference from the moment the controllers know.
+
+**A casing that copies fully and is told nothing.** The law copies the cable smoothed over 5 km. What is sharper than that the casing does not copy, so at that scale the cable moves as a cable alone, with its own waves at v - c_T and v + c_T (c_T = sqrt(T / m_c), 2.6 km/s). Cable that passes the sled after the release is not turned, and where it meets the cable that was turned the cable alone makes corners of
+
+    dq (V + v) / (2 c_T)
+
+at its two fronts: 27 microradians on the present cable at 29 km/s, 19 on the cable 1% above the edge. A corner of that size against its own 5 km average is 0.4 x 5 km x the corner: 54 mm and 37 mm. So copying alone, with nothing told, leaves a gap error of that order at the cable's fronts on any cable.
+
+## T11. Notice, the lap of the sled, and the step that needs none
+
+**Notice (from T4).** A release that the controllers are told of a time t_n ahead leaves the ring short of the plan, in each shape, by that shape's part times exp(-growth x t_n). The long shapes grow slowly (the off-center shape by e in 1,000 s, the oval one in 680 s, 12 waves in 370 s), so the notice has to be several times 1,000 s for all of them to be planned. Part D finds 30 to 45 minutes.
+
+**The lap.** The casing is 44,473 km around. A sled at 29 km/s over the casing passes every place on it every 25.6 minutes, at 20 km/s every 37 minutes, at 10 km/s every 74 minutes. A fault at one place on the track is never more than one lap ahead of the sled.
+
+**The step that needs no notice.** The ring's answer is in proportion to the step in the pull, so the runs of Part D with steps of 38 to 576 MN give the size of step that stays under a given gap error by proportion.
+
+## T12. A stretch of track that gives no force
+
+A piece of casing that the spacecraft passes is pulled outward by the spacecraft with the impulse F_c / V for each meter (the pull F_c is spread over the spacecraft's length l for the time l / V). The tracks give the same impulse back. Where they give nothing, the piece of casing is left with the speed
+
+    F_c / (V m_k) = 1.65 m/s at 29 km/s, 1.07 m/s at 20 km/s, 0.32 m/s at 10 km/s
+
+toward the outside, against the cable. The sled's own 10 km give the same piece (525 kg/m x 10 km x the outward acceleration) / (V m_k) before the spacecraft arrives: 1.74, 1.13 and 0.34 m/s. Nothing in the pair holds that piece but the track that has failed and the casing's own stiffness as a tube, which the book does not give and the models do not have.
