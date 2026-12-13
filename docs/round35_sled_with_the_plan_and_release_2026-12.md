@@ -552,6 +552,23 @@ The pass of Part A item 1 on a stretch of 640 km with a plan that is wrong and i
 
 E_PENDING
 
-F_PENDING
+## Part F. The motor's push along the ring (FORMULA T9; SIM, 720 masses, log `partF_motor_push_along_the_ring.txt`)
+
+The motor pushes the sled eastward with 83.3 MN up to 5 km/s and with 416 GW over its speed after that, and the brake of the empty sled pushes the other way. The casing gets the same push westward. Section 11.6 has the casing pass the push along its own length, so in the run every meter of casing is pushed with (push) / (circumference). The launch is round 34 Part A's, on the ring of 720 masses. The reaction lines are not in the run, for the reason given in the third point below.
+
+Largest gap error away from the sled (near the sled in brackets), mm:
+
+| | Launch up to 10 min before the release | 10 to 1 min before | Within a minute of it | 1 to 10 min after | 10 to 20 min after | Line stations | LIMs give at the most | Casing slides along the ring |
+|---|---|---|---|---|---|---|---|---|
+| No push along the ring (round 34) | 2.65 (9.33) | 22.3 (8.2) | 29.4 (38.0) | 23.1 (6.1) | 16.1 (6.3) | 1.43 MN | 1.605 N/m, at the release only | 6.5 m |
+| Push along the ring, in the plan | 3.75 (9.33) | 22.4 (8.2) | 29.7 (38.2) | 23.0 (6.4) | 16.2 (6.5) | 1.59 MN | 1.605 N/m, also for the first 10 min | 53 m |
+| Push in the plan, LIMs allowed 5 N/m | 2.71 (9.33) | 22.4 (8.2) | 29.7 (38.2) | 23.3 (6.2) | 15.7 (6.7) | 1.44 MN | 2.40 N/m | 16 m |
+| Push along the ring, not in the plan | 10.7 (14.3) | 25.4 (14.3) | 35.8 (40.2) | 24.8 (10.6) | 16.1 (9.6) | 8.9 MN | 1.605 N/m | 53 m |
+
+- **The gap: nothing changes, if the push is in the plan.** At the release the figures are the same to 0.3 mm. In the launch the gap error is 3.75 mm in place of 2.65 mm, and that 1.1 mm is the LIMs being at their limit in the first ten minutes: with the LIMs allowed more it is 2.71 mm.
+- **The push has to be in the plan.** Left out of the plan it costs 8 mm in the launch and 6 mm at the release on this ring, and the line stations pull 8.9 MN in place of 1.4 MN, most of what a station is built for. The reason is the mean radius, which is then 10 m off the plan (next point). Putting the push in the plan costs nothing. It is known as well as the outward pull is.
+- **The LIMs' hold along the ring: the push asks for more than the LIMs give, for the first ten minutes.** 83.3 MN over the circumference is 1.87 N/m, and the LIMs give 1.605 N/m. For the 615 s in which the motor pushes with its full thrust the LIMs are at their limit and the casing slides 20 m westward. Through the whole launch it slides 53 m, against 6.5 m without the push. With LIMs that could give 2.4 N/m it would be 16 m. Nothing in the gap depends on this slide.
+- **The reaction lines take almost none of the push during the launch, and the cable takes it.** The reaction lines of Section 11.6 are a spring of 14,400 N for each meter that the casing moves along the ring. A slide of 53 m is 0.76 MN, under 1% of the push (FORMULA). The LIMs hold the casing in its place, so they pass the push to the cable, and the cable runs faster by (impulse) / (cable's mass): 0.067 m/s at the release. A cable that runs faster presses outward more, and the mean radius at the release is +61.4 m in place of +39.1 m. T9 gives 22 m, and the run gives 22.2 m. After the sled has been braked the cable keeps 0.032 m/s, the share of the spacecraft that has left, and the mean radius swings about a level 10 m higher than before (-1.7 to +19.0 m in place of -11.0 to +6.9 m; T9: 11 m).
+- **Over a day the push has to go to the ground all the same (FORMULA).** Each heavy launch leaves 1.5e11 N s in the ring, the momentum of 5,000 t at 30 km/s. Seven a day are 12 MN on the average. If that stays in the cable, the cable gains 0.22 m/s and the mean radius 77 m a day. If the reaction lines take it, the casing has to stand 0.85 km from its rest place along the ring (12 MN over 14,400 N/m), and the LIMs have to let it go there. Neither was run. Section 11.6 has the casing swing 3.0 km along the ring under one launch with the lines alone holding it, and a ring whose LIMs hold the casing in place, as in rounds 33 to 35, does not do that. Which of the two the design means, and how the LIMs hand the push over to the lines, is for the book.
 
 END_PENDING

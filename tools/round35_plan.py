@@ -2116,6 +2116,38 @@ def part_e(quick=False):
     log.close()
 
 
+def part_e2(quick=False):
+    """Part E, second set: the same day with the stations' pull at 192 places."""
+    log = Log('partE2_a_day_with_192_stations.txt')
+    n_l = 2 if quick else 5
+    gap_t = 86400.0 / 7
+    la = _plan_la(heavy_kw(unload=600.0))
+
+    def day(n, c0, st):
+        ls = [heavy_kw(t0=T0 + i * gap_t, unload=600.0) for i in range(n_l)]
+        p = held35(launches=ls, loads=[dict(d, t0=9000.0) for d in r34.SIX], t_after=3600.0, lines=dict(delay=40.8, c0=c0, stations=st), rec=20.0, n=n, plan=dict(nmax=500))
+        if quick:
+            p['t_end'] = T0 + 600.0
+        return p
+    cases = [('1,440 masses, 48 stations, brake on the mean radius 70 N s/m2', day(1440, 70.0, 48)), ('1,440 masses, the same lines at 192 stations, 70 N s/m2', day(1440, 70.0, 192))]
+    log('Part E, second set (SIM): the day of Part E on the ring of 1,440 masses with %d launches, with the lines at 48 stations and at 192. Lines 40.8 s late.' % n_l)
+    res = run_ring(log, cases, 'partE2_results.pkl')
+    for (name, _), r in zip(cases, res):
+        t_ = r['t']
+        log('   %s%s' % (name, '' if r['ok'] else '   STOPPED at %.0f s' % r['t_stop']))
+        log('      launch | gap far mm (near): its launch up to 10 min before its release | around its release | from then to the next start | line stations MN | LIMs N/m | mean radius off its plan m')
+        for i in range(n_l):
+            a, rel, b = T0 + i * gap_t, T0 + i * gap_t + la.t_rel, T0 + (i + 1) * gap_t
+            cells = []
+            for x, y in ((a, rel - 600.0), (rel - 600.0, rel + 600.0), (rel + 600.0, b)):
+                m = (t_ > x) & (t_ <= y)
+                cells.append('%7.2f (%.2f)' % (1e3 * r['gap_far'][m].max(), 1e3 * r['gap_near'][m].max()) if m.any() else '      -')
+            m = (t_ > a) & (t_ <= b)
+            if m.any():
+                log('      %d   %s | %7.3f | %6.3f | %.3f' % (i + 1, ' | '.join(cells), r['fl'][m].max() / 1e6, r['lim'][m].max(), np.abs(r['modes'][m, 0] - r['plan_modes'][m, 0]).max()))
+    log.close()
+
+
 def part_f(quick=False):
     """Part F: the motor's push along the ring."""
     log = Log('partF_motor_push_along_the_ring.txt')
@@ -2713,7 +2745,7 @@ def part_a5(quick=False):
     log.close()
 
 
-PARTS = {'A1': part_a1, 'Cf': part_cf, 'G1': part_g1, 'B2': part_b2, 'B1': part_b1, 'D1f': part_d1f, 'D0': part_d0, 'D1': part_d1, 'D2': part_d2, 'D3': part_d3, 'C': part_c, 'B34': part_b34, 'G4': part_g4, 'E': part_e, 'F': part_f, 'A4': part_a4, 'G2': part_g2, 'B2x': part_b2x, 'B2s': part_b2s, 'D4': part_d4, 'D5f': part_d5f, 'D5': part_d5, 'D6': part_d6, 'A5': part_a5}
+PARTS = {'A1': part_a1, 'Cf': part_cf, 'G1': part_g1, 'B2': part_b2, 'B1': part_b1, 'D1f': part_d1f, 'D0': part_d0, 'D1': part_d1, 'D2': part_d2, 'D3': part_d3, 'C': part_c, 'B34': part_b34, 'G4': part_g4, 'E': part_e, 'E2': part_e2, 'F': part_f, 'A4': part_a4, 'G2': part_g2, 'B2x': part_b2x, 'B2s': part_b2s, 'D4': part_d4, 'D5f': part_d5f, 'D5': part_d5, 'D6': part_d6, 'A5': part_a5}
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else ''
