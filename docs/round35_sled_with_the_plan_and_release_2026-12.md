@@ -367,7 +367,7 @@ It is not a difference that saves a launch that leaves its plan. Part D ran the 
 
 Paul, 17 November: track failure mostly means an unplanned release. "Before the sled arrives at a failed coil, the sled can be released on an unplanned trajectory." And 9 October, on the casing and the cable: "This is a hard and fast, unnegotiable rule and there cannot even be close calls."
 
-This part puts the two side by side. The gap of Chapter 7 is 100 mm, so a gap error of 100 mm is contact, and the 15 mm line is the one the brief set. The result, said once before the detail: **on the present cable a release that was not planned loses the gap, in both models, whatever the bearing's law, and whether or not the controllers are told at once.** A loss of the motor's power does not. So the safe answer to a fault is to cut the motor and keep the spacecraft on, and the release needs notice. The detail follows, and the addition of 13 December at the end takes up whether this belongs to the present cable.
+This part puts the two side by side. The gap of Chapter 7 is 100 mm, so a gap error of 100 mm is contact, and the 15 mm line is the one the brief set. The result, said once before the detail: **on the present cable a release that was not planned loses the gap, in both models, whatever the bearing's law, and whether or not the controllers are told at once.** A loss of the motor's power does not, as long as the planned release is more than about 35 minutes away. So the safe answer to a fault is to keep the spacecraft on the sled, and any change to the release needs 30 to 45 minutes of notice. The detail follows. The addition of 13 December, item 4 of this part, takes up whether the loss belongs to the present cable (it does) and what the safe answer to a failed stretch of track is.
 
 ### 1. An unplanned release at 10, 20 and 29 km/s
 
@@ -423,6 +423,7 @@ The power goes at 20 km/s. The sled coasts with the spacecraft on it for 5 or 20
 - **Why this is so different from a release.** Nothing jumps. The sled's pull depends on its mass and its speed, and at the moment the power goes both are what they were. What changes is the course from then on, and that is a slow change that the plan can follow once it is told. The shapes of more than 20 waves are short by 5 mm in all, against 1.6 m for the release at the same speed.
 - **Told a minute late it is 54 mm, and never told it is half a meter.** So the controllers have to learn of it within seconds, which the motor's own current tells them.
 - Whether the sled then coasts 5 minutes or 20 makes no difference.
+- **This is at 20 km/s, 102 minutes before the planned release.** It is not so late in the launch. Cut 12 minutes before the planned release, at 29 km/s, the same loss of power loses the gap, because the ring is then already leaning into a release that will not come as planned (item 4, case 2).
 
 ### 3. What holds the gap when the launch leaves its plan
 
@@ -487,7 +488,7 @@ The short answers.
 - **On the cable at the edge the gap is kept at the sled and lost around the ring within one to three minutes. On the present cable it is lost in both.**
 - So the loss at the sled within a second is a property of the present cable with the present casing. It is not a property of the release, and the two-thirds law is not the cause. The loss around the ring over minutes belongs to any ring whose shapes grow, and the present ring and the ring at the edge are both of that kind.
 - **Copying fully for a while does not save the present cable.** It keeps the gap inside 15 mm for 15 to 20 s at 10 km/s and not at all at 20 or 29 km/s, and the gap is lost within two seconds of the two-thirds law coming back.
-- **The safe answer on the present cable is to cut the motor, keep the spacecraft on the sled, and tell the controllers within ten seconds.** The spacecraft is then either braked to a stop on the sled, which needs no notice, or let go at a moment that is set at least 30 minutes ahead.
+- **The safe answer on the present cable is not to release.** A dead stretch of the motor is coasted across and the launch goes on. If the whole motor is lost, the spacecraft stays on the sled and the controllers are told within ten seconds. The sled is then braked to a stop with the spacecraft on, which needs no notice, or the spacecraft is let go at a moment that is set at least 30 minutes ahead. This holds while the planned release is more than about 35 minutes away. In the last 25 minutes before the planned release of the heaviest launch nothing that was run holds the gap if the whole motor is lost, and the launch has to be finished.
 
 #### (1) The same release on the two heavier cables
 
@@ -600,7 +601,69 @@ From the moment the controllers are told, which is at once, the casing copies th
 - **It delays the loss by about as long as the copying lasts, and no longer.** With the two-thirds law back, the gap error passes 100 mm 30 to 80 seconds later. With the copying kept on for the whole run it passes 100 mm at 155 s all the same, because the pair with the gap held is the thing that grows.
 - **So for the present cable the answer to item (2) is no.** Copying fully for 10, 30 or 60 s keeps the gap inside the 15 mm line only at 10 km/s, for 15 to 20 seconds. At 20 and 29 km/s the gap is past the line in under a second and past contact in 24 and 16 seconds, and there is no good moment to hand back to the two-thirds law.
 
-D_ADD3_PENDING
+#### (3) The safe answer to a failed stretch of track ahead of the sled, on the present cable
+
+**What is fixed before any run (FORMULA T11).**
+
+- The sled cannot stop short of the failed stretch. Braked at the motor's 416 GW with the spacecraft on, it takes 87 minutes and one and a half laps of the ring to stop from 20 km/s, and 3 hours and four and a half laps from 29 km/s. Coasting, it is back at the same place every 26 minutes at 29 km/s, 37 minutes at 20 km/s and 74 minutes at 10 km/s.
+- A release needs 30 to 45 minutes of notice (item 3), which is longer than a lap at 20 km/s and above.
+- So whatever is decided, the sled crosses the failed stretch with the spacecraft on it, at least once. The answer depends on what has failed, and there are four cases.
+
+**Case 1. A stretch of the motor's stator is dead and the rest of the motor works: coast across it and go on with the launch (FORMULA; SIM of Part C).** At 29 km/s the motor pushes with 14 MN. Over 100 km of dead stator the sled is without that push for 3.4 s and ends 5 m/s slower. From then on it falls behind its plan by 5 m every second, 3.5 km in the 12 minutes that are left, which is a tenth of a second. The pull that goes at the release is then 0.2 MN smaller than planned, where Part D item 3 put the limit at 1 to 2 MN, and Part C found that a plan read by where the sled is does not see a sled that is a second late. So a dead stretch of stator is no event. By the same figures the sled can lose its push over 700 km of track in the last minutes of the launch before the release is 1.5 MN off its plan. No release, no cut, and nothing for the controllers to do but know where the sled is.
+
+**Case 2. The motor is lost altogether (SIM, 720 masses, logs `partD2_power_lost.txt`, `partD6_coast_then_brake_or_release.txt`, `partD7_cut_before_the_planned_release.txt`).** The sled coasts with the spacecraft on it and the controllers are told at once. It is then either braked to a stop with the spacecraft on it after 5 minutes, or it lets the spacecraft go after a stated time of coasting, a moment the controllers have known since the cut. Largest gap error anywhere on the ring, mm:
+
+| Motor cut at | Before the planned release | Braked with the spacecraft on: first 5 min after the cut | the braking | Stations | Let go after coasting for | the coasting | within a minute of letting go | after it | Stations |
+|---|---|---|---|---|---|---|---|---|---|
+| 20 km/s | 102 min | 8.3 | 15.9 | 1.4 MN | 45 min | 17.2 | 21.6 | 10.6 | 1.7 MN |
+| | | | | | 30 min | 13.2 | 24.3 | 13.2 | 1.9 |
+| | | | | | 15 min | 148 | 134 | 112 | 5.7 |
+| 25 km/s | 56 min | 7.4 | 10.4 | 0.7 | 56 min, to the planned moment | 16.4 | 30.3 | 16.5 | 1.3 |
+| 27 km/s | 35 min | 8.0 | 11.1 | 2.0 | 35 min, to the planned moment | 19.2 | 33.6 | 18.2 | 1.7 |
+| 28 km/s | 24 min | 27 | 53 | 5.8 | 24 min, to the planned moment | 89 | 46 | 53 | 2.5 |
+| 29 km/s | 12 min | 212 | 431 | 10.3 | 12 min, to the planned moment | 359 | 346 | 306 | 4.4 |
+| | | | | | 30 min | 430 | 252 | 257 | 12.7 |
+| | | | | | 45 min | 432 | 136 | 182 | 11.1 |
+| | | | | | 60 min | 430 | 143 | 128 | 10.3 |
+| 29.5 km/s | 6 min | 805 | 1,433 | 22.5 | 6 min, to the planned moment | 236 | 299 | 330 | 3.5 |
+
+(For scale: the planned launch on this ring of 720 masses shows 5 mm at 20 km/s, 22 mm in its last ten minutes and 29 mm at its release, which Part B item 2 brings down to 1 to 2.5 mm on the finer rings. Told 10 s late, the braking after a cut at 20 km/s shows 18 mm in place of 16 mm.)
+
+- **With the planned release still more than about 35 minutes away, a lost motor is safe.** Cut at 20, 25 or 27 km/s, the gap error stays at 7 to 9 mm in the first five minutes. Braking to a stop with the spacecraft on needs no notice at all and shows 10 to 16 mm on this ring, with the stations at 0.7 to 2 MN. The sled stops 1.5 to 2.7 hours after the cut.
+- **Letting the spacecraft go is safe from 30 minutes after the cut.** Let go 30 or 45 minutes after a cut at 20 km/s, or at the planned moment after a cut at 25 or 27 km/s, the release shows 22 to 34 mm on this ring. That is the level of a planned release on this ring (29 mm). Let go after 15 minutes the gap is lost (148 mm).
+- **The sled does not have to be braked or emptied at once.** It coasts for as long as wanted. Coasting for 5 or for 20 minutes made no difference in item 2, and nothing in the coasting itself changes with time. That matters because a motor that is lost cannot brake either.
+- **In the last 25 minutes before the planned release nothing that was run is safe.** Cut at 28 km/s, 24 minutes before the release, the gap error is 27 to 89 mm: past the 15 mm line and short of contact. Cut at 29 km/s or 29.5 km/s, 12 and 6 minutes before, it is 200 to 1,400 mm whatever is done afterward: braked, let go at the planned moment, or let go later.
+- **Why.** By then the ring is leaning into the release, and the lean is made for one place, one moment and one pull. A sled that coasts from 29 km/s is 360 km short of the planned place of release at the planned moment, and its spacecraft pulls 42 MN less than planned. Taking the planned release away at 12 minutes' notice is the same kind of change as making one at 12 minutes' notice (item 3: 615 mm with 10 minutes), with the sign turned.
+- **So the last 25 to 35 minutes of the heaviest launch are committed.** In that time the launch has to be finished as planned. From 28 to 30 km/s the sled gains 2 km/s. Part C found that a pull at the release which is 1% off its plan adds 22 mm. 1% of the pull is 150 m/s in the speed, so the motor may fall short by 7% of its push over those minutes at the very most (FORMULA from Part C's SIM). One option was not run: the plan read by where the coasting sled is, with the spacecraft let go at the planned place. By Part C's figures for a pull that is 3.5% to 7% off its plan it would be past the line as well, but that is my estimate and not a result.
+
+**Case 3. A rail that carries the sled has failed (not in any model of this round).** The sled reaches the place within one lap, which is 26 minutes at 29 km/s. That is less than the notice a release needs, and the sled cannot stop. So on the present cable there are two ways only. Either the sled can cross a failed section of rail with the spacecraft on it, or the spacecraft is let go without notice and the gap is lost (item 1). An unplanned release is harmless only within 100 to 190 m/s of the orbital velocity, where the spacecraft pulls less than 1 to 2 MN either way (FORMULA: 10.6 kN for each m/s there). I cannot say whether a sled of 10 km can cross a failed section of rail. The rails are not designed in the book and are not in these models. What this round can say is what it means for the book: with the present cable, the rails have to be built so that one failed section can be crossed, because the ring cannot take the other way out.
+
+**Case 4. A stretch of the ring's own levitation track is dead (SIM, fine model, log `partA5_dead_stretch.txt`; FORMULA T12).** This is not the mass driver's track but the bearing under it. A stretch of 20, 100 or 500 m that gives no force at all between the casing and the cable, with a plan that knows nothing of it:
+
+| Sled over the casing | Kick from the spacecraft | Kick from the sled's own 10 km | Past 15 mm after the sled's front arrives | Gap error when the spacecraft arrives | 0.1 s later |
+|---|---|---|---|---|---|
+| 10 km/s | 0.32 m/s | 0.34 m/s | 0.31 s | 162 mm | 223 mm |
+| 20 km/s | 1.07 m/s | 1.13 m/s | 0.12 s | 271 mm | 468 mm |
+| 29 km/s | 1.65 m/s | 1.74 m/s | 0.08 s | 288 mm | 592 mm |
+| 29 km/s, empty sled | | 1.74 m/s | 0.08 s | 275 mm | 438 mm |
+
+(The length of the dead stretch makes no difference in this model: 20, 100 and 500 m give the same figures to 3 mm.)
+
+- **In this model a dead stretch of the bearing is lost to the sled itself, before the spacecraft gets there, and an empty sled does the same.** So letting the spacecraft go would not help here even if the ring could take it.
+- **But this model cannot answer the question, and I do not know the answer.** Its casing has no stiffness of its own, so nothing but the track holds a piece of casing in place. A real stretch of 20 m with a dead track already has to hang its own weight on its neighbors with no sled anywhere near, 95 kN for each meter and 1.9 MN in all. The sled adds 60 kN/m for a third of a second, 1.2 MN on those 20 m, which is less than the casing's own weight there. The spacecraft adds 4.6 MN/m for 4 milliseconds, 93 MN on those 20 m, a kick of 1.65 m/s. To stop that within 50 mm the neighbors have to hold the piece with about 13 MN (FORMULA). Whether the casing's structure does that is not known. The book gives the casing no stiffness, and Section 7.7's protection is that the bearing has no single failure which leaves a stretch dead.
+- A coil that only misses its commanded pull, with the law still acting, costs 25 mm at 30 km/s, 15 mm at 20 km/s and 4 mm at 10 km/s (Part A item 4). That is the case the models do cover.
+
+**Put plainly.**
+
+| What has failed | What to do | Notice | Shown by |
+|---|---|---|---|
+| A stretch of the motor's stator | Coast across it and go on with the launch | none | FORMULA, and Part C's SIM for a sled that is a little late and a little slow |
+| The whole motor, with the planned release more than 35 min away | Keep the spacecraft on. Tell the controllers within 10 s. Then brake to a stop with the spacecraft on, or coast and let it go | none for the braking; 30 min at least, better 45, for letting go | SIM (720 masses) |
+| The whole motor, in the last 25 min before the planned release | Nothing that was run holds the gap. The motor has to deliver at least 93% of its planned push over those minutes | | SIM (720 masses), FORMULA |
+| A rail under the sled | The sled has to be able to cross it. Otherwise the gap is lost | | not in the models |
+| A stretch of the ring's own bearing | Not answered. It turns on the casing's stiffness | | model without stiffness: lost |
+
+**Against Paul's statement of 17 November.** "Before the sled arrives at a failed coil, the sled can be released on an unplanned trajectory." On the present cable, with the present casing, that release is itself what the rule of 9 October forbids: the casing meets the cable within a second at 29 km/s and within 15 seconds at 10 km/s. The two statements cannot both stand on this ring. Three things would let them. A heavier cable, on which the pair carries waves (the cable 1% above the edge, 151,259 kg/m: no contact, with lines larger than round 33's). A casing lighter than 9,530 kg/m on the present cable, by formula only. Or a track and a motor that do not need the unplanned release: a sled that can cross a failed section, and a motor that cannot be lost as a whole in the last half hour.
 
 ## Part C. A plan that is wrong: mass and timing
 
