@@ -1108,6 +1108,12 @@ def ring_case(par):
             react['max'] = max(react.get('max', 0.0), abs(push))
             return fr, ft - push / nk
         rg.hold = hold_with_thrust
+    hook = None
+    if par.get('hook'):
+        # a later round's additions to the run: 'module:function', called with the parts of the run; it gives back
+        # an object with record() (values to keep at each record) and finish() (values for the result)
+        mod_, fn_ = par['hook'].split(':')
+        hook = getattr(__import__(mod_), fn_)(rg=rg, di=di, law=law, lines=lines, par=par)
     if par.get('start'):
         with open(os.path.join(LOGS, par['start']), 'rb') as f:
             r34.set_state(rg, law, lines, pickle.load(f))
@@ -1162,6 +1168,9 @@ def ring_case(par):
         out['plan_modes'].append(pm)
         out['sled'].append(di.sled[0] if di.sled else (0.0, 0.0, 0.0))
         out['react'].append(react.get('f', 0.0))
+        if hook is not None:
+            for k_, v_ in hook.record().items():
+                out.setdefault(k_, []).append(v_)
         if info['t_15mm'] is None and mx['gap_far'] > 0.015:
             info['t_15mm'] = rg.t
         if rg.t >= prog_next:
@@ -1183,6 +1192,8 @@ def ring_case(par):
                launches=[dict(t0=L_['la'].t0, t_rel=L_['la'].t0 + L_['la'].t_rel, t_stop=L_['la'].t0 + L_['la'].t_stop, ang0=L_['la'].ang0, name=L_['la'].name,
                               t_event=L_['la'].t0 + getattr(L_['la'], 't_event', L_['la'].t_rel)) for L_ in di.launches],
                react_max=react.get('max', 0.0))
+    if hook is not None:
+        res.update(hook.finish())
     return res
 
 
