@@ -82,10 +82,10 @@ The two models now overlap. The fine model reaches 600 km behind the sled. The r
 | Ring | 62 km apart (720) | 9.3 mm | 2.65 mm |
 | Ring | 31 km (1,440) | 3.1 mm | 0.98 mm |
 | Ring | 15 km (2,880) | 0.83 mm | 0.33 mm |
-| RING_5760 |
+| Ring | 7.7 km (5,760) | 0.33 mm | 0.32 mm |
 | Fine straight model, real sled and bearing | 20 m | 0.05 mm at the spacecraft, 0.003 to 0.02 mm from 30 to 600 km behind | |
 
-- **They agree in the sense that the ring model's figure goes to the fine model's as its masses get closer.** Each halving of the spacing takes the ring's figure down by a factor of about three, near the sled and away from it. Round 34's "2 to 4 mm near the sled" was the 15 km ring's figure with the minutes of the release in it. Up to ten minutes before the release the same ring gives 0.8 mm near the sled and 0.3 mm away from it.
+- **They agree in the sense that the ring model's figure goes toward the fine model's as its masses get closer.** Near the sled each halving of the spacing takes the ring's figure down by a factor of about three (9.3, 3.1, 0.83, 0.33 mm). Away from the sled it does the same down to 0.3 mm and stays there on the finest ring. I take that 0.3 mm to be the line stations' small pull at single places during the launch (Part B item 2). It was not separated out. Round 34's "2 to 4 mm near the sled" was the 15 km ring's figure with the minutes of the release in it. Up to ten minutes before the release the same ring gives 0.8 mm near the sled and 0.3 mm away from it.
 - **Where they overlap the fine model is the one to believe.** It has 750 masses where the ring model at its finest has one, and the real bearing. Its figure there is 0.003 mm.
 - **So the ring's 2 to 4 mm was the ring model's own.** Behind the sled the gap is held to hundredths of a millimeter in the model that has the sled, the bearing and the plan together. This closes the first open point of round 34.
 
@@ -163,7 +163,7 @@ The heavy launch on the ring as in round 34 Part A, run to 20 minutes after the 
 | 720, release on the plan's grid | 2.65 (9.33) | 22.25 (8.18) | 29.40 (37.96) | 23.08 (6.12) | 16.08 (6.29) | 1.43 MN |
 | 1,440 (31 km) | 0.98 (3.09) | 6.27 (2.25) | 8.79 (10.83) | 8.23 (4.23) | 7.18 (3.97) | 1.38 MN |
 | 2,880 (15 km) | 0.33 (0.83) | 2.28 (0.69) | 3.59 (3.16) | 6.45 (3.57) | 5.85 (3.54) | 1.34 MN |
-B2X_ROW
+| 5,760 (7.7 km) | 0.32 (0.33) | 1.24 (0.35) | 2.55 (1.84) | 6.29 (3.44) | 6.06 (3.53) | 1.34 MN |
 
 **What is left after the release on the fine ring is the line stations, not the release.** On the ring of 2,880 masses the figure is larger in the 20 minutes after the release (6.5 mm) than at it (3.6 mm). It rises and falls with the pull of the 48 line stations, which brake the swing of the mean radius, each with its whole pull at one place. The plan has that brake as an even pull around the ring. The same run with the stations changed:
 
@@ -177,15 +177,16 @@ B2X_ROW
 
 So 2.7 mm of the 6.5 mm is the casing dipping at 48 single places where a station pulls 1.3 MN. With the same pull at 192 places, or spread over 370 km by a force spreader, it is gone. This is a point for the lines' design and for the plan, which could carry each station's pull as what it is. It is taken up in Part E, where the same pull decides the brake's setting.
 
-**The final figure.** Without the stations' part the figure at the release falls by a factor of about three for each halving of the ring's spacing, away from the sled (29.4, 8.8, 3.2 mm) and near it (38.0, 10.8, 3.1 mm). Carried on by that rule the three rings point to about 1 mm away from the sled and a few tenths of a millimeter near it. B2X_TEXT
+**The final figure.** The figure at the release falls with the ring's spacing: 29.4, 8.8, 3.6 and 2.6 mm away from the sled on the four rings, and 38.0, 10.8, 3.2 and 1.8 mm near it. The first two halvings of the spacing each take it down by a factor of three. The last one takes it down by a factor of 1.4 away from the sled and 1.7 near it, so the ring model is settling. Carried on from the last three rings it ends at about 2.3 mm away from the sled and 1.6 mm near it. About 0.4 mm of that is the 48 stations' part (the table above: 3.59 against 3.21 mm with no brake).
 
-The fine straight model, which has the real sled and bearing, gives 0.9 mm at the sled and behind it for the same release (item 1). So the two models now give the same answer from both sides:
+The fine straight model, which has the real sled and bearing, gives 0.9 mm at the sled and behind it for the same release (item 1). The two models bracket the answer:
 
-**The gap error at the planned release of the heaviest launch is about 1 mm, with an uncertainty of 1 mm either way. Round 34's 29 mm and 8.7 mm were the ring model's spacing.**
+**The gap error at the planned release of the heaviest launch is 1 to 2.5 mm. Round 34's 29 mm and 8.7 mm were the ring model's spacing.**
 
 - Reading the plan correctly through the release (setup, point 4) changed the figure by 0.2 mm. It was not the cause.
 - The LIMs' limit does not matter to it (item 3).
-- In the ten minutes before the release the figure is 2.3 mm on the 2,880 ring, and it falls with the spacing in the same way.
+- In the ten minutes before the release the figure is 2.3 mm on the 2,880 ring and 1.2 mm on the 5,760 ring.
+- After the release the finest ring shows the same 6.3 mm as the 2,880 ring. That part does not fall with the spacing, because it is the stations' pull at single places (the table above).
 
 ### 3. Keeping the LIMs' hold inside 1.605 N/m (SIM, 1,440 masses, log `partB34_gentler_plan_and_other_launches.txt`)
 
@@ -444,7 +445,7 @@ The power goes at 20 km/s. The sled coasts with the spacecraft on it for 5 or 20
 
 (From 15 minutes on, each row holds two runs, with the growing part of the shortfall taken out over 300 s and over 3,000 s. They differ little.)
 
-- **With 45 minutes of notice an early release is a planned release.** The figures then stop changing, and they are at the level of the planned release on this ring of 720 masses (22 to 29 mm away from the sled in item 2 of Part B, which comes down to 3.6 to 9 mm on the finer rings). The line stations are at 1.4 to 2 MN, as in the planned release.
+- **With 45 minutes of notice an early release is a planned release.** The figures then stop changing, and they are at the level of the planned release on this ring of 720 masses (22 to 29 mm away from the sled in item 2 of Part B, which comes down to 2.6 to 9 mm on the finer rings). The line stations are at 1.4 to 2 MN, as in the planned release.
 - **30 minutes is nearly as good.** 20 minutes is not (up to 98 mm), and anything under 15 minutes loses the gap.
 - **Short notice is worse than none in the minutes before the release.** Told a few minutes ahead, the plan tries to make up in minutes a lean that takes most of an hour, and that takes more force than the gap can pass. Notice has to be long or it should not be acted on.
 - **Why 45 minutes.** The plan leans into a release in every shape at that shape's own rate of growth, and the long shapes grow slowly: the off-center shape by e in 1,000 s, the oval in 680 s. With 45 minutes the off-center shape is short by 1.7 m of its 25 m and every shape above 12 waves by under a millimeter.
@@ -626,7 +627,7 @@ The heavy launch with a sled and spacecraft that weigh more than planned (the mo
 | 1 s late, fixed | 34.2 (58.8) | 34.9 (63.5) | 61.5 (70.8) | 80.9 (33.5) | 68.1 (62.6) | 1.66 |
 | 1 s late, plan's clock tied to the sled | 4.1 (11.1) | 21.8 (8.2) | 28.5 (37.2) | 23.3 (6.1) | 22.1 (8.6) | 1.45 |
 
-The first row is this ring's own figure for an exact plan (Part B item 2: it falls to about 1 mm as the ring gets finer). What a wrong plan adds is the difference from that row.
+The first row is this ring's own figure for an exact plan (Part B item 2: it falls to 1 to 2.5 mm as the ring gets finer). What a wrong plan adds is the difference from that row.
 
 **Mass.**
 
