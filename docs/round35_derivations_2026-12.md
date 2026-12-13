@@ -234,6 +234,12 @@ at its two fronts: 27 microradians on the present cable at 29 km/s, 19 on the ca
 
 **The step that needs no notice.** The ring's answer is in proportion to the step in the pull, so the runs of Part D with steps of 38 to 576 MN give the size of step that stays under a given gap error by proportion.
 
+**A release that is taken away.** The same holds with the sign turned. Before a planned release the ring leans into it, in each shape by that shape's part times exp(-growth x time left). If the release is then cancelled or moved with a time t_n left, the ring has to give back a lean that it has already made, and it is off the new plan by the same exp(-growth x t_n) share. So cancelling a planned release needs the same 30 to 45 minutes of notice as making one. The runs of Part D item 4 show it: a motor that is lost 12 minutes before the planned release loses the gap whatever the sled then does.
+
+**Stopping.** Braked at the power P, a sled of mass m takes m v^2 / (2 P) to stop from v and travels m v^3 / (3 P): with the spacecraft on (10,250 t) and 416 GW that is 82 minutes and 64,000 km from 20 km/s and 173 minutes and 199,000 km from 29 km/s, plus 5 minutes and 1,500 km at the thrust's limit below 5 km/s. That is 1.5 and 4.5 laps of the ring.
+
+**A dead stretch of the motor.** At the speed V the motor pushes with P / V. A stretch of length L without it takes L / V and leaves the sled slower by P L / (m V^2): 4.8 m/s for 100 km at 29 km/s. The spacecraft's pull changes by 2 m_craft (V + 516 m/s) / R for each m/s: 43 kN at 30 km/s over the casing (10.6 kN at the orbital velocity). So 100 km of dead motor changes the pull at the release by 0.2 MN.
+
 ## T12. A stretch of track that gives no force
 
 A piece of casing that the spacecraft passes is pulled outward by the spacecraft with the impulse F_c / V for each meter (the pull F_c is spread over the spacecraft's length l for the time l / V). The tracks give the same impulse back. Where they give nothing, the piece of casing is left with the speed
@@ -241,3 +247,5 @@ A piece of casing that the spacecraft passes is pulled outward by the spacecraft
     F_c / (V m_k) = 1.65 m/s at 29 km/s, 1.07 m/s at 20 km/s, 0.32 m/s at 10 km/s
 
 toward the outside, against the cable. The sled's own 10 km give the same piece (525 kg/m x 10 km x the outward acceleration) / (V m_k) before the spacecraft arrives: 1.74, 1.13 and 0.34 m/s. Nothing in the pair holds that piece but the track that has failed and the casing's own stiffness as a tube, which the book does not give and the models do not have.
+
+For scale, on a dead stretch of 20 m: the casing's own weight there is 95 kN/m x 20 m = 1.9 MN, which the neighbors have to carry with no sled near. The sled's own 10 km add 60 kN/m for 0.35 s, 1.2 MN. The spacecraft adds 576 MN / 124 m = 4.6 MN/m for 4.3 ms, 93 MN. The 240 t of casing leave with 1.65 m/s and 0.33 MJ, and a hold that stops them within the distance x pulls with 2 x 0.33 MJ / x at its peak: 13 MN for 50 mm.
