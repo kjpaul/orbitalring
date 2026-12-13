@@ -476,7 +476,130 @@ The power goes at 20 km/s. The sled coasts with the spacecraft on it for 5 or 20
 - **It is the step that loses the gap, and the loss is in proportion to it.** The figures with the course kept are the same as with the empty sled braked (item 1). A tenth of the spacecraft at 29 km/s gives a tenth of the gap error.
 - **By that proportion, the step that stays under 15 mm on this ring is 1 to 2 MN.** That is about 15 t leaving the sled at 29 km/s, 35 t at 20 km/s, or 100 t at 10 km/s. Anything heavier that leaves the sled without notice is past the line.
 
-D_ADDITION_PENDING
+### 4. The addition of 13 December: other cables, a casing that copies fully, and the safe answer to a failed stretch of track
+
+The book session asked three things after reading items 1 to 3. Does a casing that copies the cable fully keep the gap where the two-thirds law loses it, on the ring with the cable 1% above the edge and on the ring at the edge? On the present cable, what if the casing is told to copy fully for the first 10, 30 or 60 s? And what is the safe answer to a failed stretch of track ahead of the sled?
+
+The short answers.
+
+- **On the cable 1% above the edge the release is survived: there is no contact in either model at any of the three speeds.** At the sled the gap error is 6 mm. Around the ring it reaches 17 to 69 mm over the following minutes, which is past the 15 mm line, and the line stations are asked for up to 40 MN.
+- **On the cable at the edge the gap is kept at the sled and lost around the ring within one to three minutes. On the present cable it is lost in both.**
+- So the loss at the sled within a second is a property of the present cable with the present casing. It is not a property of the release, and the two-thirds law is not the cause. The loss around the ring over minutes belongs to any ring whose shapes grow, and the present ring and the ring at the edge are both of that kind.
+- **Copying fully for a while does not save the present cable.** It keeps the gap inside 15 mm for 15 to 20 s at 10 km/s and not at all at 20 or 29 km/s, and the gap is lost within two seconds of the two-thirds law coming back.
+- **The safe answer on the present cable is to cut the motor, keep the spacecraft on the sled, and tell the controllers within ten seconds.** The spacecraft is then either braked to a stop on the sled, which needs no notice, or let go at a moment that is set at least 30 minutes ahead.
+
+#### (1) The same release on the two heavier cables
+
+**What decides it (FORMULA T10).** With the gap held, the casing and the cable move as one, and whether that pair can carry a wave depends on the sign of m_c m_k v^2 - (m_c + m_k) T.
+
+| Cable (round 33 Part B) | Cable, kg/m | Tension | The pair, gap held | The pair carries waves if the casing is lighter than |
+|---|---|---|---|---|
+| Present | 103,569 | 683 GN | no wave: every shape grows or dies at 1,172 m/s times its wavenumber | 9,529 kg/m |
+| At the edge | 125,691 | 846 GN | at the edge itself: 12 m/s times the wavenumber | 12,000 kg/m |
+| 1% above the edge | 151,259 | 1,034 GN | two waves, at 7,031 and 9,160 m/s over the casing | 14,870 kg/m |
+
+"The edge" of round 33 turns out to be exactly the cable for which the 12,000 kg/m casing is the critical one. On a cable that carries waves, a pull that stops at a moment nobody planned has a bounded answer that starts at that moment: the change runs off along the ring as two fronts, and the casing and the cable go together. On the present cable there is no such answer. The only bounded answer there starts before the release (T2), which is the plan.
+
+**At the sled (SIM, fine model, log `partD5f_other_cables_and_full_copy_fine_model.txt`).** The release of item 1, the controllers told at once. "Copies fully" is the arrangement of round 33 Part B4: the casing copies the whole of what the cable does, with no riding brake. "Told" means the law's reference from the release on is the old plan plus the pair's own answer to the loss of the pull (T10). "Told nothing" means the casing only copies the cable as the gap sensors see it, averaged over the length named. Largest change of the gap on the stretch, mm:
+
+| Cable | Law | Release at | First 0.1 s | 0.1 to 1 s | 1 to 9 s | Over 15 mm beyond the planned movement at | Contact at | Tracks' largest pull |
+|---|---|---|---|---|---|---|---|---|
+| Present | two-thirds law (item 1) | 29 km/s | 16 | 106 | 326 | 0.2 s | 0.92 s | 577 kN/m |
+| 1% above the edge | two-thirds law, old plan kept | 29 km/s | 19 | 74 | 314 | 0.33 s | 1.55 s | 656 |
+| 1% above the edge | two-thirds law, told | 29 km/s | 19 | 7.2 | 5.9 | never | never | 637 |
+| 1% above the edge | copies fully, told | 10 km/s | 2.5 | 0.4 | 0.3 | never | never | 267 |
+| | | 20 km/s | 10.6 | 3.2 | 2.5 | never | never | 562 |
+| | | 29 km/s | 19.2 | 7.2 | 5.9 | never | never | 622 |
+| 1% above the edge | copies fully, told nothing, averaged over 5 km | 10 km/s | 2.5 | 4.7 | 7.2 | never | never | 277 |
+| | | 20 km/s | 10.5 | 19.6 | 30.2 | 1.75 s | never | 585 |
+| | | 29 km/s | 19.0 | 32.8 | 50.4 | 0.82 s | never | 649 |
+| 1% above the edge | copies fully, told nothing, averaged over 2 km | 29 km/s | 19.1 | 18.0 | 20.1 | never | never | 634 |
+| | averaged over 1 km | 29 km/s | 19.2 | 9.8 | 9.8 | never | never | 629 |
+| At the edge | copies fully, told | 10 km/s | 2.5 | 0.5 | 0.4 | never | never | 666 |
+| | | 20 km/s | 10.6 | 3.9 | 3.0 | never | never | 1,420 |
+| | | 29 km/s | 19.2 | 8.7 | 7.1 | never | never | 1,097 |
+| At the edge | copies fully, told nothing, averaged over 5 km | 10 km/s | 2.5 | 5.6 | 9.2 | never | never | 278 |
+| | | 20 km/s | 10.5 | 23.6 | 38.7 | 1.06 s | never | 588 |
+| | | 29 km/s | 18.9 | 39.4 | 64.6 | 0.58 s | never | 653 |
+| At the edge | copies fully, told nothing, averaged over 2 km | 29 km/s | 19.0 | 22.1 | 25.7 | never | never | 635 |
+| | averaged over 1 km | 29 km/s | 19.1 | 12.5 | 12.5 | never | never | 629 |
+
+(The first 0.1 s holds the casing's planned movement in the gap under the spacecraft, 14.7 mm at 29 km/s, 9.3 mm at 20 and 2.5 mm at 10. What is over that is the release.)
+
+- **Yes: on both heavier cables the gap is kept.** With the controllers told, the release at 29 km/s adds 4.5 mm to the planned movement in the first tenth of a second, while the tracks ahead still pull for a spacecraft that does not come. After that the gap error is 6 to 9 mm, at the two fronts that run off along the ring, and it stays there. The runs were carried to 60 s on a coarser grid: 5.8 mm on the cable 1% above the edge and 7.0 mm on the cable at the edge at the end, with the casing by then 5.5 m and 6.8 m off the path of the old plan and the cable with it.
+- **It is the cable that does it, not the copying.** On the cable 1% above the edge the two-thirds law holds the gap just as well, if it is told (5.9 mm). And the two-thirds law that keeps the old plan loses the gap there too, in 1.55 s. What the release needs is a reference that the pair can follow from the moment of the release, and only a cable on which the pair carries waves has one.
+- **A casing that copies fully and is told nothing keeps the gap too, if it copies finely enough.** Averaged over 5 km, as round 33 had it, the casing misses the corner that the cable keeps at the place of release: 50 mm on the one cable and 65 mm on the other at 29 km/s, steady, over the 15 mm line and short of contact. Averaged over 1 km it is 10 to 13 mm. So on these cables the gap sensors alone are enough, with no word from the controllers at all, if the casing copies shapes down to about a kilometer.
+- **At the edge the tracks are over their rating when told.** The told reference on the cable at the edge asks the tracks for 1,100 to 1,400 kN/m, about twice the 574 kN/m of a compensation pair, because the two fronts of T10 run at nearly the same speed there and the corners between them are sharp. Told nothing and averaged over 1 km, the same cable keeps the gap with 629 kN/m. On the cable 1% above the edge the tracks pull 560 to 650 kN/m in every case, at their rating or a tenth over it.
+
+**On the ring (SIM, 720 masses, log `partD5_other_cables_and_full_copy_on_the_ring.txt`).** The two rings of round 33 Part B4, the casing copying the cable fully in every shape, each with its own plan of the heavy launch. The planned launch itself runs up to the event with a gap error of 1.6 mm away from the sled on the ring 1% above the edge and 3.9 mm on the ring at the edge (present ring: 2.65 mm). Then the spacecraft is let go. Largest gap error anywhere on the ring, mm:
+
+| Ring | Release at | Controllers | 0 to 10 s after | 10 to 60 s | 1 to 5 min | 5 to 15 min | 15 to 30 min | Over 15 mm after | Contact after | Line stations |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Present, two-thirds law (item 1) | 10 km/s | told at once | 1.9 | 55 | 491 | 722 | | | | 13.5 MN |
+| | 20 km/s | told at once | 4.6 | 228 | 2,168 | over 3 m | | | | 20 |
+| | 29 km/s | told at once | 8.6 | 389 | over 3 m | | | | | 15 |
+| 1% above the edge, copies fully | 10 km/s | told at once | 1.1 | 2.5 | 8.1 | 17.4 | 17.3 | 12 min | never | 11.4 |
+| | 20 km/s | told at once | 3.1 | 10.8 | 20.9 | 38.4 | 38.0 | 91 s | never | 21.3 |
+| | 29 km/s | told at once | 4.4 | 18.8 | 36.9 | 68.8 | 68.2 | 44 s | never | 40.2 |
+| | 29 km/s | not told | 140 | 500 | 947 | 955 | 913 | 3 s | 9 s | 40.8 |
+| | 29 km/s | told 10 s late | 140 | 869 | 1,271 | 1,017 | 805 | 3 s | 9 s | 40.7 |
+| At the edge, copies fully | 10 km/s | told at once | 1.2 | 17.6 | 157 | 199 | 140 | 55 s | 182 s | 12.7 |
+| | 20 km/s | told at once | 3.5 | 77 | 665 | 849 | 597 | 23 s | 71 s | 25.0 |
+| | 29 km/s | told at once | 21.7 | 135 | 1,137 | 1,423 | 1,008 | before it | 52 s | 46.3 |
+
+- **1% above the edge: the release itself is not seen, and there is no contact at any speed.** In the first ten seconds the gap error is what it was before the release (4.4 mm at 29 km/s). Over the next quarter of an hour it climbs to 17, 38 and 69 mm at 10, 20 and 29 km/s and stays there to the end of the run. That is past the 15 mm line at all three speeds, and at 29 km/s it leaves 31 mm of the 100 mm.
+- **What makes those minutes is the ring's twelve longest shapes and the lines that pull them.** On this ring every shape of 13 waves and more is a wave, needs no lean ahead, and is short by nothing after the release. The twelve longest shapes still grow on the ring, by e in 10 to 40 minutes, as they do on the present ring. A planned release would have had them leaning: the off-center shape by 18 m and the shape of twelve waves by 4.9 m at 29 km/s. The plan that is put right at the release (T4) asks the lines to take that out over 300 s. The lines as they are follow over about half an hour, with the off-center shape up to 18 m off that plan, and the 48 stations pull up to 40 MN each meanwhile, three and a half times what a station is built for (21 MN at 20 km/s, 11 MN at 10 km/s). The gap error rises and falls with that pull: 30 mm while the stations pull 6 MN, 69 mm at 40 MN, 41 mm when it is back to 18 MN. Part B item 2 found that a station's pull at one place costs gap. I did not run this release with the pull spread over more stations or taken out more slowly, so how far below 69 mm a better arrangement of the lines would bring it is not known.
+- **The controllers still have to be told at once.** Not told, or told ten seconds late, the same ring loses the gap in nine seconds. In the ring model "told" includes the tracks stopping their pull for a spacecraft that has gone, which the tracks under the sled know by themselves. A casing that copies the cable does not need the rest in the first seconds (the fine model above), but the lines do: they hold the ring to the old plan until they are told.
+- **At the edge the gap is lost around the ring, in one to three minutes.** At the sled this cable does as well as the heavier one. Around the ring it does not, because at the edge every shape of the ring still grows, by e in about nine minutes, so every shape would have needed a lean. The shapes of more than 20 waves, which the lines do not reach, are short by 7.5 m together at 29 km/s, against 2.8 m on the present ring and nothing on the ring 1% above the edge. The planned launch itself is at 22 mm on this ring by 29 km/s. The edge is not a place to be.
+
+**So, to the question.** A casing that copies fully does keep the gap where the two-thirds law loses it, on a cable heavy enough for the pair to carry waves. On the cable 1% above the edge the release is no longer a loss of the ring. It is a hard event that the lines of round 33 are too small for at 20 and 29 km/s. The cable at the edge is not heavy enough. And the copying is not what does it: on the present cable the same law does not hold (next item), and on the heavier cable the two-thirds law holds too when it is told. The loss is a property of the present cable with the present 12,000 kg/m casing. By T10 the same would be true the other way round: on the present cable the pair carries waves with a casing lighter than 9,529 kg/m. That was not run.
+
+#### (2) The present cable, the casing told to copy the cable fully for 10, 30 or 60 s
+
+From the moment the controllers are told, which is at once, the casing copies the cable fully. After the stated time the two-thirds law is back, about the path on which the cable was found at that moment and carried on at the rate it then had.
+
+**At the sled (SIM, fine model, same log as above).** Largest change of the gap on the stretch up to each time after the release, mm:
+
+| Release at | Copies fully for | 1 s | 5 s | 10 s | 12 s | 15 s | 20 s | 30 s | 40 s | 60 s | Over 15 mm beyond the planned movement at | Contact at |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 10 km/s | 10 s | 6.7 | 11.8 | 12.1 | 66 | 214 | 350 | | | | 11.0 s | 12.6 s |
+| | 30 s | 6.7 | 11.8 | 12.1 | 12.1 | 13.2 | 17.4 | 33 | 1,370 | | 20.0 s | 31.3 s |
+| | 60 s | 6.7 | 11.8 | 12.1 | 12.1 | 13.2 | 17.4 | 33 | 66 | 267 | 20.0 s | 46.1 s |
+| 20 km/s | 10 s | 28.6 | 49.8 | 51.3 | 290 | 941 | 1,483 | | | | 0.70 s | 11.1 s |
+| | 30 s | 28.6 | 49.8 | 51.3 | 51.3 | 56.5 | 76 | 145 | over 3 m | | 0.70 s | 24.3 s |
+| | 60 s | 28.6 | 49.8 | 51.3 | 51.3 | 56.5 | 76 | 145 | 284 | 1,155 | 0.70 s | 24.3 s |
+| 29 km/s | 10 s | 48.5 | 84.0 | 86.5 | 492 | 1,604 | 2,493 | | | | 0.40 s | 10.9 s |
+| | 30 s | 48.5 | 84.0 | 86.5 | 86.5 | 95 | 129 | 246 | | | 0.40 s | 15.9 s |
+| | 60 s | 48.5 | 84.0 | 86.5 | 86.5 | 95 | 129 | 246 | 482 | 1,955 | 0.40 s | 15.9 s |
+| 29 km/s, two-thirds law throughout (item 1) | | 107 | 326 | | | | | | | | 0.21 s | 0.92 s |
+
+- **While the casing copies fully the gap opens by a fixed amount and holds there for about ten seconds:** 12 mm at 10 km/s, 51 mm at 20 km/s, 86.5 mm at 29 km/s. That amount is the corner which the cable keeps at the place of release and which a casing that copies the cable over 5 km cannot follow (T10). At 29 km/s it leaves 13.5 mm of the gap.
+- **Then it grows again, with the copying still on.** At 29 km/s the gap error is 129 mm at 20 s and 246 mm at 30 s, so contact comes at 16 s. At 20 km/s contact comes at 24 s and at 10 km/s at 46 s. This is the growing motion of T1. With the gap held, every shape of the pair grows at 1,172 m/s times its wavenumber on this cable, a shape of 50 km by e in 7 s and one of 500 km in 68 s. The release leaves a little of every shape, the casing follows the cable into it (23 m off the old path a minute after a release at 29 km/s), and what the copying misses grows in the same proportion. I take that to be the cause, because the times fit and because copying more finely brings it on sooner, as the next point shows. I did not separate it out by a run.
+- **Copying more finely does not help.** With the casing copying the cable over 2 km in place of 5 km the gap opens by 34 mm in place of 84 mm in the first five seconds at 29 km/s, and is at 51 mm and climbing at 8 s. Over 1 km it is 19 mm for two seconds, 36 mm at 5 s and contact at 7.9 s. The shorter shapes that the casing then copies are the ones that grow fastest.
+- **When the two-thirds law comes back the gap is lost within two seconds, at every speed.** Two seconds after the change it is 66 mm at 10 km/s, 290 mm at 20 km/s and 492 mm at 29 km/s. The two-thirds law shows a third of its reference's error in the gap (T1). By then the cable is 0.2 to 1.4 m off the old plan and moving off faster every second, and no reference taken from where the cable is found stays right. Holding the found path still in place of carrying it on at its rate gives 617 mm, and keeping the riding brake on through the copying gives contact at 1.3 s. Copying for only 1 s or 3 s gives contact at 1.9 s and 4.0 s.
+
+**On the ring (SIM, 720 masses, same log as the ring runs above).** The plan while the casing copies is the path the pair then takes by itself, with the growing part left to grow. After it the two-thirds law is back and the growing part is taken out as in T4. Largest gap error anywhere on the ring, mm:
+
+| Release at | Copies fully for | 0 to 10 s after | 10 to 60 s | 1 to 5 min | 5 to 15 min | Over 15 mm after | Over 100 mm after |
+|---|---|---|---|---|---|---|---|
+| 10 km/s | 10 s | 1.9 | 42 | 498 | 749 | 41 s | 92 s |
+| | 30 s | 1.9 | 17.0 | 513 | 806 | 57 s | 105 s |
+| | 60 s | 1.9 | 3.7 | 534 | 901 | 85 s | 126 s |
+| 20 km/s | 10 s | 4.7 | 175 | 2,207 | over 3 m | 25 s | 47 s |
+| | 30 s | 4.7 | 72 | 2,274 | over 3 m | 47 s | 66 s |
+| | 60 s | 4.7 | 16.8 | 2,352 | over 3 m | 58 s | 91 s |
+| 29 km/s | 10 s | 6.0 | 297 | over 3 m | | 22 s | 39 s |
+| | 30 s | 6.0 | 121 | over 3 m | | 29 s | 59 s |
+| | 60 s | 6.0 | 30 | over 3 m | | 29 s | 87 s |
+| | 300 s | 6.0 | 30 | 573 | over 3 m | 29 s | 155 s |
+| | the whole run | 6.0 | 30 | 573 | over 3 m | 29 s | 155 s |
+| 29 km/s, two-thirds law, told at once (item 1) | | 8.6 | 389 | over 3 m | | | |
+
+- **The ring model says the same.** While the casing copies fully the gap error away from the sled stays small for the first minute (3.7 mm at 10 km/s, 17 mm at 20 km/s, 30 mm at 29 km/s, where the two-thirds law shows 55, 228 and 389 mm). The ring model cannot see the corner at the sled, which the fine model puts at 12, 51 and 86 mm on top.
+- **It delays the loss by about as long as the copying lasts, and no longer.** With the two-thirds law back, the gap error passes 100 mm 30 to 80 seconds later. With the copying kept on for the whole run it passes 100 mm at 155 s all the same, because the pair with the gap held is the thing that grows.
+- **So for the present cable the answer to item (2) is no.** Copying fully for 10, 30 or 60 s keeps the gap inside the 15 mm line only at 10 km/s, for 15 to 20 seconds. At 20 and 29 km/s the gap is past the line in under a second and past contact in 24 and 16 seconds, and there is no good moment to hand back to the two-thirds law.
+
+D_ADD3_PENDING
 
 ## Part C. A plan that is wrong: mass and timing
 

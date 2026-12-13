@@ -2709,6 +2709,52 @@ def part_d6(quick=False):
         _short_line(log, name, r)
     log.close()
 
+def part_d7(quick=False):
+    """The addition, item 3, second set: the motor is cut at a stated time before the planned release."""
+    log = Log('partD7_cut_before_the_planned_release.txt')
+    la = _plan_la(heavy_kw())
+    log('The addition of 13 December, item 3, second set (SIM, 720 masses, present cable). The plan leans into the planned release for most of an hour')
+    log('before it. The motor is cut at a stated speed, which is a stated time before the planned release, and the controllers are told at once. Then')
+    log('either the sled coasts 5 min and is braked with the spacecraft on it, or it coasts and lets the spacecraft go at the planned moment of release.')
+    log('')
+    new_v = (28e3,) if quick else (25e3, 27e3, 28e3, 29.5e3)
+    tu = {v: event_time(la, v) for v in new_v + (29e3,)}
+    saves = [(T0 + tu[v] - 1000.0, 'state_v%d%s.pkl' % (round(v / 1e3), SFX)) for v in new_v]
+    base = [('planned launch', held35(launches=[heavy_kw()], saves=saves, t_end=T0 + tu[max(new_v)] - 990.0, rec=20.0))]
+    run_ring(log, base, 'partD7_base.pkl')
+    kw0 = {k: v for k, v in heavy_kw().items() if k != 'kind'}
+    cases = []
+    for v in sorted(tu):
+        tl = tu[v]
+        todo = [('let go at the planned moment', dict(lost_at=tl, coast=la.t_rel - tl, then_release=True))]
+        if v != 29e3:
+            todo.insert(0, ('braked with the spacecraft on after 5 min', dict(lost_at=tl, coast=300.0)))
+        for nm, act in todo:
+            fl = Flight(**dict(kw0, t0=0.0, **act))
+            cases.append(('%4.1f km/s, %4.1f min before, %s' % (v / 1e3, (la.t_rel - tl) / 60.0, nm), _event_case(v, act, tl, t_after=fl.t_stop - tl + 1800.0), tl, fl))
+    t0 = time.time()
+    res = pmap(ring_case, [c[1] for c in cases])
+    save('partD7_results.pkl', [(c[0], r) for c, r in zip(cases, res)])
+    log('(%.0f min of computing: %s)' % ((time.time() - t0) / 60.0, ', '.join('%.0f' % (r['wall'] / 60.0) for r in res)))
+    log('')
+    log('  largest gap error anywhere on the ring, mm (away from the sled in brackets), in each part of the run | line stations MN')
+    log('  %-62s %17s %17s %17s %17s %17s %17s | %8s | %s' % ('', 'first 5 min', '5 min to end of', 'end of coasting', 'from then', 'last 10 min', '30 min after', 'stations', 'coasting ends, sled stops (min after the cut)'))
+    log('  %-62s %17s %17s %17s %17s %17s %17s |' % ('', 'after the cut', 'coasting less 1 min', '+- 1 min', 'to 10 min before stop', 'before the stop', 'the stop'))
+    for (name, par, tl, fl), r in zip(cases, res):
+        t = r['t']
+        te, tc, ts = T0 + tl, T0 + fl.t_rel, T0 + fl.t_stop
+        cells = []
+        for a, b in ((te, te + 300.0), (te + 300.0, tc - 60.0), (tc - 60.0, tc + 60.0), (tc + 60.0, ts - 600.0), (ts - 600.0, ts), (ts, ts + 1800.0)):
+            m = (t > a + 1e-6) & (t <= b + 1e-6)
+            cells.append('%8.1f (%6.1f)' % (1e3 * r['gap'][m].max(), 1e3 * r['gap_far'][m].max()) if m.any() else '%17s' % '-')
+        log('  %-62s %s | %8.2f | %.0f, %.0f%s' % (name[:62], ' '.join(cells), r['fl'][t > te].max() / 1e6, (fl.t_rel - tl) / 60.0, (fl.t_stop - tl) / 60.0,
+                                                  '' if r['ok'] else '   STOPPED %.0f s after the cut' % (r['t_stop'] - te)))
+    log('')
+    for (name, par, tl, fl), r in zip(cases, res):
+        _short_line(log, name, r)
+    log.close()
+
+
 def part_a5(quick=False):
     """A stretch of track that gives no force at all, passed by the sled (for Part D and the addition's item 3)."""
     log = Log('partA5_dead_stretch.txt')
@@ -2745,7 +2791,7 @@ def part_a5(quick=False):
     log.close()
 
 
-PARTS = {'A1': part_a1, 'Cf': part_cf, 'G1': part_g1, 'B2': part_b2, 'B1': part_b1, 'D1f': part_d1f, 'D0': part_d0, 'D1': part_d1, 'D2': part_d2, 'D3': part_d3, 'C': part_c, 'B34': part_b34, 'G4': part_g4, 'E': part_e, 'E2': part_e2, 'F': part_f, 'A4': part_a4, 'G2': part_g2, 'B2x': part_b2x, 'B2s': part_b2s, 'D4': part_d4, 'D5f': part_d5f, 'D5': part_d5, 'D6': part_d6, 'A5': part_a5}
+PARTS = {'A1': part_a1, 'Cf': part_cf, 'G1': part_g1, 'B2': part_b2, 'B1': part_b1, 'D1f': part_d1f, 'D0': part_d0, 'D1': part_d1, 'D2': part_d2, 'D3': part_d3, 'C': part_c, 'B34': part_b34, 'G4': part_g4, 'E': part_e, 'E2': part_e2, 'F': part_f, 'A4': part_a4, 'G2': part_g2, 'B2x': part_b2x, 'B2s': part_b2s, 'D4': part_d4, 'D5f': part_d5f, 'D5': part_d5, 'D6': part_d6, 'D7': part_d7, 'A5': part_a5}
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else ''
