@@ -29,6 +29,8 @@ Options:
   --no_power_limit    Disable HVDC power limit
   --g-limit=N         Set g-load limit (default: no limit)
   --rail-limit=N      Rail force limit in N/m (default: no limit)
+  --altitude_km=N     Height of the track above the surface in km (default: 0, a track on the ground;
+                      N > 0 is a ring at that height: its radius, gravity and length are used)
   --quick             Use 1-second timesteps
   --no-graphs         Suppress graph output
   --save-csv          Export time-series data
@@ -188,7 +190,7 @@ def run_simulation(quick_mode=False):
     else:
         print("Rail force limit: None (reporting only)")
     print(f"Timestep:         {dt} s")
-    print(f"Track length:     {cfg.C_MOON/1000:,.0f} km (lunar circumference)")
+    print(f"Track length:     {cfg.C_TRACK/1000:,.0f} km " + ("(lunar circumference)" if cfg.ALTITUDE == 0 else f"(a ring {cfg.ALTITUDE/1000:g} km above the surface, gravity {cfg.G_TRACK:.3f} m/s²)"))
     print(f"v_orbital:        {cfg.V_ORBITAL:,.1f} m/s (centrifugal = gravity)")
     print(f"v_escape:         {cfg.V_ESCAPE:,.1f} m/s")
     print()
@@ -219,7 +221,7 @@ def run_simulation(quick_mode=False):
         a = F / m_total
 
         # G-load limiting (optional, for crewed missions)
-        a_net_out = phys.calc_net_outward_acceleration(v, cfg.R_MOON, cfg.G_MOON)
+        a_net_out = phys.calc_net_outward_acceleration(v, cfg.R_TRACK, cfg.G_TRACK)
         a_total_g = phys.calc_g_load(a, a_net_out, cfg.G_0)
 
         if cfg.G_LOAD_MAX is not None and a_total_g > cfg.G_LOAD_MAX:
@@ -239,7 +241,7 @@ def run_simulation(quick_mode=False):
             a_total_g = phys.calc_g_load(a, a_net_out, cfg.G_0)
 
         # Rail force check
-        F_rail = phys.calc_rail_force_per_m(v, cfg.R_MOON, cfg.G_MOON, m_per_m_total)
+        F_rail = phys.calc_rail_force_per_m(v, cfg.R_TRACK, cfg.G_TRACK, m_per_m_total)
         if cfg.F_RAIL_MAX_PER_M is not None and F_rail > cfg.F_RAIL_MAX_PER_M:
             if not rail_limit_hit:
                 rail_limit_hit = True
@@ -249,7 +251,7 @@ def run_simulation(quick_mode=False):
             break
 
         # Centrifugal and supply frequency
-        a_cent = phys.calc_centrifugal_acceleration(v, cfg.R_MOON)
+        a_cent = phys.calc_centrifugal_acceleration(v, cfg.R_TRACK)
         f_supply = phys.calc_supply_frequency(v, cfg.TAU_P)
 
         # HTS hysteresis
@@ -269,7 +271,7 @@ def run_simulation(quick_mode=False):
         KE = phys.calc_kinetic_energy(m_total, v_new)
 
         # Lap counting
-        new_lap = int(x_new / cfg.C_MOON)
+        new_lap = int(x_new / cfg.C_TRACK)
         if new_lap > current_lap:
             current_lap = new_lap
 
@@ -295,7 +297,7 @@ def run_simulation(quick_mode=False):
         data_a_occupant_g.append(a_total_g)
         data_F_rail_per_m.append(F_rail)
         data_KE.append(KE)
-        data_laps.append(x / cfg.C_MOON)
+        data_laps.append(x / cfg.C_TRACK)
         data_P_hysteresis.append(P_hyst)
         data_E_hyst_cumulative.append(E_hyst_cum)
         data_radiator_width.append(radiator_w)
@@ -308,7 +310,7 @@ def run_simulation(quick_mode=False):
 
         # Periodic reporting (by velocity milestones)
         if v >= next_report_v:
-            laps = x / cfg.C_MOON
+            laps = x / cfg.C_TRACK
             regime = "thrust" if v <= v_cross else "V-lim"
             if cfg.P_HVDC_MAX is not None and P_mech >= cfg.P_HVDC_MAX * 0.99:
                 regime = "P-lim"
@@ -327,7 +329,7 @@ def run_simulation(quick_mode=False):
     total_time_min = t / 60.0
     total_time_hr = t / 3600.0
     total_distance_km = x / 1000.0
-    total_laps = x / cfg.C_MOON
+    total_laps = x / cfg.C_TRACK
 
     print("\n" + "=" * 80)
     print("SIMULATION COMPLETE")
@@ -355,7 +357,7 @@ def run_simulation(quick_mode=False):
     n_phases = cfg.N_PHASES
     n_sides = cfg.N_STATOR_SIDES
     n_coils_per_unit = n_phases * n_sides
-    total_track_coils = int(cfg.C_MOON / (cfg.N_POLES_PER_UNIT * cfg.TAU_P + cfg.L_GAP)) * n_coils_per_unit * cfg.N_POLES_PER_UNIT
+    total_track_coils = int(cfg.C_TRACK / (cfg.N_POLES_PER_UNIT * cfg.TAU_P + cfg.L_GAP)) * n_coils_per_unit * cfg.N_POLES_PER_UNIT
     if total_laps > 0 and total_track_coils > 0:
         # Each fixed stator coil only sees the sled for L_sled/v seconds per pass
         n_coils_under_sled = n_units * n_coils_per_unit * cfg.N_POLES_PER_UNIT
@@ -418,8 +420,8 @@ def print_parameters():
     derived = cfg.calc_derived()
 
     print(f"\nConfiguration:")
-    print(f"  Track:                  Lunar equator ({cfg.C_MOON/1000:,.0f} km)")
-    print(f"  Lunar gravity:          {cfg.G_MOON:.3f} m/s²")
+    print(f"  Track:                  " + ("Lunar equator" if cfg.ALTITUDE == 0 else f"Ring {cfg.ALTITUDE/1000:g} km above the lunar equator") + f" ({cfg.C_TRACK/1000:,.0f} km)")
+    print(f"  Lunar gravity:          {cfg.G_TRACK:.3f} m/s²")
     print(f"  v_orbital:              {cfg.V_ORBITAL:,.1f} m/s")
     print(f"  v_escape:               {cfg.V_ESCAPE:,.1f} m/s")
     print()
@@ -549,7 +551,7 @@ def plot_combined():
     # 8. Centrifugal vs gravity
     ax = fig.add_subplot(gs[2, 1])
     ax.plot(tx, data_a_centrifugal, 'b-', linewidth=1, label='Centrifugal')
-    ax.axhline(cfg.G_MOON, color='gray', ls='--', alpha=0.7, lw=1, label='g_moon')
+    ax.axhline(cfg.G_TRACK, color='gray', ls='--', alpha=0.7, lw=1, label='g_moon')
     ax.plot(tx, [max(0, a) for a in data_a_net_outward], 'r-', linewidth=1,
             label='Net outward')
     ax.set_ylabel('Acceleration (m/s²)')
@@ -726,6 +728,8 @@ def main():
                 cfg.P_HVDC_MAX = None
             elif arg.startswith("--g-limit="):
                 cfg.G_LOAD_MAX = float(arg.split("=")[1])
+            elif arg.startswith("--altitude_km="):
+                cfg.ALTITUDE = float(arg.split("=")[1]) * 1000.0
             elif arg.startswith("--rail-limit="):
                 cfg.F_RAIL_MAX_PER_M = float(arg.split("=")[1])
             else:

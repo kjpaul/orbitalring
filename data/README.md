@@ -59,3 +59,12 @@ EGM2008 (Pavlis, Holmes, Kenyon and Factor, J. Geophys. Res. 117, B04406, 2012),
 |---|---|---|
 | `egm2008_to_degree_12.gfc` | degrees 2 to 12, fetched 2026-11-19 | `tools/round24_layout_f.py` |
 | `egm2008_to_degree_360.gfc.gz` | degrees 2 to 360, gzip, fetched 2026-12-07; its first lines are the same as the degree 12 file | `tools/ch11_sideways_hold.py` |
+
+## The Moon's terrain and gravity field
+
+Both from NASA's Planetary Data System, Geosciences Node (https://pds-geosciences.wustl.edu), fetched 2026-12-14, copied unchanged and compressed with gzip.
+
+| File | What it is | Read by |
+|---|---|---|
+| `lola_ldem_4.img.gz` | The Lunar Orbiter Laser Altimeter's gridded shape of the Moon at 4 points to a degree (product LDEM_4, version 3.0 of 2017, `lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/cylindrical/img/ldem_4.img`): 720 lines of 1,440 two-byte integers, low byte first; height in meters is the number times 0.5, above a sphere of 1,737.4 km; the first line is the north pole, the first sample 0 degrees east | `tools/round38_lunar_rings.py` |
+| `lunar_gravity_jgl165p1.sha.gz` | The Lunar Prospector gravity model LP165P (Konopliv and others, JPL, 2000; `lp-l-rss-5-gravity-v1/lp_1001/sha/jgl165p1.sha`): normalized coefficients to degree and order 165, reference radius 1,738.0 km, GM 4,902.801056 km3/s2 | `tools/round38_lunar_rings.py` |

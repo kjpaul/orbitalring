@@ -36,6 +36,16 @@ C_MOON = 2 * math.pi * R_MOON  # m, lunar circumference (~10,917,000 m)
 V_ORBITAL = math.sqrt(G_MOON * R_MOON)  # m/s, lunar orbital velocity (~1,679 m/s)
 V_ESCAPE = math.sqrt(2.0 * G_MOON * R_MOON)  # m/s, lunar escape velocity (~2,375 m/s)
 
+# The height of the track above the surface (round 38, 2026-12-14).  0 is the track on the ground, which is what this model
+# was written for and what every figure above is.  With --altitude_km=N (lunar_simulation.py) the track is a ring N km up:
+# the radius, the gravity there, the length of the track, the orbital and the escape velocity are then those of the ring.
+# The speed is the speed in space; the Moon's own turning (4.8 m/s at 50 km) is not added.  calc_derived() sets the
+# *_TRACK values, and with ALTITUDE = 0 they are R_MOON, G_MOON and C_MOON exactly.
+ALTITUDE = 0.0              # m, height of the track above the surface
+R_TRACK = R_MOON            # m, radius of the track
+G_TRACK = G_MOON            # m/s², gravity at the track
+C_TRACK = C_MOON            # m, length of the track
+
 # =============================================================================
 # SECTION 2: LSM STATOR PARAMETERS (identical to orbital ring)
 # =============================================================================
@@ -179,6 +189,14 @@ def calc_derived():
     global M_SLED_HARDWARE, M_TOTAL, M_PER_M_TOTAL, KE_TARGET
     global F_MAX_SUPPLY, A_STATOR_COIL, L_TRACK
     global F_PER_M, V_CROSSOVER, P_PER_M, F_TOTAL, P_TOTAL
+    global R_TRACK, G_TRACK, C_TRACK, V_ORBITAL, V_ESCAPE
+
+    # The track's radius and the gravity there (the surface when ALTITUDE is 0)
+    R_TRACK = R_MOON + ALTITUDE
+    G_TRACK = G_MOON * (R_MOON / R_TRACK) ** 2
+    C_TRACK = 2 * math.pi * R_TRACK
+    V_ORBITAL = math.sqrt(G_TRACK * R_TRACK)
+    V_ESCAPE = math.sqrt(2.0 * G_TRACK * R_TRACK)
 
     # Repeating unit geometry
     L_UNIT = N_POLES_PER_UNIT * TAU_P + L_GAP
@@ -212,7 +230,7 @@ def calc_derived():
     F_MAX_SUPPLY = V_LAUNCH / (2 * TAU_P)
 
     # Track length
-    L_TRACK = C_MOON
+    L_TRACK = C_TRACK
 
     return {
         'L_unit': L_UNIT,
