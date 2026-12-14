@@ -44,6 +44,16 @@ CD_CRIT = 2.0 * math.sqrt(KR * M_CAS)        # N s/m, the damping at the critica
 N_SITES = 88946                              # LIM sites, one every 500 m
 CAP = 1.605                                  # N/m, the LIMs' limit of rounds 33 to 35
 GAP_T = 86400.0 / 7                          # s between the starts of seven launches a day
+COP_COLD = 0.0120                            # the cold plant's W of heat lifted from 77 K for each W of compressor power (lim_config.py)
+
+
+def lim_heat(f):
+    """Heat at one LIM site (W) for a LIM force of f N on each meter of ring, from the repository's LIM model at the full
+    relative speed, design of the deployment (165 turns, 12 MW): tools/round36_lim.py, log partA1_lim_model.txt. Reaction
+    plates: thrust x slip speed, the slip 35.5 m/s at 50 N a site and 36.7 m/s at 803 N. Cold windings: 28 W at 50 N,
+    5,780 W at 803 N, which is the thrust to the power 1.92. A braking LIM is taken as the mirror of a driving one."""
+    fs = np.abs(f) * 500.0
+    return fs * (35.4 + 1.6 * fs / 803.0), 5780.0 * (fs / 803.0) ** 1.92
 
 
 class Log(r33.Log):
@@ -93,7 +103,7 @@ def lim0(arr, y, v, k=0.1, c=69.0, cap=CAP, cd=CD_CRIT, pmax=None):
     return min(max(g, -cap), cap)
 
 
-def push_plan(las, t_end, c0=30.0, arr='hold', k=0.1, c=69.0, cap=CAP, cd=CD_CRIT, pmax=None, kr=KR, h=1.0, t_start=None):
+def push_plan(las, t_end, c0=30.0, arr='hold', k=0.1, c=69.0, cap=CAP, cd=CD_CRIT, pmax=None, kr=KR, h=1.0, t_start=None, y0=0.0):
     """What the motor's push along the ring does to the ring as a whole (the shape of no
     waves), from the equations of round 33's R1 with the gap held (r34.reduced_matrix for
     shape 0: z = (X, Yc, Yk, dX, dYc, dYk), X the mean radius, Yc and Yk the cable's and the
@@ -121,6 +131,8 @@ def push_plan(las, t_end, c0=30.0, arr='hold', k=0.1, c=69.0, cap=CAP, cd=CD_CRI
         g = lim0(arr, z[2], z[5], k, c, cap, cd, pmax)
         return np.array([z[3], z[4], z[5], A3 @ z, A4 @ z - g / mc, A5 @ z + (p - kr * z[2] / CIRC + g) / mk]), g
     z = np.zeros(6)
+    z[2] = y0                                            # m, where the casing stands along the ring at the start
+    Z[0] = z
     for i in range(n):
         k1, g = rhs(z, p0[i])
         G[i] = g
@@ -173,8 +185,8 @@ ARRS = (('(a) the LIMs hold the casing', dict(arr='hold')),
         ('(c) within 179 GW', brake(179e9)))
 
 
-def day_launches(n=7, **kw):
-    return [heavy_kw(t0=T0 + i * GAP_T, unload=600.0, **kw) for i in range(n)]
+def day_launches(n=7, gap=GAP_T, **kw):
+    return [heavy_kw(t0=T0 + i * gap, unload=600.0, **kw) for i in range(n)]
 
 
 def part_f0():
@@ -205,6 +217,10 @@ def part_f0():
     log('The casing as a whole along the ring, by formula U1 (shape 0 of the ring with the gap held, the push, the reaction lines, the LIMs). Lines\' brake on the mean radius 30 N s/m2.')
     cases = ARRS + (('(c) at the critical rate, no limit on the power (Section 11.6)', dict(arr='damp', pmax=None, cap=1e9)),
                     ('(c) at the critical rate, within 10 GW', dict(arr='damp', pmax=10e9)),
+                    ('(c) within 10 GW, the casing started at its mean place', dict(brake(10e9), y0=7 * (la.m - la.m_sled) * la.v_end / 86400.0 / KR)),
+                    ('(c) within 3 GW, started at its mean place', dict(brake(3e9), y0=7 * (la.m - la.m_sled) * la.v_end / 86400.0 / KR)),
+                    ('(c) within 1 GW, started at its mean place', dict(brake(1e9), y0=7 * (la.m - la.m_sled) * la.v_end / 86400.0 / KR)),
+                    ('(b) no LIMs, started at its mean place', dict(arr='free', y0=7 * (la.m - la.m_sled) * la.v_end / 86400.0 / KR)),
                     ('(a) with no limit on the LIMs', dict(arr='hold', cap=1e9)),
                     ('(a) without the reaction lines (round 35 Part F)', dict(arr='hold', kr=0.0)))
     hdr = '   %-62s %9s %8s %9s %9s %9s %10s %10s %9s %9s %9s' % ('', 'travel', 'speed', 'LIMs', 'draw', 'give', 'drawn', 'given', 'reaction', 'mean r', 'mean r')
@@ -254,10 +270,13 @@ class Push36:
                 shape of one wave and more) is the hold of rounds 33 to 35 in all three
       pmax, cd  for 'damp'
       kr        the reaction lines' spring on the casing as a whole (N/m)
+      kr_local  True: every stretch of casing is held by its own reaction lines (the same spring, place by place)
       push      False: no motor push (the LIMs' records are still kept)
       plan      False: the push is not in the plan
       lines_known  True: the levitation is told what the holding lines pull
       no_stations (a, b) degrees: the line stations between these angles are missing
+      carry     EA in N: the casing carries force along its own length with this stiffness
+      zone_point  True: each of the zone's places pulls on one casing mass (default: spread over the masses beside it)
       zone_places  N: the zone's pull comes onto the casing at N even places (known to the bearing
                 unless zone_known is False)"""
 
@@ -266,15 +285,23 @@ class Push36:
         self.arr, self.pmax, self.cd, self.kr = p.get('arr', 'hold'), p.get('pmax'), p.get('cd', CD_CRIT), p.get('kr', KR)
         lim = par['lim']
         self.k, self.c, self.cap = lim['k'], lim['c'], lim.get('cap', CAP)
+        self.kr_local = p.get('kr_local', False)
         self.rg, self.nk = rg, rg.nk
         self.th0 = np.arctan2(rg.yk, rg.xk).copy()
         self.t0 = rg.t
         self.las = [L_['la'] for L_ in di.launches] if p.get('push', True) else []
         self.t_seen = None
         self.t_last = rg.t
-        self.e = dict(net=0.0, drive=0.0, back=0.0)
+        self.e = dict(net=0.0, drive=0.0, back=0.0, plate=0.0, hyst=0.0)
         self.now = dict(ds0=0.0, v0=0.0, f_net=0.0, push=0.0)
         self._reset()
+        if p.get('carry'):
+            # the casing carries force along its own length (round 32's joints that carry), with no force in it at this moment
+            ddx, ddy = np.roll(rg.xk, -1) - rg.xk, np.roll(rg.yk, -1) - rg.yk
+            self.ea, self.lk0 = float(p['carry']), np.sqrt(ddx * ddx + ddy * ddy)
+        else:
+            self.ea = None
+        self.ten_max = 0.0
         rg.lim = self.lim
         base_hold = rg.hold
 
@@ -287,6 +314,19 @@ class Push36:
                 sp = lines.station_pull
                 self.mx['st_max'] = max(self.mx['st_max'], float(sp.max()))
                 self.mx['st_min'] = min(self.mx['st_min'], float(sp.min()))
+            if self.ea is not None:
+                ddx, ddy = np.roll(r.xk, -1) - r.xk, np.roll(r.yk, -1) - r.yk
+                lk = np.sqrt(ddx * ddx + ddy * ddy)
+                tk = self.ea / self.lk0 * (lk - self.lk0)
+                self.ten_max = max(self.ten_max, float(np.abs(tk).max()))
+                gx, gy = tk * ddx / lk, tk * ddy / lk
+                fx, fy = gx - np.roll(gx, 1), gy - np.roll(gy, 1)
+                rk_ = np.sqrt(r.xk * r.xk + r.yk * r.yk)
+                ux, uy = r.xk / rk_, r.yk / rk_
+                fr = fr + fx * ux + fy * uy
+                ft = ft - fx * uy + fy * ux
+            if self.kr_local:
+                return fr, ft + (-push - self.kr * ds) / self.nk
             return fr, ft + (-push - self.kr * float(ds.mean())) / self.nk
         rg.hold = hold
         if p.get('lines_known') and lines is not None:
@@ -307,7 +347,7 @@ class Push36:
         if p.get('no_stations') and lines is not None:
             a, b = p['no_stations']
             ang = np.degrees(2 * math.pi * (lines.idx + 0.5) / self.nk)
-            gone = (ang >= a) & (ang < b)
+            gone = ((ang >= a) & (ang < b)) if a <= b else ((ang >= a) | (ang < b))
             lines.wgt[lines.idx[gone]] = 0.0
             self.gone = int(gone.sum())
         if p.get('zone_places'):
@@ -316,6 +356,8 @@ class Push36:
             seg = np.floor(np.arange(self.nk) * npl / self.nk).astype(int)
             known = p.get('zone_known', True)
             sm = r34.footprint(np.arange(self.nk // 2 + 1), self.nk, rg.r0, par.get('foot'))
+            if p.get('zone_point'):
+                sm = np.ones(self.nk // 2 + 1)                   # each place's pull on one casing mass
             base_update = di.update
 
             def update(r):
@@ -333,7 +375,7 @@ class Push36:
             di.update = update
 
     def _reset(self):
-        self.mx = dict(f_net=0.0, p_drive=0.0, p_back=0.0, f_loc=0.0, v0=0.0, st_max=-1e30, st_min=1e30)
+        self.mx = dict(f_net=0.0, p_drive=0.0, p_back=0.0, f_loc=0.0, v0=0.0, st_max=-1e30, st_min=1e30, slide_rel=0.0)
 
     def where(self, r):
         if r.t != self.t_seen or self._ds is None:
@@ -368,6 +410,9 @@ class Push36:
             self.e['net'] += net * V_REL * dt
             self.e['drive'] += drive * dt
             self.e['back'] += back * dt
+            hp, hh = lim_heat(f)
+            self.e['plate'] += float(hp.sum()) * r.dlk / 500.0 * dt
+            self.e['hyst'] += float(hh.sum()) * r.dlk / 500.0 * dt
             self.t_last = r.t
         mx = self.mx
         mx['f_net'] = max(mx['f_net'], abs(net))
@@ -376,12 +421,13 @@ class Push36:
         mx['f_loc'] = max(mx['f_loc'], float(np.abs(f).max()))
         mx['v0'] = max(mx['v0'], abs(float(sl.mean())))
         self.now.update(ds0=float(ds.mean()), v0=float(sl.mean()), f_net=net)
+        mx['slide_rel'] = max(mx['slide_rel'], float(np.abs(ds - ds.mean()).max()))
         return F
 
     def record(self):
         mx, now = self.mx, self.now
         out = dict(ds0=now['ds0'], v0=now['v0'], v0_max=mx['v0'], f_net=now['f_net'], f_net_max=mx['f_net'], p_drive_max=mx['p_drive'], p_back_max=mx['p_back'],
-                   f_loc_max=mx['f_loc'], e_net=self.e['net'], e_drive=self.e['drive'], e_back=self.e['back'], push=now['push'], f_react=-self.kr * now['ds0'], st_max=mx['st_max'], st_min=mx['st_min'])
+                   f_loc_max=mx['f_loc'], e_net=self.e['net'], e_drive=self.e['drive'], e_back=self.e['back'], e_plate=self.e['plate'], e_hyst=self.e['hyst'], push=now['push'], f_react=-self.kr * now['ds0'], st_max=mx['st_max'], st_min=mx['st_min'], slide_rel=mx['slide_rel'], ten_casing=self.ten_max)
         self._reset()
         return out
 
@@ -439,6 +485,10 @@ def launch_lines(log, name, r, a, rel, b, tension=True):
     log('      LIMs: on the casing as a whole up to %.2f MN | driving the cable up to %.1f GW, braking it up to %.1f GW (all sites added) | energy drawn %.1f TJ, given back %.1f TJ'
         % (span(r, 'f_net_max', a, b) / 1e6, span(r, 'p_drive_max', a, b) / 1e9, span(r, 'p_back_max', a, b) / 1e9, e['e_drive'], e['e_back']))
     log('      LIMs at one place: up to %.3f N/m, which is %.2f MW at a site' % (floc, floc * CIRC / N_SITES * V_REL / 1e6))
+    if 'e_plate' in r:
+        ep, eh = (r['e_plate'][m][-1] - r['e_plate'][m][0]), (r['e_hyst'][m][-1] - r['e_hyst'][m][0])
+        log('      heat by the LIM model: reaction plates %.2f TJ (%.1f MJ at a site), cold windings %.3f TJ (%.2f MJ at a site), which takes %.1f TJ of compressor work'
+            % (ep / 1e12, ep / N_SITES / 1e6, eh / 1e12, eh / N_SITES / 1e6, eh / COP_COLD / 1e12))
     c = r['modes']
     i = int(np.argmin(np.abs(r['t'] - rel)))
     ten = r['ten'][i] - r['tension0']
@@ -466,6 +516,53 @@ def part_a2(quick=False):
     res = run36(log, cases, 'partA2_results.pkl')
     for (name, _), r in zip(cases, res):
         launch_lines(log, name, r, T0, tr, r['t'][-1])
+        log('')
+    log.close()
+
+
+def part_a3(quick=False):
+    """Part A: what the LIMs' work for the ring's shapes costs, and a weaker hold."""
+    log = Log('partA3_the_hold_for_the_shapes.txt')
+    la = _plan_la(heavy_kw())
+    tr = T0 + la.t_rel
+    te = (T0 + 900.0) if quick else T0 + la.t_stop + 3600.0
+    base = dict(launches=[heavy_kw()], t_end=te, windows=[(tr - 660.0, tr + 1260.0, 5.0)], rec=20.0)
+    cases = [('hold for the shapes at a tenth (0.01 N/m2, 6.9 N s/m2)', case36(dict(BEST), lim=dict(k=0.01, c=6.9), **base)),
+             ('at a hundredth', case36(dict(BEST), lim=dict(k=0.001, c=0.69), **base)),
+             ('at a hundredth, every stretch of casing on its own reaction lines', case36(dict(BEST, kr_local=True), lim=dict(k=0.001, c=0.69), **base)),
+             ('at a tenth, the LIMs allowed 5 N/m', case36(dict(BEST), lim=dict(k=0.01, c=6.9, cap=5.0), **base))]
+    if quick:
+        cases = cases[1:3]
+    log('Part A (SIM, 720 masses): the design launch in arrangement (c) within 10 GW, with the LIMs\' hold of every stretch of casing at its place (the work for the ring\'s')
+    log('shapes) made weaker. Rounds 33 to 35 and Part A item 2 have it at 0.1 N/m2 and 69 N s/m2.')
+    res = run36(log, cases, 'partA3_results.pkl')
+    for (name, _), r in zip(cases, res):
+        launch_lines(log, name, r, T0, tr, r['t'][-1])
+        log('      a stretch of casing slides up to %.1f m from the place of the casing as a whole' % float(r['slide_rel'].max()) if 'slide_rel' in r else '')
+        log('')
+    log.close()
+
+
+def part_a4(quick=False):
+    """Part A: the casing carries force along its own length, in place of the LIMs' hold for the shapes."""
+    log = Log('partA4_a_casing_that_carries.txt')
+    la = _plan_la(heavy_kw())
+    tr = T0 + la.t_rel
+    te = (T0 + 900.0) if quick else T0 + la.t_stop + 3600.0
+    base = dict(launches=[heavy_kw()], t_end=te, windows=[(tr - 660.0, tr + 1260.0, 5.0)], rec=20.0)
+    cases = [('casing carries (EA 1e11 N), LIMs\' hold for the shapes as in item 2', case36(dict(BEST, carry=1e11), **base)),
+             ('casing carries (EA 1e11 N), hold at a tenth', case36(dict(BEST, carry=1e11), lim=dict(k=0.01, c=6.9), **base)),
+             ('casing carries (EA 1e11 N), hold at a hundredth', case36(dict(BEST, carry=1e11), lim=dict(k=0.001, c=0.69), **base)),
+             ('casing carries (EA 1e10 N), hold at a hundredth', case36(dict(BEST, carry=1e10), lim=dict(k=0.001, c=0.69), **base))]
+    if quick:
+        cases = cases[1:3]
+    log('Part A (SIM, 720 masses): the design launch in arrangement (c) within 10 GW, with a casing that carries force along its own length (springs between neighboring')
+    log('casing masses, with no force in them when the launch starts). The plan is unchanged: it is worked out for a casing that carries nothing along itself.')
+    res = run36(log, cases, 'partA4_results.pkl')
+    for (name, _), r in zip(cases, res):
+        launch_lines(log, name, r, T0, tr, r['t'][-1])
+        log('      a stretch of casing slides up to %.1f m from the place of the casing as a whole' % float(r['slide_rel'].max()) if 'slide_rel' in r else '')
+        log('      largest force carried along the casing %.2f MN' % (float(np.max(r['ten_casing'])) / 1e6))
         log('')
     log.close()
 
@@ -507,9 +604,9 @@ def part_a2d(quick=False):
 BEST = brake(10e9)                          # the arrangement of Part A that the later parts carry (set after Part A)
 
 
-def day_case(n, n_l, lines=None, p36=None, **kw):
+def day_case(n, n_l, lines=None, p36=None, gap=GAP_T, loads=None, **kw):
     """The day of round 35 Part E on a ring of n masses with n_l launches."""
-    p = case36(dict(BEST, **(p36 or {})), launches=day_launches(n_l), loads=[dict(d, t0=9000.0) for d in r34.SIX], t_after=3600.0,
+    p = case36(dict(BEST, **(p36 or {})), launches=day_launches(n_l, gap=gap), loads=[dict(d, t0=9000.0) for d in r34.SIX] if loads is None else loads, t_after=3600.0,
                lines=dict(dict(delay=40.8, c0=70.0), **(lines or {})), rec=20.0, n=n, **kw)
     if n > 720:
         p['plan'] = dict(nmax=500)
@@ -524,8 +621,10 @@ def day_table(log, cases, res, n_l):
         log('   %s%s' % (name, '' if r['ok'] else '   STOPPED at %.0f s' % r['t_stop']))
         log('      launch | gap error away from the sleds, mm (near them): launch up to 10 min before its release | around its release | from then to the next start | line stations MN | swing of a station\'s pull MN | mean radius off its plan m')
         worst = 0.0
+        starts = [L_['t0'] for L_ in r['par']['launches']]
+        gap = (starts[1] - starts[0]) if len(starts) > 1 else GAP_T
         for i in range(n_l):
-            a, rel, b = T0 + i * GAP_T, T0 + i * GAP_T + la.t_rel, T0 + (i + 1) * GAP_T
+            a, rel, b = T0 + i * gap, T0 + i * gap + la.t_rel, T0 + (i + 1) * gap
             cells = []
             for x, y in ((a, rel - 600.0), (rel - 600.0, rel + 600.0), (rel + 600.0, b)):
                 m = (t_ > x) & (t_ <= y)
@@ -535,7 +634,7 @@ def day_table(log, cases, res, n_l):
                 worst = max(worst, 1e3 * r['gap_far'][m].max())
                 log('      %d   %s | %7.3f | %7.3f | %.3f' % (i + 1, ' | '.join(cells), r['fl'][m].max() / 1e6, (r['st_max'][m].max() - r['st_min'][m].min()) / 1e6 if 'st_max' in r else float('nan'),
                                                             np.abs(r['modes'][m, 0] - r['plan_modes'][m, 0]).max()))
-        m = t_ > T0 + GAP_T
+        m = t_ > T0 + gap
         log('      largest gap error away from the sleds: %.2f mm in all, %.2f mm from the second launch on%s' % (worst, 1e3 * r['gap_far'][m].max() if m.any() else float('nan'),
                                                                                                      (' | %d stations missing' % r['stations_gone']) if r.get('stations_gone') else ''))
         out[name] = worst
@@ -544,7 +643,16 @@ def day_table(log, cases, res, n_l):
 
 def part_b(tag, n, n_l, sets, quick=False):
     log = Log('partB%s_stations.txt' % tag)
-    cases = [(name, day_case(n, n_l, lines=ln, p36=p36)) for name, ln, p36 in sets]
+    cases = []
+    for s_ in sets:
+        kw = dict(s_[3]) if len(s_) > 3 else {}
+        if kw.get('zone') == 'book':
+            hv = classes()[-1]
+            kw['zone'] = 8 * hv['D'] * X_BOOK / hv['F']       # the book's launch lines in the heaviest launch (Part C)
+        if kw.get('snaps') == 'releases':
+            tr_ = _plan_la(heavy_kw(unload=600.0)).t_rel
+            kw['snaps'] = tuple(T0 + i * kw.get('gap', GAP_T) + tr_ + x for i in range(n_l) for x in (-60.0, 30.0, 60.0, 120.0, 300.0, 600.0))
+        cases.append((s_[0], day_case(n, n_l, lines=s_[1], p36=s_[2], **kw)))
     if quick:
         cases = cases[:2]
         for _, p in cases:
@@ -564,6 +672,30 @@ B_SETS = {
                     ('96 stations', dict(stations=96), None), ('384 stations', dict(stations=384), None),
                     ('48 stations, each pull spread over 370 km', dict(stations=48, spread=370e3), None),
                     ('192 stations, the levitation told what the lines pull', dict(stations=192), dict(lines_known=True))]),
+    # the finer ring: how much of what is left with 96 stations and more is the ring's spacing
+    '2': (2880, 3, [('96 stations', dict(stations=96), None), ('192 stations', dict(stations=192), None)]),
+    # a whole day of seven launches
+    '3': (1440, 7, [('96 stations', dict(stations=96), None)]),
+    # a quarter of the stations missing, around the place of release (the release is at 0 degrees)
+    '4': (1440, 3, [('96 stations, none from 315 to 45 degrees (the release is at 0)', dict(stations=96), dict(no_stations=(315.0, 45.0)))]),
+    # between 48 and 96
+    '5': (1440, 3, [('72 stations', dict(stations=72), None)]),
+    # the launch lines of Part C in the day, and the holding work done at the launch lines' places
+    '8': (1440, 3, [('launch lines in a zone of 31,500 km, and 96 stations', dict(stations=96), None, dict(zone='book')),
+                    ('launch lines in a zone of 31,500 km, and the stations\' work at every mass (31 km apart)', dict(stations=1440), None, dict(zone='book'))]),
+    '56': (1440, 3, [('72 stations', dict(stations=72), None), ('96 stations, none from 135 to 225 degrees (far from the release)', dict(stations=96), dict(no_stations=(135.0, 225.0)))]),
+    # what the later releases' gap error comes from: launches twice as far apart, and no spacecraft standing
+    '9': (1440, 2, [('96 stations, the two launches 6.86 h apart', dict(stations=96), None, dict(gap=2 * GAP_T)),
+                    ('96 stations, launches 3.43 h apart, no spacecraft standing', dict(stations=96), None, dict(loads=[]))]),
+    # the same two launches with pictures of the gap around the ring at both releases
+    '10': (1440, 2, [('96 stations, with pictures at the releases', dict(stations=96), None, dict(snaps='releases'))]),
+    # the launches 12,340 s apart, so that every launch starts on the plan's own time grid (86,400 / 7 s does not)
+    '11': (1440, 7, [('96 stations, launches 12,340 s apart', dict(stations=96), None, dict(gap=12340.0))]),
+    '12': (2880, 3, [('96 stations, launches 12,340 s apart', dict(stations=96), None, dict(gap=12340.0))]),
+    '13': (1440, 2, [('96 stations, launches 12,340 s apart', dict(stations=96), None, dict(gap=12340.0))]),
+    '14': (1440, 3, [('48 stations, launches 12,340 s apart', dict(stations=48), None, dict(gap=12340.0)),
+                     ('72 stations, launches 12,340 s apart', dict(stations=72), None, dict(gap=12340.0))]),
+    '6': (1440, 3, [('96 stations, none from 135 to 225 degrees (far from the release)', dict(stations=96), dict(no_stations=(135.0, 225.0)))]),
 }
 
 
@@ -665,9 +797,9 @@ def part_c0():
     log.close()
 
 
-def part_c1(quick=False):
+def part_c1(quick=False, which='1'):
     """Part C items 1, 3 and 4 on the ring."""
-    log = Log('partC1_launch_lines_on_the_ring.txt')
+    log = Log('partC1_launch_lines_on_the_ring.txt' if which == '1' else 'partC2_launch_lines_at_single_places.txt')
     cl = classes()
     hv, cr = cl[-1], cl[-2]
     Z30 = 8 * hv['D'] * X_BOOK / hv['F']
@@ -695,11 +827,17 @@ def part_c1(quick=False):
              ('at 48 places, the levitation not told of them', hvy(zone=Z30, p36=dict(zone_places=48, zone_known=False)), la),
              ('crewed limit, no launch lines', case36(dict(BEST), **crew), lc),
              ('crewed limit, the same lines: a zone of %.0f km' % (Zc / 1e3), case36(dict(BEST), zone=Zc, **crew), lc)]
-    if quick:
+    if which == '2':
+        # the zone's pull at single casing masses of the ring of 1,440 masses, with nothing spread between them
+        cases = [('cargo launch on 1,440 masses, the zone\'s pull at every mass (31 km apart)', hvy(n=1440, zone=Z30), la)]
+        cases += [('the zone\'s pull at %d single places, %.0f km apart' % (k_, CIRC / k_ / 1e3), hvy(n=1440, zone=Z30, p36=dict(zone_places=k_, zone_point=True)), la) for k_ in (720, 360, 180)]
+        if quick:
+            cases = cases[1:3]
+    elif quick:
         cases = [cases[1], cases[4]]
     log('Part C (SIM, 720 masses unless said): launch lines that pull down with the sled\'s whole outward pull, evenly over a zone centered on the sled. The book\'s lines pull %.1f N/m' % p0)
     log('at most. Motor\'s push on the casing and in the plan (%s). Holding lines at 48 stations, 40.8 s late, brake on the mean radius 70 N s/m2.' % BEST)
-    res = run36(log, [(c[0], c[1]) for c in cases], 'partC1_results.pkl')
+    res = run36(log, [(c[0], c[1]) for c in cases], 'partC%s_results.pkl' % which)
     for (name, par, l_), r in zip(cases, res):
         rel = T0 + l_.t_rel
         launch_lines(log, name, r, T0, rel, r['t'][-1])
@@ -717,7 +855,56 @@ def part_c1(quick=False):
     log.close()
 
 
-PARTS = {'F0': part_f0, 'A2': part_a2, 'A2d': part_a2d, 'B1': part_b1, 'C0': part_c0, 'C1': part_c1}
+def part_a2s(quick=False):
+    """Part A item 2 (FORMULA U1): the casing's swing on the reaction lines against the time between design launches."""
+    log = Log('partA2s_launch_spacing_formula.txt')
+    period = 2 * math.pi * math.sqrt(M_CASING * CIRC / KR)
+    days = 2 if quick else 15
+    log('Part A, item 2 (FORMULA U1): design launches at even times, each with its sled braked. The casing as a whole on the reaction lines (%.0f N/m, own period %.2f h).' % (KR, period / 3600.0))
+    log('Casing\'s place along the ring (km, plus is westward, as in push_plan; the ring runs count eastward as plus) and its largest speed, on days 1, 5, 10 and 15.')
+    for gh in (GAP_T / 3600.0, period / 7200.0, 8.0, 9.6, 10.2, period / 3600.0, 11.0, 12.0):
+        gap = gh * 3600.0
+        las = [r34.heavy(t0=i * gap, **r35.LEAD) for i in range(int((days + 1) * 86400.0 / gap) + 1)]
+        log('   launches %.2f h apart' % gh)
+        for name, kw in (('(b) the LIMs do nothing', dict(arr='free')), ('(c) brake within 10 GW', BEST), ('(c) within 50 GW', brake(50e9)), ('(c) within 179 GW', brake(179e9))):
+            d = push_plan(las, days * 86400.0, **kw)
+            t, y = d['t'], d['yk']
+            out = []
+            for a_ in (0, 4, 9, 14):
+                m = (t >= a_ * 86400.0) & (t < (a_ + 1) * 86400.0)
+                if m.any():
+                    out.append('day %d: %.2f to %.2f km, %.2f m/s' % (a_ + 1, y[m].min() / 1e3, y[m].max() / 1e3, np.abs(d['vk'][m]).max()))
+            log('      %-24s %s' % (name, ' | '.join(out)))
+    log.close()
+
+
+def part_b10p(quick=False):
+    """Part B item 2: where the gap error sits around the ring at the two releases (reads the pictures of part B10)."""
+    log = Log('partB10_pictures.txt')
+    name, r = load('partB10_results.pkl')[0]
+    nk, tr = r['nk'], _plan_la(heavy_kw(unload=600.0)).t_rel
+    ang = (np.arange(nk) + 0.5) * 360.0 / nk
+    log('Part B, item 2 (SIM, from the run of part B10: %s): the gap error around the ring at the two releases. The release is at 0 degrees; the sled goes toward larger angles.' % name)
+    for ts_ in sorted(r['snaps']):
+        g = np.asarray(r['snaps'][ts_]['gap'])
+        i = 0 if ts_ < T0 + GAP_T else 1
+        G = np.abs(np.fft.rfft(g)) / nk * 2
+        P = G ** 2
+        j = int(np.argmax(np.abs(g)))
+        log('   launch %d, %+4.0f s from its release (to the nearest record): largest %.2f mm at %.1f degrees | around the ring (rms) %.2f mm | share of it in shapes of 1 to 12 waves %.0f%%, 13 to 50 %.0f%%, 51 to 200 %.0f%%, more %.0f%%'
+            % (i + 1, ts_ - (T0 + i * GAP_T + tr), 1e3 * np.abs(g).max(), ang[j], 1e3 * g.std(), *(100 * P[a_:b_].sum() / P[1:].sum() for a_, b_ in ((1, 13), (13, 51), (51, 201), (201, nk // 2 + 1)))))
+    log.close()
+
+
+def _b(tag):
+    def run(quick=False):
+        if os.path.exists(os.path.join(LOGS, '_skip_B%s' % tag)):      # this part's cases were run under another name
+            return
+        part_b(tag, *B_SETS[tag], quick=quick)
+    return run
+
+
+PARTS = {'A2s': part_a2s, 'B10p': part_b10p, 'B2': _b('2'), 'B3': _b('3'), 'B4': _b('4'), 'B5': _b('5'), 'B6': _b('6'), 'B14': _b('14'), 'B11': _b('11'), 'B12': _b('12'), 'B13': _b('13'), 'B10': _b('10'), 'B9': _b('9'), 'B56': _b('56'), 'B8': _b('8'), 'F0': part_f0, 'A2': part_a2, 'A2d': part_a2d, 'A3': part_a3, 'A4': part_a4, 'B1': part_b1, 'C0': part_c0, 'C1': part_c1, 'C2': lambda quick=False: part_c1(quick=quick, which='2')}
 
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
