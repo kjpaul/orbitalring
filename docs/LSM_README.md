@@ -49,6 +49,8 @@ python lsm_simulation.py combined
 - `--accel=N` - Maximum acceleration in g (default: 0.5)
 - `--mass=N` - Spacecraft mass in tonnes (default: 500)
 - `--sled-length=N` - Sled length in m (default: 5000)
+- `--sled-kg-per-m=N` - Sled hardware on each meter of its length in kg (default: 525)
+- `--sled-extra-t=N` - Mass on the sled that is not spread along it, in tonnes: the bearing's magnets under the spacecraft (default: 0). It is launched with the sled and stays on it in the braking run
 
 ### Stator Options
 - `--iron-core` - Use iron-core stator (default)

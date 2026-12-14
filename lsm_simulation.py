@@ -40,6 +40,9 @@ Options:
   --N_stator=N      Stator turns (table96 stator only; default: 50)
   --adjustable-B    Allow controller to reduce B_sled [default]
   --sled-length=N   Sled length in m (default: 10000)
+  --sled-kg-per-m=N Sled hardware on each meter of its length in kg (default: 525)
+  --sled-extra-t=N  Mass on the sled that is not spread along it, in tonnes: the bearing's magnets under the
+                    spacecraft (default: 0).  It is launched with the sled and stays on it in the braking run.
   --crew            Crew launch mode (15 km/s, 3g limit)
   --cargo           Cargo launch mode (30 km/s, 13g limit) [default]
   --g-limit=N       Override g-load limit (in g)
@@ -682,6 +685,8 @@ def print_parameters():
     print(f"  B_sled adjustable:      {cfg.B_SLED_ADJUSTABLE}")
     print()
     print(f"  Sled hardware mass:     {derived['M_sled_hardware']:,.0f} kg")
+    if cfg.M_SLED_PER_M != 525 or cfg.M_SLED_EXTRA:
+        print(f"    of which:             {cfg.M_SLED_PER_M:,.1f} kg on each meter of {cfg.L_SLED:,.0f} m, and {cfg.M_SLED_EXTRA:,.0f} kg under the spacecraft")
     print(f"  Spacecraft mass:        {cfg.M_SPACECRAFT:,.0f} kg")
     print(f"  Total mass:             {derived['M_total']:,.0f} kg")
     print()
@@ -967,6 +972,10 @@ def main():
                 cfg.B_SLED_ADJUSTABLE = True
             elif arg.startswith("--sled-length="):
                 cfg.L_SLED = float(arg.split("=")[1])
+            elif arg.startswith("--sled-kg-per-m="):
+                cfg.M_SLED_PER_M = float(arg.split("=")[1])
+            elif arg.startswith("--sled-extra-t="):
+                cfg.M_SLED_EXTRA = float(arg.split("=")[1]) * 1000
             elif arg.startswith("--p_hvdc_max="):
                 cfg.P_HVDC_MAX = float(arg.split("=")[1])
             elif arg == "--no_power_limit":

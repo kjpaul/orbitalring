@@ -138,6 +138,7 @@ M_SLED_PER_M = 525          # kg/m, total sled hardware linear density
 #   SC coil structural mounts + alignment    15 kg/m
 #   Misc (wiring, sensors, thermal shields)  15 kg/m
 M_SPACECRAFT = 5_000_000    # kg, payload mass (5,000 tonnes)
+M_SLED_EXTRA = 0.0          # kg, mass on the sled that is not spread along it: the bearing's magnets under the spacecraft (round 40, --sled-extra-t)
 
 # =============================================================================
 # SECTION 5: MISSION PARAMETERS
@@ -250,7 +251,7 @@ def calc_derived():
     A_STATOR_COIL = TAU_P * W_COIL  # m²
 
     # Sled mass
-    M_SLED_HARDWARE = L_SLED * M_SLED_PER_M  # kg
+    M_SLED_HARDWARE = L_SLED * M_SLED_PER_M + M_SLED_EXTRA  # kg
     M_TOTAL = M_SLED_HARDWARE + M_SPACECRAFT  # kg
 
     # Target kinetic energy
