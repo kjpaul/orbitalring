@@ -758,3 +758,31 @@ def optimal_slip_speed(temp_K, params, v_min, v_max, model=1):
         if b - a < 0.05:
             break
     return 0.5 * (a + b)
+
+# =============================================================================
+# A LIM THAT BRAKES (round 39, 2026-12-15)
+# =============================================================================
+# Nothing above calls these, so no run of the deployment changes.  A braking LIM sets its travelling wave slower than the
+# reaction plate.  In the plate's own frame the wave then falls behind at the slip speed, which is the motoring case with
+# the wave's direction turned: the eddy currents, their loss and the size of the force are those of calc_thrust at the
+# same slip frequency.  What differs is on the stator's side: the supply frequency is (v_rel - v_slip) / (2 tau_p), a
+# little lower, and the power runs the other way.  docs/round39_derivations_2026-12.md, Y2.
+
+def calc_wave_speed(v_rel, v_slip, braking=False):
+    """Speed of the stator's travelling wave against the stator (m/s): faster than the plate by the slip speed for a LIM
+    that drives, slower by it for one that brakes."""
+    return v_rel - v_slip if braking else v_rel + v_slip
+
+
+def calc_braking_thrust(f_slip, f_supply, i_peak, temp_K, params, model=1):
+    """Size of the braking force of one LIM (N, a positive number; it acts against the plate's motion past the stator).
+    f_slip is the size of the slip frequency, f_supply the stator's own frequency, (v_rel - v_slip) / (2 tau_p)."""
+    return calc_thrust(abs(f_slip), f_supply, i_peak, temp_K, params, model)
+
+
+def calc_braking_power(thrust, v_rel, v_slip, p_hyst=0.0):
+    """Power of one braking LIM (W): what it takes out of the plate's motion past the stator, the heat it leaves in the
+    plate, and what reaches the coils' terminals (the first less the second and the windings' own loss)."""
+    p_mech = thrust * v_rel
+    p_plate = thrust * v_slip
+    return p_mech, p_plate, p_mech - p_plate - p_hyst
