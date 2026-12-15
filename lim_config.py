@@ -113,6 +113,7 @@ if SLIP_RULE not in ("both", "power", "optimal"):
 # -----------------------------------------------------------------------------
 THRUST_MODEL = 1        # Select model: 1, 2, or 3
 THRUST_EFFICIENCY = 1.0 # Multiplier on calculated thrust
+PLATE_HEAT_FACTOR = 1.0 # Multiplier on the plate's eddy heat (thrust x slip speed) in thrust models 1 to 3 (round 41; 1.0 changes nothing)
 
 # -----------------------------------------------------------------------------
 # 1.7 Mass Configuration
@@ -465,6 +466,8 @@ def get_physics_params():
         'em': PLATE_EM,
         'v_slip_min': V_SLIP_MIN,
         'thrust_efficiency': THRUST_EFFICIENCY,
+        'plate_heat_factor': PLATE_HEAT_FACTOR,
+        'lim_spacing': LIM_SPACING,
         'w_tape': W_TAPE,
         'alpha_tape': ALPHA_TAPE,
         'i_c': I_TAPE_LIMIT if TAPE_LIMIT_MODE == "measured" else I_C,   # per tape (measured) or the legacy coil-level figure

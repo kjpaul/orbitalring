@@ -15,6 +15,7 @@ Usage:
     --model=1  Narrow plate eddy current (default)
     --model=2  Goodness factor model (Laithwaite)
     --model=3  Slip × pressure (theoretical maximum)
+    --model=4  The plate by a field calculation (round 41; reads data/lim_plate_field_round41.json)
     
     --thermal=cable  Eddy heat goes to cable
     --thermal=cryo   Eddy heat goes to cryogenic system (default)
@@ -225,7 +226,8 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
     model_names = {
         1: "(Narrow plate eddy current - geometry corrected)",
         2: "(Goodness factor - Laithwaite)",
-        3: "(Slip × pressure - theoretical maximum)"
+        3: "(Slip × pressure - theoretical maximum)",
+        4: "(The plate by a field calculation, round 41)"
     }
     print(model_names.get(thrust_model, "(Unknown)"))
     print(f"T_PLATE: {cfg.T_PLATE * 1000:.1f} mm")
@@ -345,7 +347,12 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
             s_reduced = cfg.SLIP_RATIO_REDUCED
             if cfg.SLIP_RULE == "optimal":
                 t_key = round((cable_temp if eddy_to_cable else plate_temp) / 2.0)
-                if t_key not in v_slip_opt_cache:
+                if thrust_model == 4:
+                    # model 4 (round 41): the best slip speed depends on the plate's speed past the casing as well
+                    t_key = (t_key, round(20.0 * math.log10(max(v_rel, 1.0))))
+                    if t_key not in v_slip_opt_cache:
+                        v_slip_opt_cache[t_key] = phys.optimal_slip_speed(2.0 * t_key[0], params, cfg.V_SLIP_MIN, cfg.V_SLIP_MAX, thrust_model, v_rel=max(v_rel, 1.0))
+                elif t_key not in v_slip_opt_cache:
                     v_slip_opt_cache[t_key] = phys.optimal_slip_speed(2.0 * t_key, params, cfg.V_SLIP_MIN, cfg.V_SLIP_MAX, thrust_model)
                 v_slip_opt = v_slip_opt_cache[t_key]
                 s_reduced = max(1e-4, min(cfg.SLIP_RATIO_NORMAL, v_slip_opt / max(v_rel + v_slip_opt, 1.0)))
@@ -393,7 +400,7 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
 
             volts = phys.calc_coil_voltage(i_peak, f_supply, b_coil, cfg.A_COIL, cfg.N_TURNS)
 
-            p_eddy = phys.calc_eddy_loss_from_thrust(v_slip, thrust)
+            p_eddy = phys.calc_plate_heat(f_slip, f_supply, i_peak, calc_temp, params, thrust_model, thrust, v_slip)
             p_hyst = phys.calc_hysteresis_power(f_supply, i_peak, params, cfg.NORRIS_HYSTERESIS, getattr(cfg, "HYSTERESIS_MODEL", None))
             p_heat = p_eddy + p_hyst
 
@@ -1176,7 +1183,7 @@ Examples:
             if arg.startswith("--model="):
                 try:
                     model = int(arg.split("=")[1])
-                    if model in [1, 2, 3]:
+                    if model in [1, 2, 3, 4]:
                         thrust_model = model
                     else:
                         print(f"Invalid model {model}, using default (1)")

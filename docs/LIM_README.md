@@ -40,6 +40,7 @@ python lim_simulation.py --save all clean
 python lim_simulation.py --model=1    # Narrow plate eddy current (default)
 python lim_simulation.py --model=2    # Goodness factor (Laithwaite)
 python lim_simulation.py --model=3    # Slip × pressure (theoretical max)
+python lim_simulation.py --model=4    # The plate by a field calculation (round 41; not the default)
 ```
 
 ### Select Thermal Mode
@@ -330,7 +331,7 @@ python lim_simulation.py --thermal=cable radiator_width cable_temp
 
 ## Thrust Models
 
-The simulator includes three physics models for LIM thrust, selectable via `--model=N`:
+The simulator includes three physics models for LIM thrust, selectable via `--model=N`, and a fourth added in round 41:
 
 ### Model 1: Narrow Plate Eddy Current (Default)
 
@@ -367,6 +368,12 @@ Simple upper bound assuming perfect phase alignment:
 $$F = s \times \frac{B^2 A}{2\mu_0}$$
 
 **Best for:** Understanding theoretical limits.
+
+### Model 4: The Plate by a Field Calculation (round 41, not the default)
+
+The reaction plate solved in its own cross-section and carried through site after site at the cable's speed, with the sites' waves in step. It reads `data/lim_plate_field_round41.json`, which `tools/round41_lim_thrust.py TABLE` makes. The thrust depends on the plate's speed past the casing as well as on the slip, it can be negative (the ends of a site drag on the plate), and the plate's heat is the calculation's own figure, not thrust times slip. See `docs/round41_lim_thrust_at_speed_2026-12.md` and `docs/round41_derivations_2026-12.md`.
+
+**Best for:** Checking models 1 to 3 at speed, and plates of other metals (`PLATE_MATERIAL`).
 
 ---
 
