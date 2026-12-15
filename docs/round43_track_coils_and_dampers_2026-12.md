@@ -2,6 +2,8 @@
 
 Report for Paul, 15 December 2026. Brief: `Vol_III/Claude_Code_instructions_round43_track_coils_and_dampers_2026-12-15.md`. Tool: `tools/round43_track_coils.py`. Formulas: `docs/round43_derivations_2026-12.md` (Q1 to Q9). Logs: `runs/round43_logs/`. Continues round 42 and uses its tool, its loads and its design case.
 
+**Correction (round 44, 15 December 2026).** This report's tool took the field energy of a row of coils twice too large. Every stored energy and charging power below is half of what is printed (1.81 MJ on each meter is 0.90 MJ at the tape's rating; 80 TJ is 40 TJ; 54 GW is 27 GW; 1.08 GW for each percent is 0.54 GW; 25 GW is 12.5 GW). The share by which a closed coil's current falls is 0.69, not 0.34, and the statement that a closed coil does not hold the gap is withdrawn: with the sled carrying more of the ampere-turns it does. The 65 kJ on each meter for a pass was an upper estimate and is 0.01 to 0.8 kJ for tapes stacked in bundles. A loading place for row 4 is 10.9 km of floor, not 615 m. The three sources and two figures given from memory are looked up in round 44. See `docs/round44_fed_floor_cold_and_release_2026-12.md`. The sizes, forces, response times and Part W of this report stand.
+
 All of it is for the 5,000 t craft resting on 200 m, released at 30 km/s. The book is not edited, no default of an existing tool is changed, and no deployment was run. Every figure is marked SIM (a run), FORMULA (worked from a formula in the derivations) or ASSUMED.
 
 ## The plain answer
