@@ -1,0 +1,842 @@
+{
+ "theva_ap": {
+  "maker": "THEVA",
+  "product": "Pro-Line Advanced Pinning 2G HTS (TPL4622-AP)",
+  "kind": "2G",
+  "sample": "THV202 (the maker's designation: TPL4622-AP, ID 230044)",
+  "made": "November 2023",
+  "measured": "16 to 22 April, 26 April to 9 May, 14 to 15 May 2024",
+  "citation": "Pantoja, Andres; Strickland, Nick (2024). Critical current characterisation of THEVA Pro-Line Advanced Pinning 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.25893079.v2",
+  "doi": "10.6084/m9.figshare.25893079.v2",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2024-05-26",
+  "figshare_id": 25893079,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   12.5,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   63
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 6.0,
+  "description": "THEVA Pro-Line Advanced Pinning 2G HTS Wire, 2.5 cm length, 6 mm width, laser patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 28844,
+  "points_in_file": 29014,
+  "left_out": "23 repeats averaged",
+  "note": "The c axis is tilted about 30 degrees from the tape's normal: the highest current is near 120 degrees, the lowest near 30, and 0 degrees is not the lowest."
+ },
+ "superpower_hm": {
+  "maker": "SuperPower",
+  "product": "HM 2G HTS (SCS4050-HM)",
+  "kind": "2G",
+  "sample": "SP108 (the maker's designation: SCS4050-HM M3-1477-8 0104)",
+  "made": "September 2022",
+  "measured": "Dec 2023 to Jan 2024",
+  "citation": "Pantoja, Andres; Strickland, Nick (2025). Critical current characterisation of SuperPower HM 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.30184966.v1",
+  "doi": "10.6084/m9.figshare.30184966.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2025-10-03",
+  "figshare_id": 30184966,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   -10.0,
+   360.0,
+   108
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 4.0,
+  "description": "SuperPower HM 2G HTS Wire, 2.5 cm length, 4 mm width, laser patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 20856,
+  "points_in_file": 20994,
+  "left_out": "16 repeats averaged",
+  "note": ""
+ },
+ "faraday_ybco": {
+  "maker": "Faraday Factory Japan",
+  "product": "YBCO 2G HTS",
+  "kind": "2G",
+  "sample": "FDY003 (the maker's designation: #1043-N1)",
+  "made": "not given in the dataset",
+  "measured": "23 September - 4 October 2022",
+  "citation": "Pantoja, Andres; Wimbush, Stuart; Strickland, Nick (2023). Critical current characterisation of Faraday Factory Japan YBCO 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.23536374.v4",
+  "doi": "10.6084/m9.figshare.23536374.v4",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2023-07-23",
+  "figshare_id": 23536374,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   63
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 4.0,
+  "description": "Faraday Factory Japan YBCO 2G HTS Wire, 2.5 cm length, 4 mm width, laser patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 18560,
+  "points_in_file": 18803,
+  "left_out": "15 repeats averaged",
+  "note": ""
+ },
+ "eastsuper_mf": {
+  "maker": "Eastsuper",
+  "product": "MF 2G HTS",
+  "kind": "2G",
+  "sample": "ESC006 (the maker's designation: MF07-070-1-U2)",
+  "made": "July 2025",
+  "measured": "September 2025",
+  "citation": "Pantoja, Andres; Strickland, Nick (2025). Critical current characterisation of Eastsuper MF 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.30338536.v1",
+  "doi": "10.6084/m9.figshare.30338536.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2025-10-12",
+  "figshare_id": 30338536,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   -7.0,
+   240.0,
+   72
+  ],
+  "bridge_mm": 1.0,
+  "tape_width_mm": 4.0,
+  "description": "Eastsuper MF 2G HTS Wire, 2.5 cm length, 4 mm width, laser patterned to a 1 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 14899,
+  "points_in_file": 22948,
+  "left_out": "7693 points of the 110 sweeps that Interpolations.txt lists as interpolated; 14 repeats averaged",
+  "note": "The dataset's Interpolations.txt lists angle sweeps that its authors made by interpolation (all of 25 K and 82.5 K, and ten of the fields from 20 to 55 K); those are left out here."
+ },
+ "scst_w12": {
+  "maker": "Shanghai Creative Superconductor Technologies",
+  "product": "SCST-W12 2G HTS",
+  "kind": "2G",
+  "sample": "SCS005 (the maker's designation: RT4009)",
+  "made": "not given in the dataset",
+  "measured": "13-16 July 2023",
+  "citation": "Pantoja, Andres; Strickland, Nick (2017). Critical current characterisation of Shanghai Creative Superconductor Technologies SCST-W12 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5309947.v2",
+  "doi": "10.6084/m9.figshare.5309947.v2",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2023-07-31",
+  "figshare_id": 5309947,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   80.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   -5.0,
+   240.0,
+   68
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 12.0,
+  "description": "Shanghai Creative Superconductor Technologies SCST-W12 2G HTS Wire, 2.5 cm length, 12 mm width, laser patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 8760,
+  "points_in_file": 8801,
+  "left_out": "10 repeats averaged",
+  "note": ""
+ },
+ "shanghai_hflt": {
+  "maker": "Shanghai Superconductor",
+  "product": "High Field Low Temperature 2G HTS",
+  "kind": "2G",
+  "sample": "SHS112 (the maker's designation: SC8631244-3-2)",
+  "made": "not given in the dataset",
+  "measured": "20 January - 1 February 2022",
+  "citation": "Wimbush, Stuart; Strickland, Nick; Pantoja, Andres (2017). Critical current characterisation of Shanghai Superconductor High Field Low Temperature 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5331145.v3",
+  "doi": "10.6084/m9.figshare.5331145.v3",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2022-02-21",
+  "figshare_id": 5331145,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   90.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 4.0,
+  "description": "Shanghai Superconductor High Field Low Temperature 2G HTS Wire, 4 mm width, laser patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 18558,
+  "points_in_file": 18718,
+  "left_out": "17 repeats averaged",
+  "note": ""
+ },
+ "shanghai_lfht": {
+  "maker": "Shanghai Superconductor",
+  "product": "Low Field High Temperature 2G HTS",
+  "kind": "2G",
+  "sample": "SHS111 (the maker's designation: SC7130874-1-1)",
+  "made": "not given in the dataset",
+  "measured": "15-23 December 2021",
+  "citation": "Wimbush, Stuart; Strickland, Nick; Pantoja, Andres (2022). Critical current characterisation of Shanghai Superconductor Low Field High Temperature 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.19185092.v1",
+  "doi": "10.6084/m9.figshare.19185092.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2022-02-21",
+  "figshare_id": 19185092,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   90.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 4.0,
+  "description": "Shanghai Superconductor Low Field High Temperature 2G HTS Wire, 4 mm width, laser patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 18519,
+  "points_in_file": 18738,
+  "left_out": "17 repeats averaged",
+  "note": ""
+ },
+ "fujikura_fesc": {
+  "maker": "Fujikura",
+  "product": "FESC 2G HTS",
+  "kind": "2G",
+  "sample": "FK088 (the maker's designation: FESC-S12 21-0029)",
+  "made": "not given in the dataset",
+  "measured": "14-18 July 2021",
+  "citation": "Wimbush, Stuart; Strickland, Nick; Pantoja, Andres (2021). Critical current characterisation of Fujikura FESC 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.15095703.v1",
+  "doi": "10.6084/m9.figshare.15095703.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2021-08-18",
+  "figshare_id": 15095703,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 12.0,
+  "description": "Fujikura FESC 2G HTS Wire, 12 mm width, patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 8050,
+  "points_in_file": 8060,
+  "left_out": "8 repeats averaged",
+  "note": ""
+ },
+ "fujikura_fysc": {
+  "maker": "Fujikura",
+  "product": "FYSC 2G HTS",
+  "kind": "2G",
+  "sample": "FK094 (the maker's designation: FYSC-S12 21-0028)",
+  "made": "not given in the dataset",
+  "measured": "11-20 September 2021",
+  "citation": "Wimbush, Stuart; Strickland, Nick; Pantoja, Andres (2016). Critical current characterisation of Fujikura FYSC 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.3759321.v2",
+  "doi": "10.6084/m9.figshare.3759321.v2",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2021-10-29",
+  "figshare_id": 3759321,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 12.0,
+  "description": "Fujikura FYSC 2G HTS Wire, 12 mm width, laser patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 17443,
+  "points_in_file": 17466,
+  "left_out": "15 repeats averaged",
+  "note": ""
+ },
+ "superpower_ap": {
+  "maker": "SuperPower",
+  "product": "Advanced Pinning 2G HTS (SCS12050-AP)",
+  "kind": "2G",
+  "sample": "SP066 (the maker's designation: SCS12050-AP M3-1386-3)",
+  "made": "not given in the dataset",
+  "measured": "29 January-3 February 2021",
+  "citation": "Wimbush, Stuart; Strickland, Nick; Pantoja, Andres (2017). Critical current characterisation of SuperPower Advanced Pinning 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.4256624.v3",
+  "doi": "10.6084/m9.figshare.4256624.v3",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2021-03-02",
+  "figshare_id": 4256624,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 1.0,
+  "tape_width_mm": 12.0,
+  "description": "SuperPower Advanced Pinning 2G HTS Wire, 2.5 cm length, 12 mm width, laser patterned to a 1 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 17553,
+  "points_in_file": 17579,
+  "left_out": "16 repeats averaged",
+  "note": ""
+ },
+ "superox_ybco": {
+  "maker": "SuperOx",
+  "product": "YBCO 2G HTS",
+  "kind": "2G",
+  "sample": "SOX021 (the maker's designation: #477-R (420-763))",
+  "made": "not given in the dataset",
+  "measured": "20-28 January 2021",
+  "citation": "Wimbush, Stuart; Strickland, Nick; Pantoja, Andres (2021). Critical current characterisation of SuperOx YBCO 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.13708690.v1",
+  "doi": "10.6084/m9.figshare.13708690.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2021-02-04",
+  "figshare_id": 13708690,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 1.0,
+  "tape_width_mm": 4.0,
+  "description": "SuperOx YBCO 2G HTS Wire, 2.5 cm length, 4 mm width, laser patterned to a 1 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 17454,
+  "points_in_file": 17523,
+  "left_out": "16 repeats averaged",
+  "note": ""
+ },
+ "superox_gdbco": {
+  "maker": "SuperOx",
+  "product": "GdBCO 2G HTS",
+  "kind": "2G",
+  "sample": "SOX005 (the maker's designation: 04-20Ag-20Cu-60H #470L (610-627))",
+  "made": "not given in the dataset",
+  "measured": "20-28 April 2018",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2018). Critical current characterisation of SuperOx GdBCO 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.3759315.v3",
+  "doi": "10.6084/m9.figshare.3759315.v3",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2021-02-04",
+  "figshare_id": 3759315,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   90.0
+  ],
+  "B_range_T": [
+   0.0,
+   7.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 4.0,
+  "tape_width_mm": 4.0,
+  "description": "SuperOx GdBCO 2G HTS wire, 20  m copper plated, 6 cm length, 4 mm width.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 15804,
+  "points_in_file": 17801,
+  "left_out": "16 repeats averaged",
+  "note": ""
+ },
+ "samri": {
+  "maker": "Samri",
+  "product": "2G HTS",
+  "kind": "2G",
+  "sample": "SAM011 (the maker's designation: samri2018111)",
+  "made": "not given in the dataset",
+  "measured": "18-28 April 2019",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2019). Critical current characterisation of Samri 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.8051966.v1",
+  "doi": "10.6084/m9.figshare.8051966.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2019-04-29",
+  "figshare_id": 8051966,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   87.5
+  ],
+  "B_range_T": [
+   0.0,
+   7.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 2.0,
+  "tape_width_mm": null,
+  "description": "Samri 2G HTS Wire, 6 cm length, 5 mm laminated width, 2 mm wide HTS insert, designation SCCS-32-50-20-180-A1.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 17521,
+  "points_in_file": 17798,
+  "left_out": "1 points more than 0.3 K from their set temperature; 17 repeats averaged",
+  "note": "A 2 mm wide insert in a laminate 5 mm wide: the current is for each centimeter of the insert."
+ },
+ "theva_proline_2019": {
+  "maker": "THEVA",
+  "product": "Pro-Line 2G HTS (TPL4420c, no artificial pinning)",
+  "kind": "2G",
+  "sample": "THV034 (the maker's designation: ID 180152)",
+  "made": "not given in the dataset",
+  "measured": "5-19 February 2019",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2019). Critical current characterisation of THEVA Pro-Line 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.3759327.v2",
+  "doi": "10.6084/m9.figshare.3759327.v2",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2019-02-20",
+  "figshare_id": 3759327,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   90.0
+  ],
+  "B_range_T": [
+   0.0,
+   7.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 4.0,
+  "tape_width_mm": 4.0,
+  "description": "THEVA Pro-Line 2G HTS Wire, 6 cm length, 4 mm width, designation TPL4420c.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 27787,
+  "points_in_file": 28194,
+  "left_out": "26 repeats averaged",
+  "note": "The c axis is tilted about 30 degrees from the tape's normal. Measured on the full 4 mm width. Fields to 7 T."
+ },
+ "amsc_8502": {
+  "maker": "AMSC",
+  "product": "Amperium Type 8502-350 coil formulation 2G HTS",
+  "kind": "2G",
+  "sample": "AMSC020 (the maker's designation: IRL297)",
+  "made": "not given in the dataset",
+  "measured": "4-10 October 2017",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2019). Critical current characterisation of AMSC Amperium\u00ae Type 8502-350 coil formulation 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.8341037.v1",
+  "doi": "10.6084/m9.figshare.8341037.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2019-07-01",
+  "figshare_id": 8341037,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   77.5
+  ],
+  "B_range_T": [
+   0.0,
+   7.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 12.0,
+  "tape_width_mm": 12.0,
+  "description": "AMSC Amperium  Type 8502-350 Copper Laminated Coil Formulation 2G HTS Wire, 6 cm length, 12 mm width.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 6767,
+  "points_in_file": 12739,
+  "left_out": "only rows with no current",
+  "note": ""
+ },
+ "amsc_8700": {
+  "maker": "AMSC",
+  "product": "Amperium Type 8700 cable formulation 2G HTS",
+  "kind": "2G",
+  "sample": "AMSC015 (the maker's designation: IRL296)",
+  "made": "not given in the dataset",
+  "measured": "5-13 July 2017",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2017). Critical current characterisation of AMSC Amperium\u00ae Type 8700 cable formulation 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5425930.v1",
+  "doi": "10.6084/m9.figshare.5425930.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2017-10-05",
+  "figshare_id": 5425930,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   77.5
+  ],
+  "B_range_T": [
+   0.0,
+   7.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 4.0,
+  "tape_width_mm": 4.4,
+  "description": "AMSC Amperium  Type 8700 Brass Laminated Cable Formulation 2G HTS Wire, 5.5 cm length, 4.4 mm width, 4 mm wide HTS insert.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 9870,
+  "points_in_file": 10814,
+  "left_out": "165 repeats averaged",
+  "note": "A 4 mm wide insert in a laminate 4.4 mm wide: the current is for each centimeter of the insert."
+ },
+ "amsc_8702": {
+  "maker": "AMSC",
+  "product": "Amperium Type 8702 non-magnetic cable formulation 2G HTS",
+  "kind": "2G",
+  "sample": "AMSC019 (the maker's designation: IRL295)",
+  "made": "not given in the dataset",
+  "measured": "8-11 August 2017",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2017). Critical current characterisation of AMSC Amperium\u00ae Type 8702 non-magnetic cable formulation 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5425936.v1",
+  "doi": "10.6084/m9.figshare.5425936.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2017-10-05",
+  "figshare_id": 5425936,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   20.0,
+   77.5
+  ],
+  "B_range_T": [
+   0.0,
+   7.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   57
+  ],
+  "bridge_mm": 4.0,
+  "tape_width_mm": 4.4,
+  "description": "AMSC Amperium  Type 8702 Copper Laminated Non-magnetic Cable Formulation 2G HTS Wire, 5.5 cm length, 4.4 mm width, 4 mm wide HTS insert.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 3508,
+  "points_in_file": 3619,
+  "left_out": "only rows with no current",
+  "note": "A 4 mm wide insert in a laminate 4.4 mm wide: the current is for each centimeter of the insert."
+ },
+ "sunam_san": {
+  "maker": "SuNAM",
+  "product": "SAN04200 2G HTS",
+  "kind": "2G",
+  "sample": "SNM006 (the maker's designation: SAN04200-161031-01)",
+  "made": "not given in the dataset",
+  "measured": "23-27 May 2017",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2017). Critical current characterisation of SuNAM SAN04200 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.5182354.v1",
+  "doi": "10.6084/m9.figshare.5182354.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2017-07-07",
+  "figshare_id": 5182354,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   90.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 4.0,
+  "tape_width_mm": 4.0,
+  "description": "SuNAM 2G HTS Wire, 4 cm length, 4 mm width.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 7457,
+  "points_in_file": 8354,
+  "left_out": "72 repeats averaged",
+  "note": ""
+ },
+ "sunam_han": {
+  "maker": "SuNAM",
+  "product": "HAN04200 2G HTS",
+  "kind": "2G",
+  "sample": "SNM004 (the maker's designation: HAN04200-140107-01)",
+  "made": "not given in the dataset",
+  "measured": "31 July-2 August 2015",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2017). Critical current characterisation of SuNAM HAN04200 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.3759312.v3",
+  "doi": "10.6084/m9.figshare.3759312.v3",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2017-07-07",
+  "figshare_id": 3759312,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   40.0,
+   90.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 4.0,
+  "tape_width_mm": 4.0,
+  "description": "SuNAM 2G HTS Wire, 4 cm length, 4 mm width.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 4090,
+  "points_in_file": 4326,
+  "left_out": "10 points not at a set temperature or field; 17 of the 18 points that Corrections.txt calls bad; 51 repeats averaged",
+  "note": "An early dataset with no setpoint columns: temperatures and fields are rounded to the set values here; the points its Corrections.txt calls bad are left out."
+ },
+ "sti_conductus": {
+  "maker": "STI",
+  "product": "Conductus 2G HTS",
+  "kind": "2G",
+  "sample": "STI014 (the maker's designation: E14020-9A)",
+  "made": "not given in the dataset",
+  "measured": "6-8 August 2014",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2016). Critical current characterisation of STI Conductus\u00ae 2G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.3759330.v1",
+  "doi": "10.6084/m9.figshare.3759330.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2016-08-26",
+  "figshare_id": 3759330,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   25.0,
+   77.5
+  ],
+  "B_range_T": [
+   0.0,
+   7.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   69
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": 10.0,
+  "description": "STI Conductus  2G HTS Wire, 10 mm width, patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 6532,
+  "points_in_file": 6572,
+  "left_out": "1 points not at a set temperature or field; 38 repeats averaged",
+  "note": "An early dataset with no setpoint columns: temperatures and fields are rounded to the set values here."
+ },
+ "sumitomo_dibscco": {
+  "maker": "Sumitomo",
+  "product": "Type H DI-BSCCO",
+  "kind": "1G",
+  "sample": "ST018 (the maker's designation: CETS-2019-053-001)",
+  "made": "not given in the dataset",
+  "measured": "6-26 April, 2-4 May, 23-25 May 2023",
+  "citation": "Wimbush, Stuart; Strickland, Nick; Pantoja, Andres (2014). Critical current characterisation of Sumitomo Type H DI-BSCCO\u00ae superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.1112565.v9",
+  "doi": "10.6084/m9.figshare.1112565.v9",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2023-07-27",
+  "figshare_id": 1112565,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   12.5,
+   105.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   -5.0,
+   240.0,
+   68
+  ],
+  "bridge_mm": 4.1,
+  "tape_width_mm": 4.3,
+  "description": "Sumitomo Type H DI-BSCCO  Wire, 4 cm length, 4.3 mm width.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 25461,
+  "points_in_file": 27951,
+  "left_out": "22 repeats averaged",
+  "note": "Not a coated conductor: a wire of BSCCO filaments in silver, about 0.23 mm thick by the maker; a centimeter of its width is not a centimeter of tape."
+ },
+ "innost_1g": {
+  "maker": "InnoST",
+  "product": "1G HTS",
+  "kind": "1G",
+  "sample": "INN010",
+  "made": "not given in the dataset",
+  "measured": "25-30 September 2019",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2019). Critical current characterisation of InnoST 1G HTS superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.10025303.v1",
+  "doi": "10.6084/m9.figshare.10025303.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2019-10-23",
+  "figshare_id": 10025303,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   30.0,
+   105.0
+  ],
+  "B_range_T": [
+   0.0,
+   7.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 4.0,
+  "tape_width_mm": 4.0,
+  "description": "InnoST 1G HTS Wire, 6 cm length, 4 mm width, sourced July 2019.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 15198,
+  "points_in_file": 16348,
+  "left_out": "17 repeats averaged",
+  "note": "Not a coated conductor: a wire of BSCCO filaments in silver."
+ },
+ "nexans_bi2212": {
+  "maker": "Nexans",
+  "product": "Bi-2212 tape",
+  "kind": "1G",
+  "sample": "NEX002 (the maker's designation: B04-024-02 vas 1)",
+  "made": "not given in the dataset",
+  "measured": "5-7 November 2015",
+  "citation": "Wimbush, Stuart; Strickland, Nick (2016). Critical current characterisation of Nexans Bi-2212 superconducting wire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.3759240.v1",
+  "doi": "10.6084/m9.figshare.3759240.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2016-08-26",
+  "figshare_id": 3759240,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   22.5,
+   70.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   0.0,
+   240.0,
+   55
+  ],
+  "bridge_mm": 4.0,
+  "tape_width_mm": 4.0,
+  "description": "Nexans 2004 Melt-processed Multifilamentary Bi-2212 Tape, 4 cm length, 4 mm width.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 8688,
+  "points_in_file": 8799,
+  "left_out": "1 points not at a set temperature or field; 1 of the 1 points that Corrections.txt calls bad; 106 repeats averaged",
+  "note": "Not a coated conductor. An early dataset with no setpoint columns: rounded here; the point its Corrections.txt calls bad is left out."
+ },
+ "ceraco_film": {
+  "maker": "Ceraco",
+  "product": "M-Type YBCO film on sapphire",
+  "kind": "film",
+  "sample": "CRC009 (the maker's designation: X070721A)",
+  "made": "7 July 2021",
+  "measured": "22 May - 11 June 2023",
+  "citation": "Pantoja, Andres; Strickland, Nick (2023). Critical current characterisation of Ceraco M-Type YBCO 2G HTS film on sapphire. figshare. Dataset. https://doi.org/10.6084/m9.figshare.23904504.v1",
+  "doi": "10.6084/m9.figshare.23904504.v1",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International, as the database's site states for its datasets)",
+  "published": "2023-08-13",
+  "figshare_id": 23904504,
+  "database": "S. C. Wimbush and N. M. Strickland, \"A public database of high-temperature superconductor critical current data\", IEEE Trans. Appl. Supercond. 27 (2017) 8000105, DOI 10.1109/TASC.2016.2628700; The Robinson Research Institute HTS Wire Critical Current Database, https://htsdb.wimbush.eu/ ; figshare collection DOI 10.6084/m9.figshare.c.2861821",
+  "T_range_K": [
+   15.0,
+   85.0
+  ],
+  "B_range_T": [
+   0.0,
+   8.0
+  ],
+  "angles": [
+   -5.0,
+   240.0,
+   64
+  ],
+  "bridge_mm": 0.5,
+  "tape_width_mm": null,
+  "description": "Ceraco M-Type YBCO 2G HTS film (330 nm thick) on 2 inch r-cut sapphire, laser patterned to a 0.5 mm x 5 mm bridge.",
+  "quantity": "critical current for each centimeter of width (the column Ic/w of All data.xlsx); the n-value is in the dataset and is not held here",
+  "points": 22342,
+  "points_in_file": 22827,
+  "left_out": "18 repeats averaged",
+  "note": "Not a wire: a 330 nm film on a sapphire wafer."
+ }
+}
