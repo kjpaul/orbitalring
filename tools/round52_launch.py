@@ -4,7 +4,7 @@ Round 52, Parts E and F: what round 50 left for the carried layout (the whole la
 drag, the motor next door, the voltage in a stator coil, the fault table with the damper sized for this sled), and two
 questions on round 45.
 Book: Orbital Ring Engineering, Volume III: Chapters 7 and 10 (a study; no default is changed, the book is not edited).
-Run: runs/round51_logs/_venv/Scripts/python tools/round52_launch.py [E F]     (E's launches take about half an hour the first time)
+Run: .venv/Scripts/python tools/round52_launch.py [E F]     (E's launches take about half an hour the first time)
 
 The sled, the engine, the launch and the log folder are tools/round52_carried_sled.py's.
 Report: docs/round52_carried_sled_loading_place_2026-12.md.  Formulas: docs/round52_derivations_2026-12.md.

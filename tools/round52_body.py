@@ -13,7 +13,7 @@ Added here (derivations, N1 to N5):
   waves in the ladders' walls and in the stators' line;
   a ladder that holds across the track (its own circuit, its own damper);
   a push across the track by the floor, if its pattern can be moved.
-Needs numba (the Python in runs/round51_logs/_venv has it).  With no numba it runs as plain Python, hundreds of times slower.
+Needs numba (the Python in .venv has it).  With no numba it runs as plain Python, hundreds of times slower.
 """
 import math
 

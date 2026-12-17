@@ -20,7 +20,7 @@ import lim_config as cfg
 import lim_physics as phys
 import lim_hysteresis as lh
 
-LOGDIR = os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "..", "..", "Vol_III", "runs_700km_hw10686_2026-10-12")
+LOGDIR = os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "..", "..", "V1", "claude", "runs", "runs_700km_hw10686_2026-10-12")
 F_PEAK, F_STEADY, F_END = 10.6, 36.0, 44.15
 I_STEADY, I_END = 72.0, 66.0
 SHARE = 0.5

@@ -28,5 +28,5 @@ if __name__ == "__main__":
         return _lifted(src, *a)
     f7.lifted = lifted
     if not any(a.startswith("--out=") for a in sys.argv):
-        sys.argv.append("--out=" + os.path.join(f7.VOL, "figure_work_2026-11-16"))
+        sys.argv.append("--out=" + os.path.join(f7.VOL, "claude", "figure_work", "figure_work_2026-11-16"))
     f7.main()

@@ -272,7 +272,7 @@ def part_1():
 # =====================================================================================================================
 def part_x():
     part("PART X.  The book session's quick check, opened after Part 1 was written")
-    d = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "Vol_III", "final_pass_scripts_2026-12-01", "steering_check_2026-12-08")
+    d = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "V1", "claude", "scripts", "final_pass_scripts_2026-12-01", "steering_check_2026-12-08")
     if not os.path.isfile(os.path.join(d, "steer.py")):
         P("  The folder was not found at %s ; the comparison is in the report from the run that had it." % d); return
     sys.path.insert(0, d); import importlib; st = importlib.import_module("steer")

@@ -30,7 +30,7 @@ import bearing_electrical as be
 import bearing_optimize as bo
 import final_bearing as fb
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "Vol_III", "bearing_drawings_2026-11-13")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "V1", "claude", "figure_work", "bearing_drawings_2026-11-13")
 SUP_PLATE = (1.2, 0.150)                  # m, round 4's provisional plates
 FAST_PLATE = (1.2, 0.150)
 SIDE = ring.CABLE_SIDE                    # 7.39 m

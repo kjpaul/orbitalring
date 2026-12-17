@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VOL = os.path.join(HERE, "..", "..", "Vol_III")
+VOL = os.path.join(HERE, "..", "..", "V1")
 R7 = os.path.join(HERE, "runs", "round7_design")
 PRINT_W = 4.5; MIN_PT = 8.0
 
@@ -65,7 +65,7 @@ def run_script(path, argv, fig_w, figsize_old, figsize_new, names):
 
 def main():
     only = next((a[7:] for a in sys.argv if a.startswith("--only=")), "3.2,9.3,14").split(",")
-    out = os.path.abspath(next((a[6:] for a in sys.argv if a.startswith("--out=")), os.path.join(VOL, "figure_work_2026-11-15")))
+    out = os.path.abspath(next((a[6:] for a in sys.argv if a.startswith("--out=")), os.path.join(VOL, "claude", "figure_work", "figure_work_2026-11-15")))
     os.makedirs(out, exist_ok=True)
     if "14" in only:
         series = os.path.join(R7, "ch14", "ch14_thermal_series.csv")
@@ -74,7 +74,7 @@ def main():
         retro = os.path.join(R7, "slip_optimal", "N165_P12MW", "rising_radius_deployment_tension.csv")
         pro = os.path.join(R7, "prograde_N165_P12MW", "rising_radius_deployment_tension.csv")
         argv = ["gen_fig03_02_rising.py", retro] + ([pro] if os.path.exists(pro) else []) + [f"--out={out}"]
-        run_script(os.path.join(VOL, "figure_scripts_2026-11-07", "gen_fig03_02_rising.py"), argv, 6.8, "(6.8, 9.6)", "(6.8, 11.4)", ["Figure 3.2"])
+        run_script(os.path.join(VOL, "claude", "scripts", "figure_scripts_2026-11-07", "gen_fig03_02_rising.py"), argv, 6.8, "(6.8, 9.6)", "(6.8, 11.4)", ["Figure 3.2"])
     if "9.3" in only:
         import rising_radius_design_165 as d
         import inspect

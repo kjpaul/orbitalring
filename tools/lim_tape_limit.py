@@ -41,7 +41,7 @@ T_COND = TAPE_T
 MU0 = 4e-7 * math.pi
 I_BOOK = 163.0            # A, the peak coil current of Table 9.2
 SHARE = 0.5               # the bearing rule: the worst tape at or below 50 percent of its measured limit
-LOGDIR = os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "..", "..", "Vol_III", "runs_700km_hw10686_2026-10-12")
+LOGDIR = os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "..", "..", "V1", "claude", "runs", "runs_700km_hw10686_2026-10-12")
 
 
 # the field model, the tape data and the limits live in lim_hysteresis.py since 2026-10-27 (shared with the loss model)

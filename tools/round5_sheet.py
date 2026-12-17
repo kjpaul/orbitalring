@@ -19,7 +19,7 @@ import sys
 
 HERE = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 OUT = os.environ.get("ORBITAL_RING_OUT", "runs")
-SHEET = os.path.join(HERE, "..", "..", "Vol_III", "design_point_numbers_round5_2026-11-13.md")
+SHEET = os.path.join(HERE, "..", "..", "V1", "claude", "reports", "design_point_numbers_round5_2026-11-13.md")
 HW_BOOK = 10686.0
 
 

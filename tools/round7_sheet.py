@@ -30,7 +30,7 @@ import rising_radius_design_165 as d
 HERE = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 OUT = os.environ.get("ORBITAL_RING_OUT", "runs")
 R7 = os.path.join(HERE, OUT, "round7_design"); LOGS = os.path.join(HERE, OUT, "round7_logs")
-SHEET = os.path.join(HERE, "..", "..", "Vol_III", "design_point_numbers_round7_2026-11-15.md")
+SHEET = os.path.join(HERE, "..", "..", "V1", "claude", "reports", "design_point_numbers_round7_2026-11-15.md")
 HW_BOOK = 10686.0
 COP = 0.0106; RAD_W_M2 = 1306.0; SITES = 88946
 

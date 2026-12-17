@@ -48,7 +48,7 @@ LEGEND_ITEMS = dict(support=("support track (persistent 12 mm tape)", COL["suppo
 plt.rcParams["font.family"] = RULES["font"]
 plt.rcParams["hatch.linewidth"] = 0.6
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "Vol_III", "bearing_drawings_2026-11-14")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "V1", "claude", "figure_work", "bearing_drawings_2026-11-14")
 FINAL = os.path.join(os.environ.get("ORBITAL_RING_OUT", "runs"), "bearing_round5_final.json")
 SIDE = ring.CABLE_SIDE                   # 7.39 m
 GAP = bd.GAP0                            # 0.100 m

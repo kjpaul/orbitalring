@@ -313,6 +313,6 @@ if __name__ == "__main__":
     if "--bearing" in sys.argv:
         bearing_sweep()
     elif "--table" in sys.argv:
-        table(sys.argv[sys.argv.index("--table") + 1] if len(sys.argv) > sys.argv.index("--table") + 1 else "../../Vol_III/runs_700km_hw10686_2026-10-12")
+        table(sys.argv[sys.argv.index("--table") + 1] if len(sys.argv) > sys.argv.index("--table") + 1 else "../../V1/claude/runs/runs_700km_hw10686_2026-10-12")
     else:
         print(__doc__)

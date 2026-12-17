@@ -23,8 +23,8 @@ import round8_sheet as s8
 
 HERE = s8.HERE; OUT = s8.OUT
 R9 = os.path.join(HERE, OUT, "round9_design"); L9 = os.path.join(HERE, OUT, "round9_logs")
-SHEET8 = os.path.join(HERE, "..", "..", "Vol_III", "design_point_numbers_round8_2026-11-15.md")
-SHEET9 = os.path.join(HERE, "..", "..", "Vol_III", "design_point_numbers_round9_2026-11-16.md")
+SHEET8 = os.path.join(HERE, "..", "..", "V1", "claude", "reports", "design_point_numbers_round8_2026-11-15.md")
+SHEET9 = os.path.join(HERE, "..", "..", "V1", "claude", "reports", "design_point_numbers_round9_2026-11-16.md")
 RAW = os.path.join(L9, "round9_sheet_raw.md")
 COP = s8.COP; SITES = s8.SITES
 

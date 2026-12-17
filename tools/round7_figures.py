@@ -97,7 +97,7 @@ def fig_cross_section(folder):
 
 def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "Vol_III", "figure_work_2026-11-15")
+    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "V1", "claude", "figure_work", "figure_work_2026-11-15")
     os.makedirs(folder, exist_ok=True)
     fig_cross_section(folder)
     print("  saved to", os.path.abspath(folder))

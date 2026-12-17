@@ -316,7 +316,7 @@ for dp, dn, fn in os.walk(ROOT):
             except OSError: continue
             if "tidal" in txt or " tide" in txt: hits.append(os.path.relpath(os.path.join(dp, f), ROOT))
 P("Scripts of the repository that hold a tidal term (searched for 'tidal' and 'tide', the lunar mass driver's folder left out): %s" % (", ".join(hits) if hits else "none"))
-CH = os.path.normpath(os.path.join(ROOT, "..", "..", "Vol_III", "renumber_scripts_2026-10-12", "spreader_loads_check.py")); tide_lines = []
+CH = os.path.normpath(os.path.join(ROOT, "..", "..", "V1", "claude", "scripts", "renumber_scripts_2026-10-12", "spreader_loads_check.py")); tide_lines = []
 if os.path.exists(CH):
     o = subprocess.run([sys.executable, CH], cwd=ROOT, capture_output=True, text=True, timeout=300).stdout
     tide_lines = [l.strip() for l in o.splitlines() if "tidal" in l]

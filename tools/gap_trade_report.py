@@ -21,7 +21,7 @@ import bearing_round7_parts as p7
 import bearing_round8 as r8
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT_MD = os.path.join(HERE, "..", "..", "..", "Vol_III", "gap_trade_2026-11-16.md")
+OUT_MD = os.path.join(HERE, "..", "..", "..", "V1", "claude", "reports", "gap_trade_2026-11-16.md")
 H = 0.005
 GAPS = gt.GAPS
 CASES4 = [("pull 50 ms late", "the pull 50 ms late"), ("spread pull fired with no sled", "the planned pull fired with no sled"), ("sled passage 1 km/s, one track", "one load track alone at 1 km/s"),

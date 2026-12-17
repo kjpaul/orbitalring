@@ -3,7 +3,7 @@
 Round 52: the carried sled (round 50's magnets on the Theva AP tape) at the loading place, across the track, and on its
 way back.
 Book: Orbital Ring Engineering, Volume III: Chapters 7 and 10 (a study; no default is changed, the book is not edited).
-Run: runs/round51_logs/_venv/Scripts/python tools/round52_carried_sled.py [part ...]      (that Python has numba)
+Run: .venv/Scripts/python tools/round52_carried_sled.py [part ...]      (that Python has numba)
      parts: LAD CHK A B C D E F (default: all, in that order; every long run is kept under runs/round52_logs/ and read again)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py)
 

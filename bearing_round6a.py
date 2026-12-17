@@ -215,7 +215,7 @@ def part_cases(ds=(0.2,), spacing_rows=None):
     print(f"  lift tracks face the top plates, where there is no support track; the protection's up-pull is a load-track pull and couples in every case.")
     base_path = os.path.join(OUT, "bearing_round4_casing_10ms_20fam.txt")
     if not os.path.exists(base_path):
-        base_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Vol_III", "runs_coil_optimization_2026-10-13", "round4_2026-11-13", "bearing_round4_casing_10ms_20fam.txt")
+        base_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "V1", "claude", "runs", "runs_coil_optimization_2026-10-13", "round4_2026-11-13", "bearing_round4_casing_10ms_20fam.txt")
     base_txt = open(base_path, encoding="utf-8").read()
     runs = {"round 4, no coupling": dict(txt=base_txt, summary=bl.parse_summary(base_txt), gaps=None, records=None, d=None)}
     for d in ds:

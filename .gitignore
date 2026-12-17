@@ -34,3 +34,7 @@ marketing/
 radiation/*.whl
 radiation/out_elec/
 radiation/__pycache__/
+
+# The Python environment for the book's runs (built new after the move to D:\AST, 2026-12-17); its exact package list is tracked.
+.venv/
+!/requirements_book_runs.txt

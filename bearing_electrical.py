@@ -95,7 +95,7 @@ def load_records():
     """The Part 3b records of the best support and lift tracks (pull curves, tape limits, turns)."""
     out = {}
     for kind, geom in (("support", bo.BEST_SUPPORT), ("lift", bo.BEST_LIFT)):
-        for folder in (ring.out_dir(), os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "Vol_III", "runs_coil_optimization_2026-10-13")):
+        for folder in (ring.out_dir(), os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "V1", "claude", "runs", "runs_coil_optimization_2026-10-13")):
             p = os.path.join(folder, f"bearing_optimize_part3b_{kind}_2.5mm.json")
             if os.path.exists(p):
                 with open(p, encoding="utf-8") as f:

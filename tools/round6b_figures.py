@@ -306,7 +306,7 @@ def fig_fast_circuit(folder):
 
 def main():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "Vol_III", "figure_work_2026-11-14")
+    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "V1", "claude", "figure_work", "figure_work_2026-11-14")
     os.makedirs(folder, exist_ok=True)
     for f in (fig_cross_section, fig_two_coils, fig_support_circuit, fig_fast_circuit):
         f(folder)

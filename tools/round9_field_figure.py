@@ -99,7 +99,7 @@ def fig(folder, d):
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "..", "Vol_III", "figure_work_2026-11-19")
+    folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "..", "V1", "claude", "figure_work", "figure_work_2026-11-19")
     d = json.load(open(os.path.join(g.LOGS, "gap_trade_face.json"), encoding="utf-8"))
     out = shares(d)
     os.makedirs(os.path.join(os.path.dirname(g.LOGS), "round9_logs"), exist_ok=True)

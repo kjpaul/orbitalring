@@ -3,7 +3,7 @@
 Round 52, Parts C and D: the empty sled on its way back, the landing strip, several landing zones, a missed zone, a parked
 sled moved aside; and the sled's magnets that face the floor.
 Book: Orbital Ring Engineering, Volume III: Chapters 7 and 10 (a study; no default is changed, the book is not edited).
-Run: runs/round51_logs/_venv/Scripts/python tools/round52_return.py [D C]     (D first: C reads its magnets)
+Run: .venv/Scripts/python tools/round52_return.py [D C]     (D first: C reads its magnets)
 
 The sled, the engine, the launch and the log folder are tools/round52_carried_sled.py's.
 Report: docs/round52_carried_sled_loading_place_2026-12.md.  Formulas: docs/round52_derivations_2026-12.md.

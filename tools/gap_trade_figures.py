@@ -139,7 +139,7 @@ def fig_two_coils(folder):
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    folder = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else os.path.join(here, "..", "..", "..", "Vol_III", "figure_work_2026-11-16")
+    folder = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else os.path.join(here, "..", "..", "..", "V1", "claude", "figure_work", "figure_work_2026-11-16")
     os.makedirs(folder, exist_ok=True)
     which = [a[2:] for a in sys.argv[1:] if a.startswith("--")] or ["coils", "field"]
     if "coils" in which:
