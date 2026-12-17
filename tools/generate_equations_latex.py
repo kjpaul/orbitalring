@@ -1,7 +1,7 @@
 """
 Writes the LaTeX source of the worked equations of Chapters 1 to 4 and 8 with every number taken from
 ring_altitude.py (and power_config.py for Chapter 8), and renders them to SVG when latex and dvisvgm are installed.
-Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.9 to 3.15, 4.4, 5.2, 6.1, 6.2, 7.1, 7.3, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
+Book: Orbital Ring Engineering, Volume I: Equations 1.3 to 1.8, 2.9, 3.5, 3.9 to 3.15, 4.4, 5.2, 6.1, 6.2, 7.1, 7.3, 8.1, 8.2, 9.1 to 9.3 (the equation images, named as the book's image files are).
 Run: python tools/generate_equations_latex.py   (writes <output folder>/equations/<name>.tex, and .svg when LaTeX is present)
 Environment: ORBITAL_RING_ALT_KM, ORBITAL_RING_CABLE, ORBITAL_RING_HW_KGM (the ring, through ring_altitude.py); ORBITAL_RING_OUT (output folder, default runs)
 """
@@ -109,6 +109,10 @@ EQS = {
  "vol3hold_eq04_05_t_gap": rf"""t &= \sqrt{{\frac{{2d}}{{a_{{\mathrm{{rel}}}}}}}}\\
 &= \sqrt{{\frac{{2 \times 0.1}}{{{a_rel:.3f}}}}}\\
 &\approx {t_gap:.3f}\ \mathrm{{s}}""",
+ # Equation 3.5 (2026-12-17): the hoop tension as the net outward force on each meter of cable times the radius; symbols only, no
+ # number in it.  The two terms in the brackets are f_rotor and f_load of Equations 3.2 and 3.1.
+ "eq03_05_tension_radial": r"""T &= \left[ m_{\mathrm{rotor}} \left(\frac{v_{\mathrm{cable}}^{2}}{r_{\mathrm{orbit}}} - g\right) - m_{\mathrm{load}} \cdot g_{\mathrm{net}} \right] \cdot r_{\mathrm{orbit}}\\
+&= \left(f_{\mathrm{rotor}} - f_{\mathrm{load}}\right) \cdot r_{\mathrm{orbit}}""",
  # Equation 3.9 (2026-12-12): the momentum velocity of the rising quadratic (the build orbit's angular momentum per unit mass at
  # the design radius) and the velocity change of the casing; it replaces eq03_07_dv_retro_eq and takes in the old eq03_05b_vmom
  "eq03_09_vmom_dv_retro_eq": rf"""v_{{\mathrm{{mom}}}} &= v_{{\mathrm{{build}}}} \times \frac{{r_{{\mathrm{{build}}}}}}{{r_{{\mathrm{{orbit}}}}}} = \frac{{\sqrt{{GM \cdot r_{{\mathrm{{build}}}}}}}}{{r_{{\mathrm{{orbit}}}}}}\\[3pt]
