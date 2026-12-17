@@ -15,7 +15,8 @@ Usage:
     --model=1  Narrow plate eddy current (default)
     --model=2  Goodness factor model (Laithwaite)
     --model=3  Slip × pressure (theoretical maximum)
-    --model=4  The plate by a field calculation (round 41; reads data/lim_plate_field_round41.json)
+    --model=4  The plate by a field calculation with the coils as they are wound (round 55; reads data/lim_field_tables/, made by
+               tools/lim_field_table.py for the plate and the coil of lim_config.py)
     
     --thermal=cable  Eddy heat goes to cable
     --thermal=cryo   Eddy heat goes to cryogenic system (default)
@@ -182,7 +183,7 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
         dt1 = 10      # First day: 10s instead of 1s
         dt2 = 100     # Main phase: 100s instead of 10s
         dt3 = 500     # Late phase: 500s instead of 50s
-        skip = 50     # Collect data more frequently for smoother plots
+        skip = cfg.SKIP_QUICK     # 50: collect data more frequently for smoother plots
     else:
         dt1 = cfg.DT1
         dt2 = cfg.DT2
@@ -221,15 +222,19 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
     elif cfg.SLIP_RULE == "optimal":
         print(f"SLIP_RULE: {cfg.SLIP_RULE} (at the voltage limit or the power cap the slip goes to the plate's thrust-optimal slip speed, "
               f"{phys.optimal_slip_speed(300.0, cfg.get_physics_params(), cfg.V_SLIP_MIN, cfg.V_SLIP_MAX, thrust_model):.1f} m/s at 300 K, instead of the fixed {cfg.SLIP_RATIO_REDUCED*100:.1f} percent)")
+    elif cfg.SLIP_RULE == "best":
+        print("SLIP_RULE: best (the slip goes to the plate's thrust-optimal slip speed at all times)")
     v_slip_opt_cache = {}
     print(f"THRUST_MODEL: {thrust_model}", end=" ")
     model_names = {
         1: "(Narrow plate eddy current - geometry corrected)",
         2: "(Goodness factor - Laithwaite)",
         3: "(Slip × pressure - theoretical maximum)",
-        4: "(The plate by a field calculation, round 41)"
+        4: "(The plate by a field calculation with the coils as they are wound, round 55)"
     }
     print(model_names.get(thrust_model, "(Unknown)"))
+    if thrust_model == 4:
+        print(f"  table {params['field_case']['name']}")
     print(f"T_PLATE: {cfg.T_PLATE * 1000:.1f} mm")
     print(f"EDDY_HEAT_TO_CABLE: {eddy_to_cable}")
     if eddy_to_cable:
@@ -291,6 +296,10 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
     CTRL_TAU = 15 * cfg.DAY
     DV_SLIP_MAX = 0.0001
     DI_MAX = 0.1
+    if cfg.SLIP_RULE == "best":                               # round 55: this rule follows the plate within hours
+        CTRL_TAU = 0.05 * cfg.DAY
+        DV_SLIP_MAX = 0.01
+    stall_mark = (0.0, 0.0)                                   # model 4 (round 55): the time and the relative speed of the last look for a stall
 
     # Energy accumulators
     E_site = 0.0
@@ -345,7 +354,7 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
             # the slip the rule lowers toward when a limit binds: the fixed SLIP_RATIO_REDUCED (power, both), or the plate's thrust-optimal
             # slip speed over the relative speed ("optimal", 2026-11-14; the speed is found for the plate's temperature, cached per 2 K)
             s_reduced = cfg.SLIP_RATIO_REDUCED
-            if cfg.SLIP_RULE == "optimal":
+            if cfg.SLIP_RULE in ("optimal", "best"):
                 t_key = round((cable_temp if eddy_to_cable else plate_temp) / 2.0)
                 if thrust_model == 4:
                     # model 4 (round 41): the best slip speed depends on the plate's speed past the casing as well
@@ -371,6 +380,8 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
                 blend = min(1.0, max(0.0, (0.7 - current_ratio) / 0.2))
                 s_target = s_target + blend * (s_reduced - s_target)
 
+            if cfg.SLIP_RULE == "best":
+                s_target = v_slip_opt / max(v_rel + v_slip_opt, 1e-6)
             s_target = max(1e-6, min(0.999, s_target))
 
             # Calculate target slip velocity
@@ -447,7 +458,7 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
             # Calculate levitation coil heat load (from warm cable to cold lev coils)
             q_lev_coil = phys.calc_levitation_coil_heat(
                 cable_temp, cfg.LEV_COIL_AREA_PER_SITE,
-                cfg.LEV_COIL_MLI_HEAT_FLUX_REF, calc_temp #cfg.LEV_COIL_T_REF
+                cfg.LEV_COIL_MLI_HEAT_FLUX_REF, cfg.LEV_COIL_T_REF or calc_temp
             )
 
             # Calculate cryogenic heat load based on thermal mode
@@ -624,6 +635,14 @@ def run_deployment_simulation(v_slip_init, i_peak_init, thrust_model=1, eddy_to_
                 f"{round(p_cryo/1e6, 3)} MW", f"{round(site_power/1e6, 3)} MW"
             ])
             month_count += 1
+
+        # Model 4's thrust can be zero or less: a run that has gained less than 1 m/s in 60 days has no end (round 55)
+        if thrust_model == 4 and time - stall_mark[0] >= 60 * cfg.DAY:
+            if v_rel - stall_mark[1] < 1.0:
+                exit_msg = f"STALLED at {v_rel:.1f} m/s past the casing after {time/cfg.DAY:.0f} days"
+                print(f"\n{exit_msg}: thrust {thrust:.1f} N a LIM, {i_peak:.1f} A, slip {v_slip:.1f} m/s, heat in a plate {p_eddy/1e3:.1f} kW")
+                return (exit_msg, False, time)
+            stall_mark = (time, v_rel)
 
         # Check for failures
         if volts > cfg.VOLTS_MAX * 1.1:
@@ -1164,7 +1183,7 @@ Output Options:
 
 Other Options:
   --rising-radius  The ring's radius as a state variable (rising_radius.py); also ORBITAL_RING_RISING=1
-  --model=N    Select thrust model (1, 2, or 3)
+  --model=N    Select thrust model (1, 2, 3 or 4)
   --thermal=   Select thermal mode (cable or cryo)
   --quick      Fast test run (larger time steps, less accuracy)
   --m_load=    Change load and cable mass in simulation (m_load > 999)

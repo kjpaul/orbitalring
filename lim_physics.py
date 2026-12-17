@@ -743,10 +743,10 @@ def optimal_slip_speed(temp_K, params, v_min, v_max, model=1, v_rel=None):
     the slip speed alone (through the slip frequency), not on the relative speed, so the optimum is one speed for the plate: about
     40 m/s for the gamma-TiAl plate, rising a little with its temperature."""
     tau_p = params['tau_p']
+    if model == 4:                     # the thrust depends on the plate's speed past the casing as well (round 55)
+        return field_best_slip(1000.0 if v_rel is None else v_rel, temp_K, params, v_min, v_max)
 
     def F(v):
-        if v_rel is not None:          # model 4: the thrust depends on the plate's speed past the casing as well (round 41)
-            return calc_thrust(v / (2 * tau_p), (v_rel + v) / (2 * tau_p), 100.0, temp_K, params, model)
         return calc_thrust(v / (2 * tau_p), 1.0, 100.0, temp_K, params, model)
     phi = (math.sqrt(5.0) - 1.0) / 2.0
     a, b = float(v_min), float(v_max)
@@ -793,70 +793,79 @@ def calc_braking_power(thrust, v_rel, v_slip, p_hyst=0.0):
 
 
 # =============================================================================
-# THE PLATE BY A FIELD CALCULATION: THRUST MODEL 4 (round 41, 2026-12-15)
+# THE PLATE BY A FIELD CALCULATION: THRUST MODEL 4 (round 55, 2026-12-17)
 # =============================================================================
 # Models 1 to 3 are untouched and model 1 stays the default, so no run changes unless --model=4 is asked for.
-# Model 4 reads data/lim_plate_field_round41.json, which tools/round41_lim_thrust.py makes: the reaction plate solved in
-# its own cross-section (filaments along the plate with their resistances and mutual inductances) and carried through
-# site after site at the cable's speed, the sites' waves in step.  The table is thrust and heat for each meter of plate
-# and each T2 of the wave, against the plate's speed past the casing and the slip speed, for one resistivity; another
-# resistivity rho is the same table read at both speeds times rho_table / rho, with rho / rho_table times the heat.
-# docs/round41_derivations_2026-12.md, W2 to W5.  The plate's heat in this model is not thrust x slip speed: the ends of
-# every site leave heat in the plate as well, so the simulation asks calc_plate_heat for it.
+# Model 4 reads data/lim_field_tables/<name>.json, which tools/lim_field_table.py makes for the plate and the coils that
+# lim_config.py describes (lim_config.field_case): the plate as stacked sheets seen from above, under coils as they are
+# wound, with their ends, each LIM site on its own or all of them in step.  A table is the thrust and the plate's heat of
+# one LIM for 1 A, against the plate's speed past the casing and the slip speed, for the resistivity at 293 K; another
+# resistivity rho is the same table read at both speeds times rho_293K / rho, with rho / rho_293K times the heat
+# (docs/round49_derivations_2026-12.md, V3).  The plate's heat in this model is not thrust x slip speed: the ends of every
+# coil and of every site leave heat in the plate as well, so the simulation asks calc_plate_heat for it.
+# Round 41's table (an even wave over a plate 1.2 m wide) is retired: nothing here reads data/lim_plate_field_round41.json.
 
-_FIELD_TABLES = None
+_FIELD_TABLES = {}
 
 
-def _field_table(l_active):
-    global _FIELD_TABLES
-    if _FIELD_TABLES is None:
+class _FieldTable:
+    def __init__(self, case):
         import json
         import os
-        import numpy as np
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "lim_plate_field_round41.json")
-        raw = json.load(open(path))["tables"]
-        _FIELD_TABLES = {}
-        for key, t in raw.items():
-            _FIELD_TABLES[float(key)] = dict(t, v=np.array(t["v"]), ls=np.log(np.array(t["vs"])), F=np.array(t["F"]), H=np.array(t["H"]))
-    if float(l_active) not in _FIELD_TABLES:
-        raise SystemExit(f"thrust model 4 has no table for a LIM {l_active} m long; tools/round41_lim_thrust.py TABLE makes them")
-    return _FIELD_TABLES[float(l_active)]
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "lim_field_tables", case["name"] + ".json")
+        hint = "python tools/lim_field_table.py with the settings that differ from lim_config.py (N_TURNS=165 W_PLATE=2.2 ...) makes it"
+        if not os.path.exists(path):
+            raise SystemExit(f"thrust model 4 has no table for this plate and coil ({case['name']}); {hint}")
+        raw = json.load(open(path))
+        if raw["case"] != case:
+            raise SystemExit(f"thrust model 4: {path} was made for another plate or coil; delete it, and {hint}")
+        self.name = case["name"]
+        self.F, self.H = raw["F"], raw["H"]
+        v, s = raw["v"], raw["vs"]                    # v: 0, then even steps of the logarithm; vs: even steps of the logarithm
+        self.v1, self.vmax, self.lv, self.dlv, self.nv = v[1], v[-1], math.log(v[1]), math.log(v[2] / v[1]), len(v)
+        self.s0, self.smax, self.ls, self.dls, self.ns = s[0], s[-1], math.log(s[0]), math.log(s[1] / s[0]), len(s)
+
+    def __call__(self, v, vs, r):
+        """thrust (N) and heat (W) for 1 A: the plate at v, the slip vs, r = resistivity at 293 K / resistivity now"""
+        v = max(v, 0.0) * r
+        vs = vs * r
+        if v > self.vmax * 1.0001 or vs > self.smax * 1.0001 or vs < self.s0 * 0.9999:
+            raise SystemExit(f"thrust model 4: the plate at {v / r:.0f} m/s with {vs / r:.1f} m/s of slip is outside the table {self.name}")
+        if v <= self.v1:
+            i, a = 0, v / self.v1
+        else:
+            x = (math.log(v) - self.lv) / self.dlv
+            i = min(int(x), self.nv - 3); a = x - i; i += 1
+        y = max((math.log(vs) - self.ls) / self.dls, 0.0)
+        j = min(int(y), self.ns - 2); b = y - j
+        c00, c01, c10, c11 = (1 - a) * (1 - b), (1 - a) * b, a * (1 - b), a * b
+        F0, F1, H0, H1 = self.F[i], self.F[i + 1], self.H[i], self.H[i + 1]
+        return (c00 * F0[j] + c01 * F0[j + 1] + c10 * F1[j] + c11 * F1[j + 1],
+                (c00 * H0[j] + c01 * H0[j + 1] + c10 * H1[j] + c11 * H1[j + 1]) / r)
 
 
 def field_plate(v_rel, v_slip, temp_K, params):
-    """Thrust (N) and plate heat (W) of one LIM for 1 T2 of its wave at the plate, by the field calculation of round 41:
-    the plate passing at v_rel, the wave ahead of it by v_slip, the sites' waves in step."""
-    import numpy as np
-    t = _field_table(params["l_active"])
-    if abs(t["w"] - params["w_plate"]) > 1e-9 or abs(t["d"] - params["t_plate"]) > 1e-9 or abs(t["tau_p"] - params["tau_p"]) > 1e-9:
-        raise SystemExit("thrust model 4: the table is for another plate or pole pitch; make it again with tools/round41_lim_thrust.py TABLE")
-    rho = calc_resistivity(temp_K, params["rho_293K"], params["alpha"], params["material"])
-    s = t["rho"] / rho
-    v0 = max(v_rel, 0.0) * s
-    ls = math.log(min(max(v_slip * s, math.exp(t["ls"][0])), math.exp(t["ls"][-1])))
-    j = int(min(max(np.searchsorted(t["ls"], ls) - 1, 0), len(t["ls"]) - 2))
-    b = (ls - t["ls"][j]) / (t["ls"][j + 1] - t["ls"][j])
-    v = t["v"]
-    v0 = min(v0, v[-1])
-    i = int(min(max(np.searchsorted(v, v0) - 1, 0), len(v) - 2))
-    if i == 0:
-        a = (v0 - v[0]) / (v[1] - v[0])
-    else:
-        a = (math.log(v0) - math.log(v[i])) / (math.log(v[i + 1]) - math.log(v[i]))
+    """Thrust (N) and plate heat (W) of one LIM for 1 A in its coils, by the field calculation: the plate passing at v_rel, the wave
+    ahead of it by v_slip."""
+    case = params["field_case"]
+    t = _FIELD_TABLES.get(case["name"])
+    if t is None:
+        t = _FIELD_TABLES[case["name"]] = _FieldTable(case)
+    return t(v_rel, v_slip, params["rho_293K"] / calc_resistivity(temp_K, params["rho_293K"], params["alpha"], params["material"]))
 
-    def at(T):
-        return (1 - a) * ((1 - b) * T[i, j] + b * T[i, j + 1]) + a * ((1 - b) * T[i + 1, j] + b * T[i + 1, j + 1])
-    return at(t["F"]) * t["spacing"], at(t["H"]) * t["spacing"] / s
+
+def field_best_slip(v_rel, temp_K, params, v_min, v_max, n=60):
+    """The slip speed between v_min and v_max that gives the most thrust for each A2 at the speed v_rel, by looking at n of them"""
+    return max((v_min * (v_max / v_min) ** (i / (n - 1.0)) for i in range(n)), key=lambda x: field_plate(v_rel, x, temp_K, params)[0])
 
 
 def calc_thrust_model4(f_slip, f_supply, i_peak, temp_K, params):
-    """Thrust from the field calculation of the plate (round 41).  It can be negative: the ends of a site drag on the plate."""
+    """Thrust from the field calculation of the plate.  It can be negative: the ends of the coils and of a site drag on the plate."""
     if i_peak <= 0 or f_supply <= 0 or f_slip <= 0:
         return 0.0
-    B = calc_b_field_at_plate(i_peak, params['n_turns'], params['w_coil'], params['gap'])
     v_slip = f_slip * 2 * params['tau_p']
     v_rel = f_supply * 2 * params['tau_p'] - v_slip
-    return params['thrust_efficiency'] * field_plate(v_rel, v_slip, temp_K, params)[0] * B * B
+    return params['thrust_efficiency'] * field_plate(v_rel, v_slip, temp_K, params)[0] * i_peak * i_peak
 
 
 def calc_plate_heat(f_slip, f_supply, i_peak, temp_K, params, model, thrust, v_slip):
@@ -865,6 +874,5 @@ def calc_plate_heat(f_slip, f_supply, i_peak, temp_K, params, model, thrust, v_s
     if model == 4:
         if i_peak <= 0 or f_supply <= 0 or f_slip <= 0:
             return 0.0
-        B = calc_b_field_at_plate(i_peak, params['n_turns'], params['w_coil'], params['gap'])
-        return field_plate(f_supply * 2 * params['tau_p'] - v_slip, v_slip, temp_K, params)[1] * B * B
+        return field_plate(f_supply * 2 * params['tau_p'] - v_slip, v_slip, temp_K, params)[1] * i_peak * i_peak
     return calc_eddy_loss_from_thrust(v_slip, thrust) * params.get('plate_heat_factor', 1.0)

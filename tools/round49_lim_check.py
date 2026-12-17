@@ -251,7 +251,7 @@ def simulate(name):
             assert src.count(old) == 1, old
             src = src.replace(old, new)
     if c['cold300']:
-        old = "cfg.LEV_COIL_MLI_HEAT_FLUX_REF, calc_temp #cfg.LEV_COIL_T_REF"
+        old = "cfg.LEV_COIL_MLI_HEAT_FLUX_REF, cfg.LEV_COIL_T_REF or calc_temp"
         assert src.count(old) == 1
         src = src.replace(old, "cfg.LEV_COIL_MLI_HEAT_FLUX_REF, 300.0")
     mod = types.ModuleType('lim_simulation_r49'); mod.__file__ = os.path.join(ROOT, 'lim_simulation.py')

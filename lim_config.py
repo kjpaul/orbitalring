@@ -65,10 +65,16 @@ GAP = 0.20              # Air gap between coil and reaction plate (m)
 T_PLATE = 0.2           # Reaction plate thickness (m)
 PITCH_COUNT = 3         # Number of pole pitches per LIM
 
+# Three settings that thrust model 4 alone reads (round 55, 2026-12-17); models 1 to 3 have no place for them and do not change.
+COIL_END_SPREAD = 0.0   # m of ring over which the ends of a coil's turns are laid out; 0: the winding turns the corner flat, side by side (0.67 m for 165 turns)
+COIL_WIDTH_IS = "mean"  # what W_COIL measures: "mean" the middle turn (as the tape count L_HTS_COIL takes it), "outer" the coil's outer edge
+SITES_PHASE = "own"     # "own": every LIM site sets its own wave, with a phase that has nothing to do with its neighbors' (the design, Section 9.11);
+                        # "step": the waves of all the sites are pieces of one wave around the ring (a comparison)
+
 # -----------------------------------------------------------------------------
 # 1.2b Plate Geometry
 # -----------------------------------------------------------------------------
-W_PLATE = 1.2               # Reaction plate width (m)
+W_PLATE = 1.2               # Reaction plate width (m); thrust model 4 uses it, model 1 takes the plate as wide as the coil
 N_PLATES_PER_SIDE = 1       # LIM reaction plates per side of cable
 N_LEV_PLATES = 4            # Ferromagnetic bearing plates on the cable: two support plates below, two lift plates on top (2026-10-12)
 D_LEV = 0.20                # Bearing plate thickness (m), 200 mm (was 0.10 with two plates until 2026-10-12)
@@ -104,14 +110,16 @@ SLIP_RATIO_REDUCED = 0.005  # Reduced slip when power-limited (0.5%)
 # plate's thrust-optimal slip, the slip speed at which the eddy-current plate gives the most thrust per ampere squared (model 1:
 # about 40 m/s for the gamma-TiAl plate, nearly independent of the relative speed, so a slip ratio that falls as the cable speeds up),
 # in place of the fixed SLIP_RATIO_REDUCED; lim_physics.optimal_slip_speed finds it for the plate's temperature.
+# "best" (round 55, 2026-12-17; for thrust model 4): the slip goes to the plate's thrust-optimal slip speed at all times, within V_SLIP_MIN and
+# V_SLIP_MAX, and gets there within hours instead of the 15 days of the other rules.
 SLIP_RULE = os.environ.get("ORBITAL_RING_SLIP_RULE", "optimal").strip().lower()   # the default since 2026-11-14 (was "both")
-if SLIP_RULE not in ("both", "power", "optimal"):
-    raise SystemExit(f"ORBITAL_RING_SLIP_RULE must be 'both', 'power' or 'optimal', not '{SLIP_RULE}'")
+if SLIP_RULE not in ("both", "power", "optimal", "best"):
+    raise SystemExit(f"ORBITAL_RING_SLIP_RULE must be 'both', 'power', 'optimal' or 'best', not '{SLIP_RULE}'")
 
 # -----------------------------------------------------------------------------
 # 1.6 Thrust Model Selection
 # -----------------------------------------------------------------------------
-THRUST_MODEL = 1        # Select model: 1, 2, or 3
+THRUST_MODEL = 1        # Select model: 1, 2, 3 or 4 (4: the field calculation with the coils as they are wound, round 55)
 THRUST_EFFICIENCY = 1.0 # Multiplier on calculated thrust
 PLATE_HEAT_FACTOR = 1.0 # Multiplier on the plate's eddy heat (thrust x slip speed) in thrust models 1 to 3 (round 41; 1.0 changes nothing)
 
@@ -132,6 +140,7 @@ DT1 = 1                 # Time step for first day (s)
 DT2 = 10                # Time step until sample_time_max (s)
 DT3 = 50                # Time step after sample_time_max (s)
 SKIP = 200              # Data collection interval
+SKIP_QUICK = 50         # Data collection interval of a --quick run (s); a longer one keeps the memory of a run of many years down (round 55)
 
 # -----------------------------------------------------------------------------
 # 1.9 Output Control
@@ -186,6 +195,8 @@ COIL_MLI_EFFECTIVENESS = 0.001   # MLI transmission for LIM coils (0.1%)
 # They absorb heat from the warm cable above through their MLI insulation.
 LEV_COIL_WIDTH = D_LEV_COIL * N_LEV_PLATES # Combined width of levitation coil rings (m)
 LEV_COIL_MLI_HEAT_FLUX_REF = 5.0  # MLI heat flux at 300K reference (W/m²)
+LEV_COIL_T_REF = None             # K, the cable temperature at which the leak is LEV_COIL_MLI_HEAT_FLUX_REF (round 55).  None: the cable's own
+                                  # temperature at every moment, as the tool has always done, so the leak never changes; 300.0: it follows T^4
 Q_COLD_EXTRA_PER_SITE = 0.0        # W per site of standing cold load added to the coils' leak (the bearing's lead heat, round 5); 0 = the book
 BEARING_COLD_LOAD = ""             # path of a table for bearing_cold_load.py (round 9): the bearing's cold load following the run's own casing weight; "" = off
 
@@ -443,6 +454,22 @@ def configure(**overrides):
 # SECTION 5: PARAMETER DICTIONARY FOR PHYSICS FUNCTIONS
 # =============================================================================
 
+def field_case():
+    """Everything the table of thrust model 4 depends on, and the table's name (round 55).  tools/lim_field_table.py makes the table from
+    this dictionary and keeps it in the file; lim_physics.py refuses a table whose dictionary is not this one."""
+    if COIL_WIDTH_IS not in ("mean", "outer") or SITES_PHASE not in ("own", "step"):
+        raise SystemExit("lim_config: COIL_WIDTH_IS must be 'mean' or 'outer' and SITES_PHASE 'own' or 'step'")
+    sheet = round(COIL_WINDING_WIDTH, 4)                                   # m, the winding's width, all turns side by side
+    c = dict(material=PLATE_MATERIAL, rho_293K=float(PLATE_RHO_293K), w_plate=float(W_PLATE), t_plate=float(T_PLATE), tau_p=float(TAU_P),
+             pitch_count=float(PITCH_COUNT), lim_spacing=float(LIM_SPACING), gap=float(GAP), n_turns=int(N_TURNS), sheet=sheet,
+             w_coil=float(W_COIL), width_is=COIL_WIDTH_IS, w_mean_turn=round(W_COIL if COIL_WIDTH_IS == "mean" else W_COIL - sheet, 4),
+             end_spread=round(float(COIL_END_SPREAD), 3), sites=SITES_PHASE, v_slip_min=float(V_SLIP_MIN), v_slip_max=float(V_SLIP_MAX))
+    c["name"] = (f"{PLATE_MATERIAL}_plate{1000 * W_PLATE:.0f}x{1000 * T_PLATE:.0f}_pitch{TAU_P:g}x{PITCH_COUNT:g}_in{LIM_SPACING:g}_gap{1000 * GAP:.0f}_N{N_TURNS}"
+                 f"_coil{1000 * W_COIL:.0f}{COIL_WIDTH_IS}_spread{COIL_END_SPREAD:g}_{SITES_PHASE}_slip{V_SLIP_MAX:g}")
+    return c
+
+
+
 def get_physics_params():
     """Return parameter dictionary for physics functions."""
     return {
@@ -473,6 +500,7 @@ def get_physics_params():
         'i_c': I_TAPE_LIMIT if TAPE_LIMIT_MODE == "measured" else I_C,   # per tape (measured) or the legacy coil-level figure
         'layers': HTS_TAPE_LAYERS if TAPE_LIMIT_MODE == "measured" else 1,
         'q_table': HYST_Q_TABLE,
+        'field_case': field_case(),          # thrust model 4 only
     }
 
 

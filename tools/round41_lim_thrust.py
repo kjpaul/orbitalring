@@ -246,7 +246,7 @@ def build_table(l_act, spacing=500.0, w=1.2, d=0.2, tau_p=100.0, ramp=RAMP, verb
 
 
 def part_table():
-    """Makes data/lim_plate_field_round41.json (kept in the repository: lim_physics reads it for --model=4)."""
+    """Makes data/lim_plate_field_round41.json (kept in the repository as the record of round 41; retired in round 55, 2026-12-17: lim_physics no longer reads it)."""
     cfg, p = config()
     tabs = {}
     for l_act in (300.0, 350.0, 400.0, 500.0):
@@ -551,6 +551,10 @@ def part_a4():
 # ----------------------------------------------------------------------------------------------------------------------
 # PART B1: the deployment with the new settings (SIM: lim_simulation.py, the design run of run_all.py)
 # ----------------------------------------------------------------------------------------------------------------------
+RETIRED = ("round 41's version of thrust model 4 is retired (round 55, 2026-12-17): --model=4 is now the field calculation with the coils as they are wound.  "
+           "To make round 41's model 4 runs again, check out commit aea9f7b.")
+
+
 def deploy(tag, model=1, extra='', timeout=3000, quick=False):
     """One run of the book's deployment (run_all.LIM_DESIGN: 165 turns, 12 MW a site, the rising radius, the slip rule
     'optimal') with other settings: `extra` goes into lim_config.configure(...), `model` is the thrust model.  quick: the
@@ -559,6 +563,8 @@ def deploy(tag, model=1, extra='', timeout=3000, quick=False):
     out = os.path.join(LOGS, 'deploy_' + tag + ('_quick' if quick else ''))
     sj = os.path.join(out, 'rising_radius_summary.json')
     if not os.path.exists(sj) and not os.path.exists(os.path.join(out, 'timed_out.json')):
+        if model == 4:
+            raise SystemExit(RETIRED)
         os.makedirs(out, exist_ok=True)
         import run_all
         code = run_all.LIM_DESIGN
@@ -619,6 +625,8 @@ def quadrature(model, extra_conf=None, s_max=None):
     each newton of the LIMs is read from the book's design run, day by day; the thrust is the most the LIM gives with its
     current inside the tape's limit and the coil's 100 kV, at the best slip the controller may use.  The site's power cap
     and the plate's temperature are NOT applied, so this is a least time."""
+    if model == 4:
+        raise SystemExit(RETIRED)
     import csv
     import lim_physics as phys
     import lim_config as cfg

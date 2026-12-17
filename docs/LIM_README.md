@@ -40,7 +40,7 @@ python lim_simulation.py --save all clean
 python lim_simulation.py --model=1    # Narrow plate eddy current (default)
 python lim_simulation.py --model=2    # Goodness factor (Laithwaite)
 python lim_simulation.py --model=3    # Slip × pressure (theoretical max)
-python lim_simulation.py --model=4    # The plate by a field calculation (round 41; not the default)
+python lim_simulation.py --model=4    # The plate by a field calculation, the coils as they are wound (round 55; not the default)
 ```
 
 ### Select Thermal Mode
@@ -369,11 +369,28 @@ $$F = s \times \frac{B^2 A}{2\mu_0}$$
 
 **Best for:** Understanding theoretical limits.
 
-### Model 4: The Plate by a Field Calculation (round 41, not the default)
+### Model 4: The Plate by a Field Calculation (round 55, not the default)
 
-The reaction plate solved in its own cross-section and carried through site after site at the cable's speed, with the sites' waves in step. It reads `data/lim_plate_field_round41.json`, which `tools/round41_lim_thrust.py TABLE` makes. The thrust depends on the plate's speed past the casing as well as on the slip, it can be negative (the ends of a site drag on the plate), and the plate's heat is the calculation's own figure, not thrust times slip. See `docs/round41_lim_thrust_at_speed_2026-12.md` and `docs/round41_derivations_2026-12.md`.
+The reaction plate as stacked sheets seen from above, under coils as they are wound, at the cable's speed. It reads a table from `data/lim_field_tables/` that was made for the plate and the coil of `lim_config.py`, and it stops if there is none. Make one with
 
-**Best for:** Checking models 1 to 3 at speed, and plates of other metals (`PLATE_MATERIAL`).
+```bash
+python tools/lim_field_table.py                                                          # for lim_config.py as it stands
+python tools/lim_field_table.py N_TURNS=165 W_PLATE=2.2 COIL_WIDTH_IS=outer COIL_END_SPREAD=33    # for other settings
+```
+
+It uses the plate's own width, `W_PLATE`, and three settings that the other models do not read:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `COIL_END_SPREAD` | 0 | Meters of ring over which the ends of a coil's turns are laid out (0: the winding turns the corner flat) |
+| `COIL_WIDTH_IS` | `"mean"` | What `W_COIL` measures: the middle turn, or the coil's `"outer"` edge |
+| `SITES_PHASE` | `"own"` | Every LIM site on its own, or all of them in `"step"` as pieces of one wave |
+
+The thrust depends on the plate's speed past the casing as well as on the slip. It can be negative, because the ends of the coils drag on the plate. The plate's heat is the calculation's own figure and not thrust times slip. A run that gains less than 1 m/s in 60 days stops with the word STALLED. The slip rule `ORBITAL_RING_SLIP_RULE=best` holds the plate's best slip at all times. See `docs/round55_ring_lim_fourth_model_2026-12.md` and `docs/round55_derivations_2026-12.md`.
+
+Round 41's model 4 (an even wave over a plate 1.2 m wide, the sites in step) is retired. Its table `data/lim_plate_field_round41.json` is kept as a record, and nothing reads it.
+
+**Best for:** Checking models 1 to 3 at speed, and plates and coils of other shapes.
 
 ---
 
