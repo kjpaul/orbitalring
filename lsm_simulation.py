@@ -36,6 +36,7 @@ Options:
   --mass=N          Spacecraft mass in tonnes (default: 5000)
   --B_sled=N        Sled DC field in T (default: 0.10)
   --stator=NAME     ruled (default) or table96, the 130 m stator of the earlier Table 9.6
+  --winding-share=N The winding's share of the flat coil's thrust for the same current (ruled stator; default: 1.0, the book)
   --tau_p=N         Pole pitch in m (table96 stator only; default: 130)
   --N_stator=N      Stator turns (table96 stator only; default: 50)
   --adjustable-B    Allow controller to reduce B_sled [default]
@@ -264,6 +265,9 @@ def run_lsm_simulation(quick_mode=False, brake=False):
     n_units_eff = cfg.N_UNITS
     A_active_eff = cfg.A_ACTIVE_TOTAL
     active_length_eff = cfg.N_UNITS * cfg.N_POLES_PER_UNIT * cfg.TAU_P
+    # round 57: a winding that links the share cfg.WINDING_SHARE of the flat coil's flux reaches the stator's power at V_CORNER / share
+    v_corner_eff = cfg.V_CORNER / cfg.WINDING_SHARE if cfg.STATOR == "ruled" else None
+    stator_table_eff = dict(cfg.STATOR_TABLE, v_corner=v_corner_eff) if cfg.STATOR == "ruled" else None
 
     # Main simulation loop
     while v < cfg.V_LAUNCH:
@@ -272,14 +276,14 @@ def run_lsm_simulation(quick_mode=False, brake=False):
             # The ruled stator.  Up to the corner speed the thrust is the limit; above it the sled's field and the
             # coil current are lowered together, which holds the power at the rating of the stator and its supply.
             f_supply = phys.calc_frequency(v, tau_p_eff)
-            s_lim = 1.0 if v <= cfg.V_CORNER else cfg.V_CORNER / v
+            s_lim = 1.0 if v <= v_corner_eff else v_corner_eff / v
             if s_lim < 1.0:
                 stator_power_limited = True
             B_sled = cfg.B_SLED_NOMINAL * s_lim**cfg.ALPHA_SLED
             I_stator = cfg.I_PEAK * s_lim**(1.0 - cfg.ALPHA_SLED)
             K1 = phys.calc_sheet_current_full_pitch(cfg.N_STATOR, I_stator, cfg.COILS_Q, tau_p_eff, cfg.K_W)
             B_stator = phys.MU0 * K1                      # Equation 10.2's stator field; the sheet's own field is half of it
-            F_avail = phys.calc_thrust_current_sheet(K1, B_sled, cfg.DELTA_MAX, A_active_eff)
+            F_avail = cfg.WINDING_SHARE * phys.calc_thrust_current_sheet(K1, B_sled, cfg.DELTA_MAX, A_active_eff)
             F_desired = cfg.M_TOTAL * a_target
             if F_desired >= F_avail:
                 thrust_limited = True
@@ -290,7 +294,7 @@ def run_lsm_simulation(quick_mode=False, brake=False):
                 delta = math.asin(F_desired * math.sin(cfg.DELTA_MAX) / F_avail)
             a = F / cfg.M_TOTAL
             # the coil's voltage: back-EMF, inductive voltage (self and mutual), and their phasor sum at the terminals
-            E_coil = phys.calc_EMF(cfg.N_STATOR, v, B_sled, cfg.W_COIL, cfg.K_W)
+            E_coil = cfg.WINDING_SHARE * phys.calc_EMF(cfg.N_STATOR, v, B_sled, cfg.W_COIL, cfg.K_W)
             X_I = 2.0 * math.pi * f_supply * cfg.L_COIL * I_stator
             V_coil = phys.calc_coil_voltage(E_coil, X_I, delta)
             max_values['emf'] = max(max_values['emf'], E_coil)
@@ -386,7 +390,7 @@ def run_lsm_simulation(quick_mode=False, brake=False):
         # Build params with current effective pitch for hysteresis calc
         if cfg.STATOR == "ruled":
             # the strip model's table, with the eddy loss in the tape's metal and the soldered layers
-            _parts = phys.calc_stator_heat_strip(v, cfg.STATOR_TABLE, active_length_eff, cfg.N_LIM_SIDES)
+            _parts = phys.calc_stator_heat_strip(v, stator_table_eff, active_length_eff, cfg.N_LIM_SIDES)
             P_hyst = sum(_parts)
             for _k in range(3):
                 E_heat_parts[_k] += _parts[_k] * dt
@@ -503,7 +507,7 @@ def run_lsm_simulation(quick_mode=False, brake=False):
         print(f"  soldered layers:    {E_heat_parts[2]:.3e} J")
         print(f"Peak stator heat:     {max_values['hysteresis']/1e6:.1f} MW  ({max_values['hysteresis']/(cfg.L_SLED/500.0)/1e3:,.0f} kW per 500 m site)")
         print()
-        print(f"Power limited:        {stator_power_limited} (above {cfg.V_CORNER/1000:.1f} km/s, at {cfg.P_STATOR_MAX/1e9:.2f} GW)")
+        print(f"Power limited:        {stator_power_limited} (above {v_corner_eff/1000:.1f} km/s, at {cfg.P_STATOR_MAX/1e9:.2f} GW)")
     else:
         print(f"Total HTS hysteresis: {E_hyst_cum:.3e} J  ({E_hyst_cum/3.6e6:.1f} kWh)")
         print(f"Peak HTS hysteresis:  {max_values['hysteresis']/1e3:.2f} kW")
@@ -552,6 +556,8 @@ def run_lsm_braking(v0, x0=0.0, t0=0.0, quick_mode=False):
     tau_p = cfg.TAU_P
     A_active = cfg.A_ACTIVE_TOTAL
     active_length = cfg.N_UNITS * cfg.N_POLES_PER_UNIT * cfg.TAU_P
+    v_corner_eff = cfg.V_CORNER / cfg.WINDING_SHARE          # round 57: where this winding reaches the stator's power (5 km/s for the flat coil)
+    stator_table_eff = dict(cfg.STATOR_TABLE, v_corner=v_corner_eff)
     t = t0; v = v0; x = x0
     E_mech = 0.0; E_heat = 0.0; heat_parts = [0.0, 0.0, 0.0]; impulse = 0.0
     mx = dict(thrust=0.0, power=0.0, voltage=0.0, emf=0.0, g_load=0.0, decel=0.0)
@@ -559,13 +565,13 @@ def run_lsm_braking(v0, x0=0.0, t0=0.0, quick_mode=False):
     t_corner = None
     while v > 0.0:
         f_supply = phys.calc_frequency(v, tau_p)
-        s_lim = 1.0 if v <= cfg.V_CORNER else cfg.V_CORNER / v
+        s_lim = 1.0 if v <= v_corner_eff else v_corner_eff / v
         if s_lim >= 1.0 and t_corner is None:
             t_corner = t - t0
         B_sled = cfg.B_SLED_NOMINAL * s_lim**cfg.ALPHA_SLED
         I_stator = cfg.I_PEAK * s_lim**(1.0 - cfg.ALPHA_SLED)
         K1 = phys.calc_sheet_current_full_pitch(cfg.N_STATOR, I_stator, cfg.COILS_Q, tau_p, cfg.K_W)
-        F_avail = phys.calc_thrust_current_sheet(K1, B_sled, cfg.DELTA_MAX, A_active)
+        F_avail = cfg.WINDING_SHARE * phys.calc_thrust_current_sheet(K1, B_sled, cfg.DELTA_MAX, A_active)
         F = F_avail                                   # the size of the braking force; it acts against the motion
         delta = -cfg.DELTA_MAX                        # the sled's poles lead the stator's field
         if cfg.A_BRAKE_MAX_G is not None and F > m * cfg.A_BRAKE_MAX_G * cfg.G_0:
@@ -573,7 +579,7 @@ def run_lsm_braking(v0, x0=0.0, t0=0.0, quick_mode=False):
             F = m * cfg.A_BRAKE_MAX_G * cfg.G_0
             delta = -math.asin(F * math.sin(cfg.DELTA_MAX) / F_avail)
         a = F / m
-        E_coil = phys.calc_EMF(cfg.N_STATOR, v, B_sled, cfg.W_COIL, cfg.K_W)
+        E_coil = cfg.WINDING_SHARE * phys.calc_EMF(cfg.N_STATOR, v, B_sled, cfg.W_COIL, cfg.K_W)
         X_I = 2.0 * math.pi * f_supply * cfg.L_COIL * I_stator
         V_coil = phys.calc_coil_voltage(E_coil, X_I, abs(delta))
         if max(V_coil, E_coil) > cfg.V_COIL_LIMIT:
@@ -595,7 +601,7 @@ def run_lsm_braking(v0, x0=0.0, t0=0.0, quick_mode=False):
             F = cfg.P_HVDC_MAX / v; a = F / m; P_mech = cfg.P_HVDC_MAX
         if a * dt > v:                                # the last step brings the sled just to rest
             a = v / dt; F = a * m; P_mech = F * v
-        parts = phys.calc_stator_heat_strip(v, cfg.STATOR_TABLE, active_length, cfg.N_LIM_SIDES)
+        parts = phys.calc_stator_heat_strip(v, stator_table_eff, active_length, cfg.N_LIM_SIDES)
         P_heat = sum(parts)
         for k in range(3):
             heat_parts[k] += parts[k] * dt
@@ -632,7 +638,7 @@ def run_lsm_braking(v0, x0=0.0, t0=0.0, quick_mode=False):
     print(f"Peak coil voltage:    {mx['voltage']/1e3:.1f} kV (back-EMF {mx['emf']/1e3:.1f} kV)")
     print(f"Peak load on frame:   {mx['g_load']:.3f} g (limit {cfg.G_FRAME_MAX:.1f} g)")
     if t_corner is not None:
-        print(f"Power-limited for:    {t_corner/60:.1f} minutes, until the sled is down to {cfg.V_CORNER/1000:.1f} km/s")
+        print(f"Power-limited for:    {t_corner/60:.1f} minutes, until the sled is down to {v_corner_eff/1000:.1f} km/s")
     print(f"Impulse given back:   {impulse:.4e} N s")
     print(f"Energy given up:      {E_mech/1e12:.1f} TJ")
     print(f"Stator tape heat:     {E_heat:.3e} J  ({E_heat/E_mech*100:.4f}% of it)")
@@ -667,6 +673,8 @@ def print_parameters():
         print(f"  Coils per phase per pole pitch, each side: {cfg.COILS_Q:.3f}")
         print(f"  Coils facing the sled:  {cfg.N_LIM_SIDES * 3 * cfg.COILS_Q * derived['n_units']:,.0f}")
         print(f"  Winding factor:         {cfg.K_W:.4f}")
+        if cfg.WINDING_SHARE != 1.0:
+            print(f"  Winding's share:        {cfg.WINDING_SHARE:.4f} of the flat coil's thrust for the same current (round 57; the book's coil is 1)")
         print(f"  Coil inductance:        {cfg.L_COIL*1e3:.3f} mH (self and mutual)")
         print(f"  Tape:                   {cfg.STATOR_TABLE['tape_kg_per_m_ring']:.2f} kg per meter of ring (turn {cfg.STATOR_TABLE['turn_length']:.0f} m)")
         print(f"  Above {cfg.V_CORNER/1000:.1f} km/s:         sled field as s^{cfg.ALPHA_SLED:.1f}, coil current as s^{1-cfg.ALPHA_SLED:.1f}, s = {cfg.V_CORNER/1000:.0f} km/s / v; power held at {cfg.P_STATOR_MAX/1e9:.2f} GW")
@@ -968,6 +976,8 @@ def main():
                 cfg.N_STATOR = int(arg.split("=")[1])
             elif arg.startswith("--stator="):
                 pass                                   # read before lsm_config was imported (top of this file)
+            elif arg.startswith("--winding-share="):
+                cfg.WINDING_SHARE = float(arg.split("=")[1])
             elif arg == "--adjustable-B":
                 cfg.B_SLED_ADJUSTABLE = True
             elif arg.startswith("--sled-length="):

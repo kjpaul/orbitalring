@@ -192,6 +192,10 @@ COILS_Q = None              # coils per phase per pole pitch on each side (the o
 L_COIL = None               # H, the coil's cyclic inductance (self and mutual)
 F_PEAK_DESIGN = None        # N
 STATOR_TABLE = None         # the loss table of the ruled stator
+WINDING_SHARE = 1.0         # the winding's share of the flat coil's thrust for the same current (round 57).  1.0 is the flat coil of Equation 10.2,
+                            # whose end runs lie on the line of its sides' ends: the book.  A winding that can be built links less of the sled's
+                            # flux; lsm_simulation.py then gives this share of the thrust and of the back-EMF for an ampere, and holds the full
+                            # current up to V_CORNER / WINDING_SHARE, where the power reaches the stator's rating.  The ruled stator only.
 
 if STATOR == "ruled":
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "lsm_stator_ruled.json"), encoding="utf-8") as _f:
